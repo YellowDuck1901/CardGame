@@ -31,6 +31,7 @@ public class PlayFabAuth : MonoBehaviour
 
     public void Login()
     {
+        Debug.Log("Click LOGIn");
     LoginWithPlayFabRequest loginRequest = new LoginWithPlayFabRequest();
         loginRequest.Username = loginUsername.text;
         loginRequest.Password = LoginPassword.text;
