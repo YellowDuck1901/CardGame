@@ -16,6 +16,7 @@ using Unity.Burst.CompilerServices;
 using UnityEngine.UI;
 using ExitGames.Client.Photon;
 using static K_Player;
+using UnityEditor;
 
 public class MPManager : MonoBehaviourPunCallbacks
 {
@@ -28,6 +29,7 @@ public class MPManager : MonoBehaviourPunCallbacks
     public Button buttonAcceptMatch;
     public Button buttonDeclinetMatch;
     public Button buttonLeaveRoom;
+    public Button buttonStopFind;
 
     public PlayFabAuth auth;
 
@@ -40,16 +42,12 @@ public class MPManager : MonoBehaviourPunCallbacks
 
 
     //state properties
-    //private bool onPlayerPropertiesUpdate;
-    //private bool onPlayerJoinRoom;
+    private bool ConfirmStateRed = false;
+    private bool ConfirmStateBlue = false;
 
     //button clicked check
     private bool buttonAcceptClicked;
     private bool buttonDeclineClicked;
-
-    //state
-    
-
 
     [Header("Matching Setting")]
     public int limitTimeout;
@@ -66,6 +64,12 @@ public class MPManager : MonoBehaviourPunCallbacks
 
     }
 
+    public void testFunction()
+    {
+        Debug.Log(PhotonNetwork.CurrentRoom.IsOpen);
+        //PhotonNetwork.CurrentRoom.IsOpen = !PhotonNetwork.CurrentRoom.IsOpen;
+
+    }
     public void ConnectToMaster()
     {
         PhotonNetwork.AutomaticallySyncScene = true;
@@ -124,6 +128,9 @@ public class MPManager : MonoBehaviourPunCallbacks
         {
             Debug.Log("IsMasterClient Accept");
 
+            //sysn to current room,because _myroomCustomProperties is local variable
+            _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
+
             _myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.AcceptMatch;
             PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
 
@@ -132,6 +139,9 @@ public class MPManager : MonoBehaviourPunCallbacks
         else
         {
             Debug.Log("Accept");
+            //sysn to current room,because _myroomCustomProperties is local variable
+            _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
+
             _myRoomCustomProperties[K_Player.K_PlayerSide.Red] = K_Player.K_ConfirmState.AcceptMatch;
             PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
 
@@ -147,6 +157,8 @@ public class MPManager : MonoBehaviourPunCallbacks
         if (PhotonNetwork.IsMasterClient)
         {
             Debug.Log("IsMasterClient Decline");
+            //sysn to current room,because _myroomCustomProperties is local variable
+            _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
 
             _myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.DeclineMatch;
             PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
@@ -158,6 +170,8 @@ public class MPManager : MonoBehaviourPunCallbacks
         else
         {
             Debug.Log("Decline");
+            //sysn to current room,because _myroomCustomProperties is local variable
+            _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
 
             _myRoomCustomProperties[K_Player.K_PlayerSide.Red] = K_Player.K_ConfirmState.DeclineMatch;
             PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
@@ -176,6 +190,16 @@ public class MPManager : MonoBehaviourPunCallbacks
 
     }
 
+    public void OnClickStopFindMatch()
+    {
+        Debug.Log("\n==========================================");
+        //get elo form PlayFab and run this action with parameter Elo
+        resetPlayerProperties();
+        _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
+        _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.CloseRoom;
+        PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
+
+    }
     #endregion
 
     //GetUserData call this after get Data
@@ -209,13 +233,43 @@ public class MPManager : MonoBehaviourPunCallbacks
             IsVisible = true,
             BroadcastPropsChangeToAll = true,
             CustomRoomPropertiesForLobby = listProperties,
-            CustomRoomProperties = _myRoomCustomProperties
+            CustomRoomProperties = _myRoomCustomProperties,
+            PlayerTtl = 30, //time player disconnect, can connect again
+            EmptyRoomTtl = 1 //time room empty life
         };      
         PhotonNetwork.CreateRoom(CommonFunction.getNewId(), roomOptions, TypedLobby.Default);
     }
-    
+
+    void resetPropertiesRoom()
+    {
+        string elo = PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo].ToString();
+        int eloInt = Int16.Parse(elo);
+        int minElo = eloInt - eloRangesuitable / 2;
+        int maxElo = eloInt + eloRangesuitable / 2;
+
+        _myRoomCustomProperties[K_Room.EloRange] = minElo + "|" + maxElo;
+        _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.Waiting;
+        _myRoomCustomProperties[K_Player.K_PlayerSide.Red] = K_Player.K_ConfirmState.Waiting;
+        _myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.Waiting;
+
+        PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
+    }
+
+    void resetPlayerProperties()
+    {
+        _myPlayerCustomProperties = PhotonNetwork.LocalPlayer.CustomProperties;
+
+        _myPlayerCustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Unknow;
+
+        PhotonNetwork.LocalPlayer.SetCustomProperties(_myPlayerCustomProperties);
+    }
+
     IEnumerator FindRankedRoom()
     {
+        //reset confirm state
+        ConfirmStateRed = false;
+        ConfirmStateBlue = false;
+
         while (true)
         {
             //wait properties "Elo" update 
@@ -226,20 +280,21 @@ public class MPManager : MonoBehaviourPunCallbacks
                 string elo = PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo].ToString();
 
                 RoomInfo room = null;
+                Debug.Log(roomInfos.Count);
 
                 if (roomInfos.Count > 0)
                     room = roomInfos.FirstOrDefault(r => isEloInRange(r.CustomProperties[K_Room.EloRange].ToString(), elo));
 
                 if (room != null && room.CustomProperties[K_Room.K_RoomState.key].ToString().Equals(K_Room.K_RoomState.Waiting))
                 {
-                    Debug.Log("FoundRoom -- JoinRoom()");
+                    Debug.Log("FoundRoom: "+room.Name);
                     PhotonNetwork.JoinRoom(room.Name);
                     StartCoroutine(PlayerOrtherJoinRoom());
                     break;
                 }
                 else
                 {
-                    Debug.Log("NotFound -- CreateRankedRoom()");
+                    Debug.Log("NotFound");
                     CreateRankedRoom(elo);
                     //StartCoroutine(ConfirmMatch());
                     break;
@@ -255,7 +310,9 @@ public class MPManager : MonoBehaviourPunCallbacks
         {
             if(PhotonNetwork.InRoom)
             {
-                PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.Ready;
+                //sysn to current room,because _myroomCustomProperties is local variable
+                _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
+
                 _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.Ready;
                 PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
                 Debug.Log("Player Join Room -> Ready");
@@ -265,190 +322,165 @@ public class MPManager : MonoBehaviourPunCallbacks
         }
     }
 
-    IEnumerator ConfirmMatch()
-    {
-        while (true)
-        {
-            if(PhotonNetwork.InRoom)
-            {
-                if (PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey(K_Room.K_RoomState.key)
-                    && PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey(K_Player.K_PlayerSide.Red)
-                    && PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey(K_Player.K_PlayerSide.Blue))
-                {
-                    if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].Equals(K_Room.K_RoomState.Ready))
-                    {
-
-                        if (PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Blue].Equals(K_Player.K_ConfirmState.AcceptMatch)
-                            && PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Red].Equals(K_Player.K_ConfirmState.AcceptMatch))
-                        {
-                            PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.StartMatch;
-                            Debug.Log("Start Match");
-                            break;
-                        }
-                        else
-                        {
-                            if (!PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Blue].Equals(K_Player.K_ConfirmState.Waiting)
-                                && !PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Red].Equals(K_Player.K_ConfirmState.Waiting))
-                            {
-                                bool red = false;
-                                bool blue = false;
-                                if (PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Blue].Equals(K_Player.K_ConfirmState.AcceptMatch))
-                                {
-                                    //master client
-                                    blue = true;
-                                }
-
-                                if (PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Red].Equals(K_Player.K_ConfirmState.AcceptMatch))
-                                {
-                                    red = true;
-                                }
-
-                                if (!blue && red)
-                                {
-
-                                }else if(blue && !red)
-                                {
-
-                                }
-                                else if(!blue && !red)
-                                {
-                                   
-                                }
-
-                                break;
-                            }
-                        }
-                        //else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Blue].Equals(K_Player.K_ConfirmState.DeclineMatch)
-                        //        || PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Red].Equals(K_Player.K_ConfirmState.DeclineMatch))
-                        //{
-
-
-
-
-                        //    //PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.CancelMatch;
-                        //    Debug.Log("Cancel Match");
-                        //    _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.Waiting;
-                        //    _myRoomCustomProperties[K_Player.K_PlayerSide.Red] = K_Player.K_ConfirmState.Waiting;
-                        //    _myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.Waiting;
-                        //    PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
-
-                            
-                        //    break;
-                        //}
-                    }
-                }
-            }
-            yield return null;
-        }
-    }
+   
 
     void UIConfirmMatch()
     {
-        if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].ToString() == K_Room.K_RoomState.Ready)
+        if (PhotonNetwork.InRoom)
         {
-            Debug.Log("UI READY");
+            if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].ToString() == K_Room.K_RoomState.Waiting)
+            {
+                Debug.Log("UI Waiting");
+                UI_WaitingOppenent(true);
+            }
+            else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].ToString() == K_Room.K_RoomState.Ready)
+            {
+                Debug.Log("UI READY");
+                UI_FindMatch(false);
+                UI_ConfirmMatchmaking(true);
+                UI_WaitingOppenent(false);
+
+            }
+            else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].ToString() == K_Room.K_RoomState.StartMatch)
+            {
+                Debug.Log("UI START");
+                UI_StartMatch(true);
+                UI_ConfirmMatchmaking(false);
+                //buttonFindMatch.interactable = true;
+
+            }
+            else if ( PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].ToString() == K_Room.K_RoomState.CancelMatch)
+            {
+                Debug.Log("UI CANCLE");
+                UI_ConfirmMatchmaking(false);
+                UI_WaitingOppenent(false);
+
+            }
+        }
+    }
+
+    void UI_FindMatch(bool enable)
+    {
+        if (enable)
+        {
+            buttonFindMatch.gameObject.SetActive(true);
+            buttonFindMatch.interactable = true;
+        }
+        else
+        {
+            buttonFindMatch.gameObject.SetActive(false);
+            buttonFindMatch.interactable = false;
+        }
+    }
+
+    void UI_WaitingOppenent(bool enable)
+    {
+        if (enable)
+        {
+            buttonStopFind.gameObject.SetActive(true);
+            buttonStopFind.interactable = true;
+
+        }
+        else
+        {
+            buttonStopFind.gameObject.SetActive(false);
+            buttonStopFind.interactable = false;
+
+        }
+    }
+
+    void UI_ConfirmMatchmaking(bool enable)
+    {
+        if (enable)
+        {
             buttonAcceptMatch.gameObject.SetActive(true);
             buttonDeclinetMatch.gameObject.SetActive(true);
-            buttonFindMatch.gameObject.SetActive(false);
         }
-        else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].ToString() == K_Room.K_RoomState.StartMatch)
+        else
         {
-            Debug.Log("UI START");
-
             buttonAcceptMatch.gameObject.SetActive(false);
             buttonDeclinetMatch.gameObject.SetActive(false);
-            buttonFindMatch.gameObject.SetActive(true);
-            buttonFindMatch.interactable = true;
-
         }
-        else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].ToString() == K_Room.K_RoomState.CancelMatch)
-        {
-            Debug.Log("UI CANCLE");
+    }
 
-            buttonAcceptMatch.gameObject.SetActive(false);
-            buttonDeclinetMatch.gameObject.SetActive(false);
-            buttonFindMatch.gameObject.SetActive(true);
-            buttonFindMatch.interactable = true;
-        }
+    void UI_StartMatch(bool enable)
+    {
+        ///////////
     }
 
     void ConfirmState()
     {
+
         if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].Equals(K_Room.K_RoomState.Ready)){
             Debug.Log("Room Ready");
 
             if (!PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Blue].Equals(K_Player.K_ConfirmState.Waiting)
                && !PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Red].Equals(K_Player.K_ConfirmState.Waiting))
             {
-                bool red = false, blue = false;
+
                 if (PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Blue].Equals(K_Player.K_ConfirmState.AcceptMatch))
                 {
                     //master client
-                    blue = true;
-                    Debug.Log("BLUE TRUE");
+                    ConfirmStateBlue = true;
                 }
                 else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Blue].Equals(K_Player.K_ConfirmState.DeclineMatch))
                 {
-                    Debug.Log("BLUE False");
-                    blue = false;
+                    ConfirmStateBlue = false;
                 }
 
                 if (PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Red].Equals(K_Player.K_ConfirmState.AcceptMatch))
                 {
-                    red = true;
-                    Debug.Log("RED TRUE");
+                    ConfirmStateRed = true;
                 }
                 else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Red].Equals(K_Player.K_ConfirmState.DeclineMatch))
                 {
-                    red = false;
-                    Debug.Log("RED False");
-
+                    ConfirmStateRed = false;
                 }
 
-                if (!blue && red)
+                if (!ConfirmStateBlue && ConfirmStateRed)
                 {
-                    Debug.Log("Cancel Match Blue");
+                    if (!PhotonNetwork.IsMasterClient)
+                    {
+                        //sysn to current room,because _myroomCustomProperties is local variable
+                        _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
 
-                    //if (!PhotonNetwork.IsMasterClient)
-                    //{
-                    //    int eloInt = Int16.Parse(PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo].ToString());
-                    //    int minElo = eloInt - eloRangesuitable / 2;
-                    //    int maxElo = eloInt + eloRangesuitable / 2;
-                    //    _myRoomCustomProperties[K_Room.EloRange] = minElo + "|" + maxElo;
-                    //    _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.CancelMatch;
-                    //    //_myRoomCustomProperties[K_Player.K_PlayerSide.Red] = K_Player.K_ConfirmState.Waiting;
-                    //    //_myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.Waiting;
-                    //    PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
+                        _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.CancelMatch;
 
-                    //    _myPlayerCustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Unknow;
-                    //    PhotonNetwork.LocalPlayer.SetCustomProperties(_myPlayerCustomProperties);
-
-                    //}
+                        PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
+                    }
+                  
                 }
-                else if (blue && !red)
+                else if (ConfirmStateBlue && !ConfirmStateRed)
                 {
-                    Debug.Log("Cancel Match Red");
                     if (PhotonNetwork.IsMasterClient)
                     {
-                        _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.CancelMatch;
-                        _myRoomCustomProperties[K_Player.K_PlayerSide.Red] = K_Player.K_ConfirmState.DeclineMatch;
-                        //_myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.Waiting;
-                        PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
+                        //sysn to current room,because _myroomCustomProperties is local variable
+                        _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
 
-                        //_myPlayerCustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Unknow;
-                        //PhotonNetwork.LocalPlayer.SetCustomProperties(_myPlayerCustomProperties);
+                        _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.CancelMatch;
+                
+                        PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
                     }
 
                 }
-                else if (!blue && !red)
+                else if (!ConfirmStateBlue && !ConfirmStateRed)
                 {
-                    Debug.Log("Cancel Match Red, blue");
+                    if (PhotonNetwork.IsMasterClient)
+                    {
+                        //sysn to current room,because _myroomCustomProperties is local variable
+                        _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
 
+                        _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.CancelMatch;
+
+                        PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
+                    }
 
                 }
-                else if (blue && red)
+                else if (ConfirmStateBlue && ConfirmStateRed)
                 {
-                    Debug.Log("Start Match");
+                    //sysn to current room,because _myroomCustomProperties is local variable
+                    _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
+
                     _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.StartMatch;
                     PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
                 }
@@ -457,32 +489,79 @@ public class MPManager : MonoBehaviourPunCallbacks
         }
         else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].Equals(K_Room.K_RoomState.CancelMatch))
         {
-            Debug.Log("Room Ready");
 
-            Debug.Log("Red");
-            Debug.Log(PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Red].ToString());
-            Debug.Log("Blue");
-            Debug.Log(PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Blue].ToString());
-            Debug.Log(PhotonNetwork.CurrentRoom.CustomProperties[K_Room.EloRange].ToString());
-
-            if (PhotonNetwork.IsMasterClient)
+            Debug.Log("Room Cancel");
+            if (ConfirmStateBlue && !ConfirmStateRed)
             {
-
-                if (PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Blue].Equals(K_Player.K_ConfirmState.DeclineMatch))
+                Debug.Log("Cancel Match Red");
+                if (PhotonNetwork.LocalPlayer.CustomProperties[K_PlayerSide.key].ToString().Equals(K_PlayerSide.Red))
                 {
-                    Debug.Log("Master Client");
+                    resetPlayerProperties();
                     PhotonNetwork.LeaveRoom();
+                }
+                else if (PhotonNetwork.LocalPlayer.CustomProperties[K_PlayerSide.key].ToString().Equals(K_PlayerSide.Blue))
+                {
+                    resetPlayerProperties();
+                    resetPropertiesRoom();
+                }
+            }
+            else if (!ConfirmStateBlue && ConfirmStateRed)
+            {
+                Debug.Log("Cancel Match Blue");
+                if (PhotonNetwork.LocalPlayer.CustomProperties[K_PlayerSide.key].ToString().Equals(K_PlayerSide.Blue))
+                {
+                    resetPlayerProperties();
+                    PhotonNetwork.LeaveRoom();
+                }
+                else if (PhotonNetwork.LocalPlayer.CustomProperties[K_PlayerSide.key].ToString().Equals(K_PlayerSide.Red))
+                {
+                    resetPlayerProperties();
+                    resetPropertiesRoom();
+                }
+            }
+            else if (!ConfirmStateBlue && !ConfirmStateRed)
+            {
+                Debug.Log("Cancel Match Red, blue");
+                if (PhotonNetwork.LocalPlayer.CustomProperties[K_PlayerSide.key].ToString().Equals(K_PlayerSide.Blue))
+                {
+                   
+                    resetPlayerProperties();
+                    _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
+                    _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.CloseRoom;
+                    PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
+                    //PhotonNetwork.LeaveRoom();
+
+                }
+                else if (PhotonNetwork.LocalPlayer.CustomProperties[K_PlayerSide.key].ToString().Equals(K_PlayerSide.Red))
+                {
+                    resetPlayerProperties();
+                }
+            }
+        }
+        else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].Equals(K_Room.K_RoomState.CloseRoom))
+        {
+            if(PhotonNetwork.CurrentRoom.IsOpen && PhotonNetwork.CurrentRoom.IsVisible)
+            {
+                if (PhotonNetwork.IsMasterClient)
+                {
+                    Debug.Log("CLose Room");
+                    PhotonNetwork.CurrentRoom.IsOpen = false;
+                    PhotonNetwork.CurrentRoom.IsVisible = false;
+                }else
+                {
+                    roomInfos.Remove(PhotonNetwork.CurrentRoom);
                 }
             }
             else
             {
-                if (PhotonNetwork.CurrentRoom.CustomProperties[K_Player.K_PlayerSide.Red].Equals(K_Player.K_ConfirmState.DeclineMatch))
-                {
-                    Debug.Log("Orther Client");
-                    PhotonNetwork.LeaveRoom();
-                }
+                Debug.Log("Leave");
+                PhotonNetwork.LeaveRoom();
             }
         }
+        //Debug.Log("RoomID: " + PhotonNetwork.CurrentRoom.Name + "\n Openn: " + PhotonNetwork.CurrentRoom.IsOpen + "\n Isvisiable: " + PhotonNetwork.CurrentRoom.IsVisible);
+
+            //leave room when room close
+
     }
 
     #region Orther
@@ -516,14 +595,48 @@ public class MPManager : MonoBehaviourPunCallbacks
     public override void OnRoomListUpdate(List<RoomInfo> roomList)
     {
         Debug.Log("OnRoomListUpdate()");
-        base.OnRoomListUpdate(roomList);
-        roomInfos = roomList;
+        Debug.Log("Before in roomInfos");
+        foreach (RoomInfo a in roomInfos)
+        {
+            Debug.Log("=================\nRoomID: " + a.Name + "RemovedFromList :" + a.RemovedFromList + "========\n");
+        }
+        Debug.Log("roomList");
+        foreach (RoomInfo a in roomList)
+        {
+            Debug.Log("=================\nRoomID: " + a.Name + "RemovedFromList :" + a.RemovedFromList + "========\n");
+            if (roomInfos.Count > 0)
+            {
+                string idRoom = a.Name;
+                RoomInfo room = roomInfos.Find(a => a.Name.Equals(idRoom));
+                if (room != null)
+                {
+                    Debug.Log("Find Room already exi");
+                    int index = roomInfos.IndexOf(room);
+                    roomInfos.RemoveAt(index);
+                }
+               
+                //remove room have been remove form list
+            }
+
+            if (!a.RemovedFromList)
+                roomInfos.Add(a);
+        }
+
+
+        
+        Debug.Log("Room in roomInfos");
+        foreach (RoomInfo a in roomInfos)
+        {
+            Debug.Log("=================\nRoomID: " + a.Name + "RemovedFromList :" + a.RemovedFromList + "========\n");
+        }
 
     }
+
 
     public override void OnCreatedRoom()
     {
         Debug.Log("OnCreatedRoom()");
+        UI_WaitingOppenent(true);
     }
 
     public override void OnJoinedRoom()
@@ -541,6 +654,8 @@ public class MPManager : MonoBehaviourPunCallbacks
     public override void OnJoinedLobby()
     {
         Debug.Log("JoinedLobby");
+        UI_FindMatch(true);
+        UI_WaitingOppenent(false);
     }
 
     public override void OnLeftLobby()
@@ -551,8 +666,11 @@ public class MPManager : MonoBehaviourPunCallbacks
     public override void OnRoomPropertiesUpdate(ExitGames.Client.Photon.Hashtable propertiesThatChanged)
     {
         Debug.Log("OnRoomPropertiesUpdate()");
+
         UIConfirmMatch();
         ConfirmState();
+
+
     }
 
 
@@ -574,6 +692,8 @@ public static class K_Room
         public static readonly string Ready = "READY";
         public static readonly string StartMatch = "STARTMATCH";
         public static readonly string CancelMatch = "CANCELMATCH";
+        public static readonly string CloseRoom = "CLOSEMATCH";
+
     }
 }
 
