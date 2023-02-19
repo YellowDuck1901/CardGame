@@ -1,4 +1,6 @@
+using ExitGames.Client.Photon;
 using Photon.Pun;
+using Photon.Realtime;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -8,7 +10,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.XR;
 
-public class Hand : MonoBehaviour
+public class Hand : MonoBehaviourPun
 {
     private int MaxholdNumber;
 
@@ -32,7 +34,17 @@ public class Hand : MonoBehaviour
 
     [Header("Camera")]
     [SerializeField] PlayerCamera camera;
-   
+
+    private void Update()
+    {
+        //if (Input.GetKeyDown(KeyCode.Mouse0))
+        //{
+        //    if (photonView.IsMine)
+        //    {
+        //        testRaiseEvent();
+        //    }
+        //}
+    }
     public void clickLeftMouse()
     {
         if (CameraSwitcher.IsActiveCamera(camera.lookCardCamera))
@@ -58,11 +70,45 @@ public class Hand : MonoBehaviour
         }
     }
 
-    public void drawCard()
+    #region Raise Event
+    private void OnEnable()
     {
+        PhotonNetwork.NetworkingClient.EventReceived += NetworkingClient_EventReceived;
+    }
+
+    private void OnDisable()
+    {
+        PhotonNetwork.NetworkingClient.EventReceived -= NetworkingClient_EventReceived;
+    }
+
+    private void NetworkingClient_EventReceived(EventData obj)
+    {
+        if (obj.Code == RaiseEvent.DRAW_CARD_EVENT)
+        {
+            print(MatchManager.localPlayerSide + "Event Received");
+
+            object[] datas = (object[])obj.CustomData;
+            int amount = (int)datas[0];
+            int photonViewID = (int)datas[1];
+            CardPlayer player = this.gameObject.GetComponentInParent<CardPlayer>();
+            if (photonViewID.Equals(player.photonView.ViewID))
+            {
+                for (int i = 0; i < amount; i++)
+                {
+                    DrawCard();
+                }
+            }
+        }
+    }
+    #endregion
+
+    #region Card
+    void DrawCard()
+    {
+        Debug.Log(MatchManager.localPlayerSide+ " Draw");
         int indexTopCardDeck = deck.monsterCards.Count - 1;
 
-        if(indexTopCardDeck> 0)
+        if(indexTopCardDeck >= 0)
         {
             MonsterCard monsterCard = deck.monsterCards[indexTopCardDeck];
 
@@ -88,25 +134,6 @@ public class Hand : MonoBehaviour
             #endregion
         }
     }
-
-    //neu player holding card > max holding number
-    public void isOverHolding()
-    {
-        if (monsterCardsInHand.Count - 1 > MaxholdNumber)
-        {
-            //bo n la bai cho so la bai tren bai bang voi gioi han nam giu
-            int discardNumber = (monsterCardsInHand.Count - 1) - MaxholdNumber;
-
-            ///chon la bai can bo
-
-        }
-    }
-
-    public void discard(List<MonsterCard> monsterCards)
-    {
-
-    }
-
 
     public void SortPostionRotationCardInHand()
     {
@@ -219,6 +246,7 @@ public class Hand : MonoBehaviour
         monsterCardsInHand.Remove(cardTarget.card);
         monsterCardsTarget.Remove(cardTarget);
     }
+    #endregion
 
     #region GET SET
     public List<MonsterCard> getMonsterCardsInHand()

@@ -41,6 +41,12 @@ MonoBehaviour:
   - DestroySpaceship
   - Fire
   - RespawnSpaceship
+  - setMonsterData
+  - sysnMonsterData
+  - RPC_Test
+  - RPC_setDataMonster
+  - test
+  - RPC_DrawCard
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1

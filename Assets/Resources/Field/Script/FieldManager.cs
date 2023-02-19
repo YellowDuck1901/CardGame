@@ -6,15 +6,15 @@ using UnityEngine;
 public class FieldManager : MonoBehaviour
 {
     [Header("Red Player")]
-    public ActionField.FieldType typeActionRed;
-    public List <ActionField> actionFieldsRed;
-    public List<SummonField> summonFieldsRed;
+    public FightZone.FieldType typeActionRed;
+    public List <FightZone> actionZonesRed;
+    public List<SummonZone> summonZonesRed;
 
     [Space(20f)]
     [Header("Blue Player")]
-    public ActionField.FieldType typeActionBlue;
-    public List <ActionField> actionFieldsBlue;
-    public List<SummonField> summonFieldsBlue;
+    public FightZone.FieldType typeActionBlue;
+    public List <FightZone> actionZonesBlue;
+    public List<SummonZone> summonZonesBlue;
 
 
     private void Start()

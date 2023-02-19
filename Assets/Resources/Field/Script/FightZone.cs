@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ActionField : MonoBehaviour
+public class FightZone : MonoBehaviour
 {
     public enum FieldType
     {

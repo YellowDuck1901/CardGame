@@ -97,7 +97,7 @@ public class PlayFabAuth : MonoBehaviour
         });
     }
 
-    public void GetUserData(string key,Action<string> action)
+    public static void GetUserData(string key,Action<string> action)
     {
         PlayFabClientAPI.GetUserData(new GetUserDataRequest()
         {
@@ -123,7 +123,7 @@ public class PlayFabAuth : MonoBehaviour
         });
     }
 
-    public string GetUserData(string key)
+    public static string GetUserData(string key)
     {
         string data = "";
 

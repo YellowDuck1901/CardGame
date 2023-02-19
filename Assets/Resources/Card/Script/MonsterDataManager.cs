@@ -6,44 +6,41 @@ public class MonsterDataManager : MonoBehaviour
 {
     public static MonsterDataManager instance;
 
-    [SerializeField] protected List<MonsterData> MonsterDatas = new List<MonsterData>();
+    [SerializeField] protected List<MonsterData> listMonsterData= new List<MonsterData>();
 
     public GameObject MonsterCard;
+    private void Awake()
+    {
+        DontDestroyOnLoad(gameObject);
+    }
+
     void Start()
     {
-        if (instance != null) { Debug.LogError("MonsterDataManager have 2"); }
+        if (instance != null) { Debug.LogError("MonsterDataManager have 2");
+            Destroy(gameObject);
+        }
+
         instance = this;
 
-        LoadMonsterDatas();
-
+        Invoke("LoadMonsterDatas", 1f);
     }
 
     public List<MonsterData> getListMonsterDatas()
     {
-        return MonsterDatas;
+        return listMonsterData;
     }
 
     public void LoadMonsterDatas()
     {
-        if (this.MonsterDatas.Count > 0) return;
+        //MonsterData[] MonsterDatas = Resources.FindObjectsOfTypeAll(typeof(MonsterData)) as MonsterData[];
+        Debug.Log("LoadMonsterDatas");
 
-        MonsterData[] MonsterDatas = Resources.FindObjectsOfTypeAll(typeof(MonsterData)) as MonsterData[];
+        MonsterData[] MonsterDatas = Resources.LoadAll<MonsterData>("CardsData");
         foreach (MonsterData MonsterData in MonsterDatas)
         {
-            this.MonsterDatas.Add(MonsterData);
-        }
-        //genCards();
-    }
-
-    public void genCards()
-    {
-        foreach (MonsterData monsterData in MonsterDatas)
-        {
-            MonsterCard monsterCard = Instantiate(MonsterCard, new Vector3(0f, 0f, 0f), Quaternion.identity).GetComponent<MonsterCard>();
-            monsterCard.setMonsterData(monsterData);
-
+            listMonsterData.Add(MonsterData);
+            Debug.Log("LoadData, Size: "+listMonsterData.Count);
         }
     }
-
-
+    
 }

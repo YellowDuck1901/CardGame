@@ -3,10 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class SummonField : MonoBehaviour
+public class SummonZone : MonoBehaviour
 {
     [HideInInspector] MonsterCard monsterCard;
-
     public bool isFieldSelected;
 
     [HideInInspector] public Hand hand;
@@ -16,7 +15,7 @@ public class SummonField : MonoBehaviour
         Debug.Log("Select Summon Field");
 
         CardTarget cardTarget = hand.getMonsterCardsTarget().Find(a => a.isSelected == true);
-        if(cardTarget != null)
+        if (cardTarget != null)
         {
             cardTarget.isSelected = false;
             hand.RemoveCardFormHand(cardTarget);

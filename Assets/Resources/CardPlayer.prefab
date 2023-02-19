@@ -10,6 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2039620074929655964}
   - component: {fileID: 2039620074929655955}
+  - component: {fileID: 2402963268593057161}
+  - component: {fileID: 7592824899996625109}
   m_Layer: 0
   m_Name: Hand
   m_TagString: Untagged
@@ -56,6 +58,45 @@ MonoBehaviour:
   rotationBetweenCard: {x: 0, y: 0, z: 0}
   scaleBetweenCard: {x: 1, y: 1, z: 1}
   camera: {fileID: 6920447903824871985}
+--- !u!114 &2402963268593057161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2039620074929655953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 627855c7f81362d41938ffe0b1475957, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_SynchronizePosition: 1
+  m_SynchronizeRotation: 1
+  m_SynchronizeScale: 0
+  m_UseLocal: 1
+--- !u!114 &7592824899996625109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2039620074929655953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ObservedComponentsFoldoutOpen: 1
+  Group: 0
+  prefixField: -1
+  Synchronization: 3
+  OwnershipTransfer: 0
+  observableSearch: 2
+  ObservedComponents:
+  - {fileID: 2402963268593057161}
+  sceneViewId: 0
+  InstantiationId: 0
+  isRuntimeInstantiated: 0
 --- !u!1 &6266144956229592486
 GameObject:
   m_ObjectHideFlags: 0
@@ -232,6 +273,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6920447902460668290}
   - component: {fileID: 6920447902460668289}
+  - component: {fileID: 3997341026325527261}
   m_Layer: 0
   m_Name: Deck
   m_TagString: Untagged
@@ -266,13 +308,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78cb63bcbaf073a4f931538296963547, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  monsterDatas: []
   monsterCards: []
   MonsterCard: {fileID: 8095802112318386926, guid: 2ee765ba06231be4fa916280783ce691,
     type: 3}
-  monsterDataManager: {fileID: 5245633233926267741, guid: 9cac578fa5f9932428c69885211f981d,
-    type: 3}
-  offsetInstantiate: {x: 0, y: 0.3, z: 0}
   finishCardDataLoad: 1
+  offsetInstantiate: {x: 0, y: 0, z: 0}
+--- !u!114 &3997341026325527261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6920447902460668288}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ObservedComponentsFoldoutOpen: 1
+  Group: 0
+  prefixField: -1
+  Synchronization: 3
+  OwnershipTransfer: 0
+  observableSearch: 2
+  ObservedComponents:
+  - {fileID: 6920447902460668289}
+  sceneViewId: 0
+  InstantiationId: 0
+  isRuntimeInstantiated: 0
 --- !u!1 &6920447903234756186
 GameObject:
   m_ObjectHideFlags: 0
@@ -284,9 +348,10 @@ GameObject:
   - component: {fileID: 6920447903234756187}
   - component: {fileID: 6920447903234756188}
   - component: {fileID: 4816257468929269256}
+  - component: {fileID: 5012507368673251804}
   m_Layer: 0
-  m_Name: Player
-  m_TagString: Untagged
+  m_Name: CardPlayer
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -325,8 +390,9 @@ MonoBehaviour:
   hand: {fileID: 2039620074929655955}
   camera: {fileID: 6920447903824871985}
   deck: {fileID: 6920447902460668289}
-  Hp: 20
-  Mana: 0
+  hp: {fileID: 8644432108063206892}
+  mana: {fileID: 7841738454346318946}
+  side: 
 --- !u!114 &4816257468929269256
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -347,9 +413,26 @@ MonoBehaviour:
   observableSearch: 2
   ObservedComponents:
   - {fileID: 6920447903234756188}
+  - {fileID: 5012507368673251804}
   sceneViewId: 0
   InstantiationId: 0
   isRuntimeInstantiated: 0
+--- !u!114 &5012507368673251804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6920447903234756186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 627855c7f81362d41938ffe0b1475957, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_SynchronizePosition: 1
+  m_SynchronizeRotation: 1
+  m_SynchronizeScale: 0
+  m_UseLocal: 1
 --- !u!1 &6920447903510218518
 GameObject:
   m_ObjectHideFlags: 0
@@ -361,6 +444,7 @@ GameObject:
   - component: {fileID: 6920447903510218519}
   - component: {fileID: 6920447903510218505}
   - component: {fileID: 6920447903510218504}
+  - component: {fileID: 7841738454346318946}
   m_Layer: 5
   m_Name: MP
   m_TagString: Untagged
@@ -479,12 +563,25 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 0, y: 0, z: -17.395874, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7841738454346318946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6920447903510218518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a52eb06543d5a541b9fc8c7a00b2132, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  textMeshPro: {fileID: 6920447903510218504}
 --- !u!1 &6920447903769724940
 GameObject:
   m_ObjectHideFlags: 0
@@ -576,6 +673,7 @@ GameObject:
   - component: {fileID: 6920447904425718799}
   - component: {fileID: 6920447904425718785}
   - component: {fileID: 6920447904425718784}
+  - component: {fileID: 8644432108063206892}
   m_Layer: 5
   m_Name: HP
   m_TagString: Untagged
@@ -694,12 +792,25 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 0, y: 0, z: -14.929108, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8644432108063206892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6920447904425718798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c10788096e8d76c479a4806b7c3cbc68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  textMeshPro: {fileID: 6920447904425718784}
 --- !u!1 &6920447904555202561
 GameObject:
   m_ObjectHideFlags: 0

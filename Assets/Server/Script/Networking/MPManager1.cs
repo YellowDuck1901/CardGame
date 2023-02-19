@@ -478,7 +478,7 @@ public class MPManager1 : MonoBehaviourPunCallbacks
                 obj.SetActive(false);
             }
 
-            auth.GetUserData("Elo", initPlayerFindMatch);
+            PlayFabAuth.GetUserData("Elo", initPlayerFindMatch);
         }
         else
         {

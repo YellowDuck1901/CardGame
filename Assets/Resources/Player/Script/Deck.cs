@@ -1,15 +1,18 @@
+using ExitGames.Client.Photon;
+using Photon.Pun;
+using Photon.Realtime;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class Deck : MonoBehaviour
+public class Deck : MonoBehaviourPun, IPunObservable
 {
     // step 1 user have list id card in deck
     private List<string> cardsID = new List<string>();
 
     //list data get by id cards 
-    private List<MonsterData> monsterDatas = new List<MonsterData>();
+     public List<MonsterData> monsterDatas = new List<MonsterData>();
 
     //list monsters card in deck
     [SerializeField]
@@ -19,35 +22,41 @@ public class Deck : MonoBehaviour
     [SerializeField]
     private GameObject MonsterCard;
 
-    [SerializeField] private MonsterDataManager monsterDataManager;
 
     [Space(10)]
     [Header("Position Instantiate")]
 
-    public Vector3 offsetInstantiate;
 
     List<MonsterData> listAllData;
 
     public bool finishCardDataLoad;
 
+    public Vector3 offsetInstantiate;
+
+     Vector3 positionTopDeck;
     private void Start()
     {
         finishCardDataLoad = true;
+
+        offsetInstantiate = new Vector3(0f, 0.3f, 0f);
+        positionTopDeck = transform.position; //postion will instantite
+
     }
 
-
-    public void genaratorCardInDeck()
+    public IEnumerator getCardDataInDeck()
     {
-        listAllData = monsterDataManager.getListMonsterDatas();
+        //get all monster data in game
+        listAllData = MonsterDataManager.instance.getListMonsterDatas();
 
-        //test if user have a list id deck when begin match
+        //we have a list monster ID get by server
+
         cardsID.Add(listAllData[0].id);
         cardsID.Add(listAllData[1].id);
         cardsID.Add(listAllData[0].id);
         cardsID.Add(listAllData[1].id);
         cardsID.Add(listAllData[0].id);
-        cardsID.Add(listAllData[0].id);
         cardsID.Add(listAllData[1].id);
+        cardsID.Add(listAllData[0].id);
         cardsID.Add(listAllData[1].id);
 
         //find card data by card id user have
@@ -56,29 +65,54 @@ public class Deck : MonoBehaviour
             MonsterData a = listAllData.Single(a => a.id.Equals(id));
             if (a != null) monsterDatas.Add(a);
         }
+        yield return null;
+    }
 
-        Vector3 positionInstantite = transform.position; //postion will instantite
+    public IEnumerator CreateMonsterCardsInDeck()
+    {
 
-        //create monster card and instantite
         foreach (MonsterData monsterData in monsterDatas)
         {
-            MonsterCard monsterCard = Instantiate(MonsterCard, positionInstantite, Quaternion.identity).GetComponent<MonsterCard>();
-            monsterCards.Add(monsterCard);
-            monsterCard.transform.parent = this.transform;
-            monsterCard.setMonsterData(monsterData);
-            monsterCard.loadCardData();
-            positionInstantite = new Vector3(positionInstantite.x + offsetInstantiate.x, positionInstantite.y + offsetInstantiate.y, positionInstantite.z + offsetInstantiate.z);
+            MonsterCard monsterCard = PhotonNetwork.Instantiate("MonsterCard", Vector3.zero, Quaternion.identity).GetComponent<MonsterCard>();
+            //StartCoroutine(monsterCard.setDataMonster(monsterData));
+
+            //raise event
+            object[] datas = new object[] { monsterData.id, monsterCard.photonView.ViewID };
+            RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
+            PhotonNetwork.RaiseEvent(RaiseEvent.SET_DATA_MONSTER_EVENT, datas, raiseEventOptions, SendOptions.SendUnreliable);
         }
 
-        //shuffle deck
-        shuffleDeck();
-
+        yield return null;
     }
+    //public IEnumerator genaratorCardInDeck()
+    //{
+    //    print("genaratorCardInDeck");
+
+
+    //    //create monster card and instantite
+    //    foreach (MonsterData monsterData in monsterDatas)
+    //    {
+    //        MonsterCard monsterCard = PhotonNetwork.Instantiate("MonsterCard", Vector3.zero, Quaternion.identity).GetComponent<MonsterCard>();
+    //        monsterCard.setMonsterData(monsterData);
+    //        monsterCards.Add(monsterCard);
+
+
+    //        //monsterCard.transform.parent = this.transform;
+    //        //monsterCard.setMonsterData(monsterData);
+    //        //monsterCard.loadCardData();
+    //        //positionInstantite = new Vector3(positionInstantite.x + offsetInstantiate.x, positionInstantite.y + offsetInstantiate.y, positionInstantite.z + offsetInstantiate.z);
+    //    }
+
+    //    //shuffle deck
+    //    shuffleDeck();
+
+    //    yield return null;
+    //}
 
 
     public void shuffleDeck()
     {
-        Debug.Log("Suff");
+        Debug.Log("shuffleDeck");
         for (int i = 0; i < monsterCards.Count; i++)
         {
             int randomIndex = Random.Range(i, monsterCards.Count);
@@ -89,7 +123,6 @@ public class Deck : MonoBehaviour
             //Debug.Log("1B ,Index " + i + ", Postion: " + monsterCards[i].gameObject.transform.localPosition.y);
             //Debug.Log("2B ,Index " + randomIndex + ", Postion: " + monsterCards[randomIndex].gameObject.transform.localPosition.y);
 
-
             monsterCards[i] = monsterCards[randomIndex];
             monsterCards[i].gameObject.transform.localPosition = tempTranform1;
 
@@ -98,6 +131,25 @@ public class Deck : MonoBehaviour
             //Debug.Log("1B " + i + ", Postion: " + monsterCards[i].gameObject.transform.localPosition.y);
             //Debug.Log("2B " + randomIndex + ", Postion: " + monsterCards[randomIndex].gameObject.transform.localPosition.y);
 
+        }
+    }
+
+    public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
+    {
+
+    }
+
+    public  Vector3 PositionInitialCardInDeck
+    {
+         private set
+        {
+            positionTopDeck = value;
+        }
+
+        get
+        {
+            positionTopDeck = new Vector3(positionTopDeck.x + offsetInstantiate.x, positionTopDeck.y + offsetInstantiate.y, positionTopDeck.z + offsetInstantiate.z);
+            return positionTopDeck;
         }
     }
 
