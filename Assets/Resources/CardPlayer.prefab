@@ -52,7 +52,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   monsterCardsInHand: []
-  monsterCardsTarget: []
   deck: {fileID: 6920447902460668289}
   distanceBetweenCard: {x: 12, y: -0.2, z: 0}
   rotationBetweenCard: {x: 0, y: 0, z: 0}
@@ -308,6 +307,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78cb63bcbaf073a4f931538296963547, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  cardsID: []
   monsterDatas: []
   monsterCards: []
   MonsterCard: {fileID: 8095802112318386926, guid: 2ee765ba06231be4fa916280783ce691,
@@ -729,7 +729,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'HP: 20'
+  m_text: 'HP: 0'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

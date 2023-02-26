@@ -897,8 +897,9 @@ MonoBehaviour:
   _description: 
   _atk: 0
   _hp: 0
-  _cost: 0
+  _mp: 0
   cardPoisition: 0
+  cardTarget: {fileID: 8390314878295540760}
   cardPlayer: {fileID: 0}
   hand: {fileID: 0}
   deck: {fileID: 0}
@@ -920,7 +921,7 @@ MonoBehaviour:
   outlineCard: {fileID: 6134649663254466838}
   OriginPostion: {x: 0, y: 0, z: 0}
   OriginRotation: {x: 0, y: 0, z: 0}
-  card: {fileID: 0}
+  card: {fileID: 4957424157297917504}
   offsetPostionEnter: {x: 0, y: 5, z: 15}
   RotationEnter: {x: 0, y: 0, z: 0}
 --- !u!65 &4685803943699505061

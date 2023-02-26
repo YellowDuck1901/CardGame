@@ -1,5 +1,6 @@
 using Photon.Pun;
 using Photon.Realtime;
+using PlayFab.ClientModels;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -12,6 +13,9 @@ using static K_Player;
 
 public class FindMatchSystem : MonoBehaviourPunCallbacks
 {
+    public string gameVersion;
+
+    public TextMeshProUGUI connectionState;
     public TextMeshProUGUI UI_roomID;
 
     public Button buttonFindMatch;
@@ -20,6 +24,8 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     public Button buttonLeaveRoom;
     public Button buttonStopFind;
 
+    public PlayFabAuth auth;
+
     public GameObject[] disableOnConnected;
     public GameObject[] enableOnConnected;
     public GameObject[] disableOnJoinRoom;
@@ -27,9 +33,14 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     //List<PlayerFindMatch> listPlayerFindMatch = new List<PlayerFindMatch>();
     List<RoomInfo> roomInfos = new List<RoomInfo>();
 
+
     //state properties
     private bool ConfirmStateRed = false;
     private bool ConfirmStateBlue = false;
+
+    //button clicked check
+    private bool buttonAcceptClicked;
+    private bool buttonDeclineClicked;
 
     [Header("Matching Setting")]
     public int limitTimeout;
@@ -38,6 +49,22 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
     ExitGames.Client.Photon.Hashtable _myPlayerCustomProperties = new ExitGames.Client.Photon.Hashtable();
     ExitGames.Client.Photon.Hashtable _myRoomCustomProperties = new ExitGames.Client.Photon.Hashtable();
+
+    public void ConnectToMaster()
+    {
+        PhotonNetwork.AutomaticallySyncScene = true;
+        PhotonNetwork.GameVersion = gameVersion;
+
+        PhotonNetwork.ConnectUsingSettings();
+    }
+
+    //run after PhotonNetwork.ConnectUsingSettings();
+    public override void OnConnectedToMaster()
+    {
+
+        PhotonNetwork.JoinLobby();
+        Debug.Log("OnConnectedToServer");
+    }
 
 
     #region Button Function
@@ -50,7 +77,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         Debug.Log("OnClickFindRankedMatch()");
 
         //get elo form PlayFab and run this action with parameter Elo
-       PlayFabAuth.GetUserData("Elo", GetDataPlayerFindMatch);
+        PlayFabAuth.GetUserData("Elo", GetDataPlayerFindMatch);
 
         StartCoroutine(FindRankedRoom());
 
@@ -137,18 +164,6 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
 
     }
-
-    public void OnClickLeaveRoom()
-    {
-        Debug.Log("\n==========================================");
-        Debug.Log("OnClickLeaveRoom()");
-        //get elo form PlayFab and run this action with parameter Elo
-        //PlayFabAuth.GetUserData("Elo", GetDataPlayerFindMatch);
-
-        //StartCoroutine(FindRankedRoom());
-        PhotonNetwork.LeaveRoom();
-
-    }
     #endregion
 
     //GetUserData call this after get Data
@@ -183,7 +198,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
             BroadcastPropsChangeToAll = true,
             CustomRoomPropertiesForLobby = listProperties,
             CustomRoomProperties = _myRoomCustomProperties,
-            PlayerTtl = 60, //time player disconnect, can connect again || 60s
+            PlayerTtl = 30, //time player disconnect, can connect again
             EmptyRoomTtl = 1 //time room empty life
         };
         PhotonNetwork.CreateRoom(CommonFunction.getNewId(), roomOptions, TypedLobby.Default);
@@ -245,6 +260,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
                 {
                     Debug.Log("NotFound");
                     CreateRankedRoom(elo);
+                    //StartCoroutine(ConfirmMatch());
                     break;
                 }
             }
@@ -294,7 +310,6 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
                 Debug.Log("UI START");
                 UI_StartMatch(true);
                 UI_ConfirmMatchmaking(false);
-                //buttonFindMatch.interactable = true;
 
             }
             else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].ToString() == K_Room.K_RoomState.CancelMatch)
@@ -303,12 +318,6 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
                 UI_ConfirmMatchmaking(false);
                 UI_WaitingOppenent(false);
 
-            }
-            else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].ToString() == K_Room.K_RoomState.CloseRoom)
-            {
-                Debug.Log("UI CANCLE");
-                UI_FindMatch(true);
-                UI_WaitingOppenent(false);
             }
         }
     }
@@ -433,19 +442,11 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
                 }
                 else if (ConfirmStateBlue && ConfirmStateRed)
                 {
-                    if (PhotonNetwork.IsMasterClient)
-                    {
-                        //sysn to current room,because _myroomCustomProperties is local variable
-                        _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
-                        _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.StartMatch;
+                    //sysn to current room,because _myroomCustomProperties is local variable
+                    _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
 
-                        //set expected user
-                        Photon.Realtime.Player[] listPlayer = PhotonNetwork.PlayerListOthers;
-                        string[] listId = listPlayer.Select(x => x.UserId).ToArray();
-                        PhotonNetwork.CurrentRoom.SetExpectedUsers(listId);
-
-                        PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
-                    }
+                    _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.StartMatch;
+                    PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
                 }
 
             }
@@ -524,9 +525,12 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         }
         else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].Equals(K_Room.K_RoomState.StartMatch))
         {
-            //this.PostEvent(EventID.OnBeginMatch);
             SceneManager.LoadScene("Match");
         }
+        //Debug.Log("RoomID: " + PhotonNetwork.CurrentRoom.Name + "\n Openn: " + PhotonNetwork.CurrentRoom.IsOpen + "\n Isvisiable: " + PhotonNetwork.CurrentRoom.IsVisible);
+
+        //leave room when room close
+
     }
 
     #region Orther
@@ -638,15 +642,10 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
     }
 
+
     public override void OnPlayerPropertiesUpdate(Photon.Realtime.Player targetPlayer, ExitGames.Client.Photon.Hashtable changedProps)
     {
         Debug.Log("OnPlayerPropertiesUpdate()");
-    }
-
-    public override void OnDisconnected(DisconnectCause cause)
-    {
-        Debug.Log("OnDisconnected()");
-        PhotonNetwork.ReconnectAndRejoin();
     }
     #endregion
 }
@@ -688,4 +687,5 @@ public static class K_Player
         public static readonly string AcceptMatch = "ACCEPT";
         public static readonly string DeclineMatch = "DECLINE";
     }
+
 }

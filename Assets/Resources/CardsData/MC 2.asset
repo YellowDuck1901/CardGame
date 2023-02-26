@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ab1ca4e095a3f745820d149bf459c59, type: 3}
   m_Name: MC 2
   m_EditorClassIdentifier: 
-  <id>k__BackingField: 706cf2b3-24bc-4064-80ee-fd3e4e70cfb7
-  <name>k__BackingField: 2
-  <description>k__BackingField: 2
-  <cost>k__BackingField: 2
-  hp: 2
-  atk: 2
+  <id>k__BackingField: MC2
+  <name>k__BackingField: namemc2
+  <description>k__BackingField: des
+  <cost>k__BackingField: 4
+  hp: 3
+  atk: 3
   material: {fileID: 2100000, guid: c5634fed33c505a4db6b9bd832f85e32, type: 2}
