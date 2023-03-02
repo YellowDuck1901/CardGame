@@ -535,7 +535,9 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         }
         else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].Equals(K_Room.K_RoomState.StartMatch))
         {
-            SceneManager.LoadScene("Match");
+            if(PhotonNetwork.IsMasterClient)
+                    PhotonNetwork.LoadLevel("Match");
+            //SceneManager.LoadScene("Match");
         }
         //Debug.Log("RoomID: " + PhotonNetwork.CurrentRoom.Name + "\n Openn: " + PhotonNetwork.CurrentRoom.IsOpen + "\n Isvisiable: " + PhotonNetwork.CurrentRoom.IsVisible);
 
