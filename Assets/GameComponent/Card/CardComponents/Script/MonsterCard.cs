@@ -41,8 +41,12 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
     public CardPlayer cardPlayer;
     public Hand hand;
     public Deck deck;
+    public void Awake()
+    {
+        SetupMonsterCard();
+    }
 
-    // Start is called before the first frame update
+    #region Get Set
     public string Name 
     {
         get { return this._name; }
@@ -73,10 +77,13 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
 
     }
 
-    public void Awake()
+    public MonsterData MonsterData
     {
-        SetupMonsterCard();
+        get { return this.monsterData; }
+        set { this.monsterData = value; }
     }
+    #endregion
+
     #region Raise Event
     private void OnEnable()
     {
@@ -95,16 +102,17 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
             object[] datas = (object[])obj.CustomData;
             string cardDataId = (string)datas[0];
             int photonviewID = (int)datas[1];
-
             if (photonviewID.Equals(photonView.ViewID))
             {
                 print(cardDataId);
-                monsterData = deck.monsterDatas.First(a => a.id.Equals(cardDataId));
+                MonsterData = GameData.instance.listMonsterDataInGame.First(a => a.id.Equals(cardDataId));
                 loadCardData();
             }
         }
     }
     #endregion
+
+    #region SetUp Card
     public void loadCardData()
     {
         GameObject canvas = transform.Find("Canvas_Text").gameObject;
@@ -208,6 +216,7 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
         }
       
     }
+    #endregion
 
     #region Update Information Card Display
     private void UpdateNameCard()
@@ -254,6 +263,8 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
     public void Summon(SummonZone summonField)
     {
         cardTarget.isSelected = false;
+
+        //change card from hand to summon zone 
         cardPlayer.hand.RemoveCardFormHand(cardTarget);
         cardPlayer.hand.SortPostionRotationCardInHand();
         this.cardPoisition = CardPosition.InField;
@@ -263,14 +274,15 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
         this.gameObject.transform.localPosition = new Vector3(0f, 0f, 0f);
         cardTarget.outlineCard.SetActive(false);
 
+        //pay for cost
         cardPlayer.mana.Number -= _mp;
     }
     #endregion
 
     
 
-    #region Check Status of object
-    public bool isCanPlay(int manaPlayer)
+    #region Funtional
+    public bool isCanSummon(int manaPlayer)
     {
         return manaPlayer >= this._mp;
     }
@@ -284,6 +296,7 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
         else return false;
     }
     #endregion
+
     public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {
         

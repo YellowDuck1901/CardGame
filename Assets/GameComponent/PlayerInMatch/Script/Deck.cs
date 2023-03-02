@@ -1,6 +1,7 @@
 using ExitGames.Client.Photon;
 using Photon.Pun;
 using Photon.Realtime;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,8 +9,6 @@ using UnityEngine;
 
 public class Deck : MonoBehaviourPun, IPunObservable
 {
-    // step 1 user have list id card in deck
-    public List<string> monsterCardsID = new List<string>();
     
     //list data get by id cards 
      public List<MonsterData> monsterDatas = new List<MonsterData>();
@@ -42,25 +41,29 @@ public class Deck : MonoBehaviourPun, IPunObservable
 
     }
 
-    public IEnumerator getCardDataInDeck()
+    public IEnumerator getCardDataInDeck(string deckCode)
     {
         //get all monster data in game
-
         List<MonsterData> listMonsterDataInGame = GameData.instance.listMonsterDataInGame;
 
-        //we have a list monster ID get by server
-        //find card data by card id user have
-        foreach(MonsterData a in listMonsterDataInGame)
-        {
-            print("Data ID: " + a.id);
-        }
+        //list id card in deck
+        print("DeckCode : "+deckCode);
+        List<string> listCardID  = deckCode.Split('_').ToList();
 
-
-        foreach (string id in monsterCardsID)
+        foreach (string str in listCardID)
         {
-            print("ID: " + id);
-            MonsterData data = listMonsterDataInGame.First(a => a.id.Equals(id));
-            if (data != null) monsterDatas.Add(data);
+            if (str != "")
+            {
+                string[] arr = str.Split(':');
+                string id = arr[0];
+                int amount = Int32.Parse(arr[1]);
+
+                for (int i = 0; i < amount; i++)
+                {
+                    MonsterData data = listMonsterDataInGame.First(a => a.id.Equals(id));
+                    if (data != null) monsterDatas.Add(data);
+                }
+            }
         }
         yield return null;
     }
@@ -71,12 +74,11 @@ public class Deck : MonoBehaviourPun, IPunObservable
         foreach (MonsterData monsterData in monsterDatas)
         {
             MonsterCard monsterCard = PhotonNetwork.Instantiate("MonsterCard", Vector3.zero, Quaternion.identity).GetComponent<MonsterCard>();
-            //StartCoroutine(monsterCard.setDataMonster(monsterData));
 
-            //raise event
-            object[] datas = new object[] { monsterData.id, monsterCard.photonView.ViewID };
-            RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
-            PhotonNetwork.RaiseEvent(RaiseEvent.SET_DATA_MONSTER_EVENT, datas, raiseEventOptions, SendOptions.SendUnreliable);
+            ////raise event
+            //object[] datas = new object[] { monsterData.id, monsterCard.photonView.ViewID };
+            //RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
+            //PhotonNetwork.RaiseEvent(RaiseEvent.SET_DATA_MONSTER_EVENT, datas, raiseEventOptions, SendOptions.SendUnreliable);
         }
 
         yield return null;
@@ -112,7 +114,7 @@ public class Deck : MonoBehaviourPun, IPunObservable
         Debug.Log("shuffleDeck");
         for (int i = 0; i < monsterCards.Count; i++)
         {
-            int randomIndex = Random.Range(i, monsterCards.Count);
+            int randomIndex = UnityEngine.Random.Range(i, monsterCards.Count);
             MonsterCard temp = monsterCards[i];
             Vector3 tempTranform1 = monsterCards[i].gameObject.transform.localPosition;
             Vector3 tempTranform2 = monsterCards[randomIndex].gameObject.transform.localPosition;

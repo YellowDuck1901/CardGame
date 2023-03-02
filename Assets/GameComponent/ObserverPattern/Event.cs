@@ -8,6 +8,8 @@ public enum EventID
     OnDragCardToPackDeck = 1,
     OnPutCardInDeck = 2,
     OnRemoveCardInDeck = 3,
+    OnChangeDeckName = 4,
+    OnChangeNumberCardInDeck = 5,
     ////Match 
     //OnBeginMatch = 1,
     //OnMiddleMatch = 2,

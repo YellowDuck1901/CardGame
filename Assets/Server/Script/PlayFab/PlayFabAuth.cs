@@ -10,9 +10,13 @@ using System;
 using PlayFab.EconomyModels;
 using Unity.VisualScripting;
 using System.Linq;
+using System.Data;
+using UnityEngine.Rendering.Universal;
 
 public class PlayFabAuth : MonoBehaviour
 {
+    public static PlayFabAuth instance;
+
 
     [Header("Login")]
     [SerializeField] private TMP_InputField loginUsername;
@@ -20,18 +24,35 @@ public class PlayFabAuth : MonoBehaviour
     [SerializeField] private TextMeshProUGUI LoginMessage;
     private bool isAuthenticated = false;
 
-
     [Space(10f)]
     [Header("Register")]
     [SerializeField] private TMP_InputField RegUsername;
     [SerializeField] private TMP_InputField RegPassword;
     [SerializeField] private TMP_InputField RegEmail;
     [SerializeField] private TextMeshProUGUI RegMessage;
-
-
+    
     [Space(10f)]
     public MPManager mPManager;
+    private void Awake()
+    {
+        DontDestroyOnLoad(gameObject);
+    }
 
+    void Start()
+    {
+        if (instance != null && instance != this)
+        {
+            Debug.LogError("MonsterDataManager have 2");
+            Destroy(gameObject);
+        }
+        else
+        {
+            instance = this;
+        }
+
+    }
+
+    #region Login-Register
     public void Login()
     {
         Debug.Log("Click LOGIn");
@@ -82,10 +103,12 @@ public class PlayFabAuth : MonoBehaviour
                 RegMessage.text = error.ErrorMessage;
             });
     }
+    #endregion
 
     #region Set-Get Player Data
-    public static void SetUserData(string key, string value)
+    public void SetUserData(string key, string value)
     {
+        GameData.instance.dataSend = false;
         PlayFabClientAPI.UpdateUserData(new UpdateUserDataRequest()
         {
             Data = new Dictionary<string, string>() {
@@ -93,15 +116,20 @@ public class PlayFabAuth : MonoBehaviour
         }, 
             Permission = UserDataPermission.Public
         },
-        result => Debug.Log("Successfully updated user data"),
+        result =>
+            {
+                Debug.Log("Successfully updated user data");
+                GameData.instance.dataSend = true;
+            },
         error => {
             Debug.Log("Got error setting user data Ancestor to Arthur");
             Debug.Log(error.GenerateErrorReport());
         });
     }
 
-    public static void GetUserData(string key,Action<string> action)
+    public void GetUserData(string key,Action<string> action)
     {
+        GameData.instance.dataSend = false;
         PlayFabClientAPI.GetUserData(new GetUserDataRequest()
         {
         }, result =>
@@ -119,6 +147,8 @@ public class PlayFabAuth : MonoBehaviour
 
                 action(data);
             }
+
+            GameData.instance.dataSend = true;
         }, (error) =>
         {
             Debug.Log("Got error retrieving user data:");
@@ -126,40 +156,12 @@ public class PlayFabAuth : MonoBehaviour
         });
     }
 
-
-
-
-    //public static string GetUserData(string key)
-    //{
-    //    string data = "";
-
-    //    PlayFabClientAPI.GetUserData(new GetUserDataRequest()
-    //        , result =>
-    //        {
-    //            Debug.Log("Got user data:");
-    //            if (result.Data == null || !result.Data.ContainsKey(key)) Debug.Log("No " + key);
-    //            else
-    //            {
-    //                Debug.Log(key + ": " + result.Data[key].Value);
-    //                data =  result.Data[key].Value;
-    //            }
-    //        }, (error) =>
-    //        {
-
-    //            Debug.Log("Got error retrieving user data:");
-    //            Debug.Log(error.GenerateErrorReport());
-    //        });
-
-    //    return data;
-    //}
-    #endregion
-
-    public static IEnumerator GetCards(string cataLog)
+    public IEnumerator GetCards(string cataLog)
     {
         bool flag = false;
         GetUserInventoryRequest request = new GetUserInventoryRequest();
-        List<ItemInstance> itemList = new List<ItemInstance>();
-
+        //List<ItemInstance> itemList = new List<ItemInstance>();
+        List<string> listCard = new List<string>();
         PlayFabClientAPI.GetUserInventory(request, result =>
         {
             foreach (var item in result.Inventory)
@@ -167,7 +169,9 @@ public class PlayFabAuth : MonoBehaviour
                 //Debug.Log(item.DisplayName + ":" + item.CatalogVersion);
                 if (item.CatalogVersion == cataLog)
                 {
-                    itemList.Add(item);
+                    //itemList.Add(item);
+                    int numberCard = (int)item.RemainingUses;
+                    listCard.Add(item.ItemId + ":" + numberCard);
                 }
             }
             flag = true;
@@ -182,8 +186,7 @@ public class PlayFabAuth : MonoBehaviour
         {
             if (flag)
             {
-                List<string> listCardId = itemList.Select(a => a.ItemId).ToList();
-                GameData.instance.listCardId = listCardId;
+                GameData.instance.listCard = listCard;
                 break;
             }
             yield return null;
@@ -192,8 +195,7 @@ public class PlayFabAuth : MonoBehaviour
         yield return null;
     }
 
-
-    public static void GetUserInventory(Action<List<ItemInstance>> action)
+    public void GetUserInventory(Action<List<ItemInstance>> action)
     {
         GetUserInventoryRequest request = new GetUserInventoryRequest();
         List<ItemInstance> itemList = new List<ItemInstance>();
@@ -213,5 +215,34 @@ public class PlayFabAuth : MonoBehaviour
             Debug.Log(error.GenerateErrorReport());
         });
     }
+    #endregion
 
+
+    #region Cloud Script
+
+    public void AddItemsForNewPlayer(string playfabId)
+    {
+        var request = new ExecuteCloudScriptRequest
+        {
+            FunctionName = "AddItemsForNewPlayer",
+            FunctionParameter = new
+            {
+                
+            }
+        };
+        PlayFabClientAPI.ExecuteCloudScript(request, OnExecuteSuccess, OnError);
+       
+    }
+
+    void OnExecuteSuccess(ExecuteCloudScriptResult result)
+    {
+        string str = result.FunctionResult.ToString();
+    }
+
+    void OnError(PlayFabError error)
+    {
+        Debug.LogError(error.Error);
+    }
+
+    #endregion
 }

@@ -103,13 +103,14 @@ public class MatchManager : MonoBehaviourPunCallbacks
                 //Set up Field
                 SetUpField();
 
-                //yield return StartCoroutine(PlayFabAuth.GetCards("Card",bluePlayer.deck));
-                //yield return StartCoroutine(PlayFabAuth.GetCards("Card", redPlayer.deck));
+                string deckRed = PhotonNetwork.CurrentRoom.CustomProperties[K_Player.DeckBlue].ToString();
+                string deckBlue = PhotonNetwork.CurrentRoom.CustomProperties[K_Player.DeckRed].ToString();
 
+                print("===================Blue==============");
+                yield return StartCoroutine(bluePlayer.deck.getCardDataInDeck(deckBlue));
 
-                yield return StartCoroutine(bluePlayer.deck.getCardDataInDeck());
-                yield return StartCoroutine(redPlayer.deck.getCardDataInDeck());
-
+                print("===================REd==============");
+                yield return StartCoroutine(redPlayer.deck.getCardDataInDeck(deckRed));
                 //create card in deck
                 if (MatchManager.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
                 {
@@ -119,7 +120,14 @@ public class MatchManager : MonoBehaviourPunCallbacks
                 {
                     yield return StartCoroutine(redPlayer.deck.CreateMonsterCardsInDeck());
                 }
+
                 break;
+                ////wait for monster card of two deck finish set monster data
+                //if (redPlayer.deck.monsterCards.Any(a => a.MonsterData == null) || bluePlayer.deck.monsterCards.Any(a=>a.MonsterData ==null))
+                //{
+                //    break;
+                //}
+                //yield return new WaitForSeconds(0.1f);
             }
             yield return null;
         }
@@ -263,10 +271,12 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
         if (localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
         {
+            print("Init Blue");
             PhotonNetwork.Instantiate("CardPlayer", positionBlue, Quaternion.Euler(rotationBlue)).GetComponent<CardPlayer>();
         }
         else if (localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
         {
+            print("Init Red");
             PhotonNetwork.Instantiate("CardPlayer", positionRed, Quaternion.Euler(rotationRed)).GetComponent<CardPlayer>();
         }
         yield return null;

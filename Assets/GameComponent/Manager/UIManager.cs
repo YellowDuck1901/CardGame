@@ -1,7 +1,11 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data.SqlTypes;
+using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public enum SceneType
 {
@@ -10,9 +14,11 @@ public enum SceneType
 
 public class UIManager : MonoBehaviour
 {
-    public static UIManager instance;
+  
 
+    public static UIManager instance;
     [Header("Scene")]
+    [Space(5)]
     [SerializeField] private List<GameObject> HomeScene;
     [SerializeField] private List<GameObject> LoadingScene;
     [SerializeField] private List<GameObject> PlayScene;
@@ -21,22 +27,66 @@ public class UIManager : MonoBehaviour
     [SerializeField] private List<GameObject> Collection_CardsScene;
     [SerializeField] private List<GameObject> StoreScene;
     [SerializeField] private List<GameObject> CreateDeckScene;
-
+    [Space(10)]
 
     [Header("Parent Tranform")]
+    [Space(5)]
     [SerializeField] GameObject CollectionDeck;
     [SerializeField] GameObject CollectionCard;
     [SerializeField] GameObject DeckPack;
     [SerializeField] GameObject CardInventory;
+    //Play scene
+    [SerializeField] GameObject CollectionDeck_PlayScene;
+    [SerializeField] GameObject SelectFrame;
+    [Space(10)]
 
-    public bool isHome, isLoading, isPlay, isCollection, isCollection_Decks, isCollection_Cards, isStore, isCreateDeck;
+    [Header("Loading Data")]
+    [Space(5)]
+    //Create Card Scene
+    [SerializeField] TextMeshProUGUI numberCardInDeck;
+    [SerializeField] TMP_InputField deckName;
+    [SerializeField] TextMeshProUGUI elo;
+    [SerializeField] TextMeshProUGUI waitingTime;
+    [Space(10)]
+
+    [Header("Button Event")]
+    [Space(5)]
+    //switch Scene
+    [SerializeField] Button home;
+    [SerializeField] Button play;
+    [SerializeField] Button collection;
+    [SerializeField] Button store;
+    [SerializeField] Button collectionDecks;
+    [SerializeField] Button collectionCards;
+    [SerializeField] Button createDeck;
+    [SerializeField] Button back;
+
+    //Action
+    [SerializeField] Button ACT_SaveDeck;
+    [SerializeField] Button ACT_DeleteDeck;
+    [SerializeField] Button ACT_NormalMode;
+    [SerializeField] Button ACT_RankedMode;
+    [SerializeField] Button ACT_Play;
+
+
+    [Space(10)]
+    [Header("Scene State")]
+    [Space(5)]
+    public bool isHome;
+    public bool isLoading;
+    public bool isPlay;
+    public bool isCollection;
+    public bool isCollection_Decks;
+    public bool isCollection_Cards;
+    public bool isStore;
+    public bool isCreateDeck;
+    SceneType lastScence;
+    SceneType presentScene;
+
     private void Awake()
     {
         DontDestroyOnLoad(gameObject);
-    }
 
-    void Start()
-    {
         if (instance != null && instance != this)
         {
             Debug.LogError("MonsterDataManager have 2");
@@ -46,11 +96,40 @@ public class UIManager : MonoBehaviour
         {
             instance = this;
         }
+    }
 
-        isHome = isLoading = isPlay = isCollection = isCollection_Decks = isCollection_Cards = isStore = isCreateDeck = false;
+    void Start()
+    {
+
+        if (SceneManager.GetActiveScene().name.Equals("Home"))
+        {
+            isHome = isLoading = isPlay = isCollection = isCollection_Decks = isCollection_Cards = isStore = isCreateDeck = false;
+
+            #region Register Event Load Data
+            this.RegisterListener(EventID.OnChangeDeckName, (param) => LoadDeckName());
+            this.RegisterListener(EventID.OnChangeNumberCardInDeck, (param) => LoadNumberCardInDeck((int)param));
+            #endregion
+
+            #region Add Button Event
+            home.onClick.AddListener(() => TurnOnHomeScene());
+            play.onClick.AddListener(() => TurnOnPlayScene());
+            collection.onClick.AddListener(() => TurnOnCollectionScene());
+            store.onClick.AddListener(() => TurnOnStoreScene());
+            collectionDecks.onClick.AddListener(() => TurnOnCollectionDeckScene());
+            collectionCards.onClick.AddListener(() => TurnOnCollectionCardScene());
+            createDeck.onClick.AddListener(() => TurnOnCreateDeckScene());
+            back.onClick.AddListener(() => TurnOnBackScene());
+            ACT_DeleteDeck.onClick.AddListener(() => StartCoroutine(CollectionManager.instance.DeleteDeck()));
+            #endregion
+        }
     }
 
     #region Onclick Function
+    public void TurnOnBackScene()
+    {
+        print(lastScence);
+        TurnOn(lastScence, true);
+    }
     public void TurnOnHomeScene()
     {
         TurnOn(SceneType.Home, true);
@@ -72,19 +151,25 @@ public class UIManager : MonoBehaviour
     public void TurnOnCollectionDeckScene()
     {
         TurnOn(SceneType.CollectionDecks, true);
-        StartCoroutine(GameData.instance.LoadDeckItem(CollectionDeck));
     }
 
     public void TurnOnCollectionCardScene()
     {
         TurnOn(SceneType.CollectionCards, true);
-        StartCoroutine(GameData.instance.LoadCardInInventory(CollectionCard));
+        
     }
     public void TurnOnCreateDeckScene()
     {
         TurnOn(SceneType.CreateDeck, true);
-        StartCoroutine(GameData.instance.LoadCardInInventory(CardInventory));
-
+        ACT_SaveDeck.onClick.RemoveAllListeners();
+        ACT_SaveDeck.onClick.AddListener(() => StartCoroutine(CollectionManager.instance.CreateDeck()));
+    }
+    public void TurnOnUpdateDeckScene()
+    {
+        TurnOn(SceneType.CreateDeck, true);
+        ACT_SaveDeck.onClick.RemoveAllListeners();
+        ACT_SaveDeck.onClick.AddListener(() => StartCoroutine(CollectionManager.instance.UpdateDeck()));
+       
     }
 
     public void TurnOnStoreScene()
@@ -95,113 +180,172 @@ public class UIManager : MonoBehaviour
     #endregion
     public void TurnOn(SceneType type, bool turn)
     {
-        print(type + ": " + turn);
-
         switch (type)
         {
             case SceneType.Home:
-                if (!isHome)
+                if(isHome ^ turn)
                 {
-                    if (turn)
-                        TurnOffSceneAlreadyShow();
-
+                    if(turn) TurnOffSceneAlreadyShow();
+                    isHome = turn;
+                    foreach (GameObject obj in HomeScene)
+                    {
+                        obj.SetActive(turn);
+                    }
                 }
 
-                isHome = turn;
-                foreach (GameObject obj in HomeScene)
+                if (isHome)
                 {
-                    obj.SetActive(turn);
+                    lastScence = presentScene;
+                    presentScene = SceneType.Home;
                 }
-
                 break;
             case SceneType.Loading:
-                if (!isLoading)
+                if(isLoading ^ turn)
                 {
-                    if (turn)
-                        TurnOffSceneAlreadyShow();
+                    if (turn) TurnOffSceneAlreadyShow();
+                    isLoading = turn;
+                    foreach (GameObject obj in LoadingScene)
+                    {
+                        obj.SetActive(turn);
+                    }
                 }
 
-                isLoading = turn;
-                foreach (GameObject obj in LoadingScene)
+                if (isLoading)
                 {
-                    obj.SetActive(turn);
+                    lastScence = presentScene;
+                    presentScene = SceneType.Loading;
                 }
                 break;
             case SceneType.Play:
-                if (!isPlay)
+                if (isPlay ^ turn)
                 {
                     if (turn)
+                    {
+                        StartCoroutine(GameData.instance.LoadDeckItem(CollectionDeck_PlayScene));
+                        GameData.instance.UnLoadCardInDeckPack();
                         TurnOffSceneAlreadyShow();
-                }
-                isPlay = turn;
-                foreach (GameObject obj in PlayScene)
-                {
-                    obj.SetActive(turn);
+                    }
+                    isPlay = turn;
+                    foreach (GameObject obj in PlayScene)
+                    {
+                        obj.SetActive(turn);
+                    }
                 }
 
+                if (isPlay)
+                {
+                    lastScence = presentScene;
+                    presentScene = SceneType.Play;
+                }
                 break;
             case SceneType.Collection:
-                if (!isCollection)
+
+                if(isCollection ^ turn)
                 {
-                    if (turn)
-                        TurnOffSceneAlreadyShow();
-                }
-                isCollection = turn;
-                foreach (GameObject obj in CollectionScene)
-                {
-                    obj.SetActive(turn);
+                    if (turn) TurnOffSceneAlreadyShow();
+                    isCollection = turn;
+                    foreach (GameObject obj in CollectionScene)
+                    {
+                        obj.SetActive(turn);
+                    }
                 }
 
+                if (isCollection)
+                {
+                    lastScence = presentScene;
+                    presentScene = SceneType.Collection;
+                }
                 break;
             case SceneType.CollectionDecks:
-                if (!isCollection_Decks)
+                if(isCollection_Decks ^ turn)
                 {
                     if (turn)
+                    {
+                        StartCoroutine(GameData.instance.LoadDeckItem(CollectionDeck));
+                        GameData.instance.UnLoadCardInDeckPack();
                         TurnOffSceneAlreadyShow();
+                    }
+                    isCollection_Decks = turn;
+                    foreach (GameObject obj in Collection_DecksScene)
+                    {
+                        obj.SetActive(turn);
+                    }
                 }
-                isCollection_Decks = turn;
-                foreach (GameObject obj in Collection_DecksScene)
+               
+                if (isCollection_Decks)
                 {
-                    obj.SetActive(turn);
+                    lastScence = presentScene;
+                    presentScene = SceneType.CollectionDecks;
                 }
                 break;
             case SceneType.CollectionCards:
-                if (!isCollection_Cards)
+
+                if(isCollection_Cards ^ turn)
                 {
                     if (turn)
+                    {
+                        StartCoroutine(GameData.instance.LoadCardCollection(CollectionCard));
                         TurnOffSceneAlreadyShow();
+                    }
+                    isCollection_Cards = turn;
+                    foreach (GameObject obj in Collection_CardsScene)
+                    {
+                        obj.SetActive(turn);
+                    }
                 }
-                isCollection_Cards = turn;
-                foreach (GameObject obj in Collection_CardsScene)
+
+                if (isCollection_Cards)
                 {
-                    obj.SetActive(turn);
+                    lastScence = presentScene;
+                    presentScene = SceneType.CollectionCards;
                 }
-              
                 break;
             case SceneType.Store:
-                if (!isStore)
+
+                if (isStore ^ turn)
                 {
-                    if (turn)
-                        TurnOffSceneAlreadyShow();
+                    if (turn) TurnOffSceneAlreadyShow();
+                    isStore = turn;
+                    foreach (GameObject obj in StoreScene)
+                    {
+                        obj.SetActive(turn);
+                    }
                 }
-                isStore = turn;
-                foreach (GameObject obj in StoreScene)
+         
+                if (isStore)
                 {
-                    obj.SetActive(turn);
+                    lastScence = presentScene;
+                    presentScene = SceneType.Store;
                 }
-               
                 break;
             case SceneType.CreateDeck:
-                if (!isCreateDeck)
+
+                if(isCreateDeck ^ turn)
                 {
                     if (turn)
+                    {
+                        //reset deck name
+                        LoadDeckName();
+                        //
+
+                        StartCoroutine(GameData.instance.LoadCardInDeckPack(DeckPack));
+                        StartCoroutine(GameData.instance.LoadCardInInventory(CardInventory));
+                        LoadNumberCardInDeck(GameData.instance.getNumberCardInDeck());
                         TurnOffSceneAlreadyShow();
+                    }
+                    isCreateDeck = turn;
+                    foreach (GameObject obj in CreateDeckScene)
+                    {
+                        obj.SetActive(turn);
+                    }
                 }
-                isCreateDeck = turn;
-                foreach (GameObject obj in CreateDeckScene)
+
+                if (isCreateDeck)
                 {
-                    obj.SetActive(turn);
+                    lastScence = presentScene;
+                    presentScene = SceneType.CreateDeck;
                 }
+
                 break;
             default:
                 Debug.LogError("Can't find Scene");
@@ -252,4 +396,59 @@ public class UIManager : MonoBehaviour
             TurnOn(SceneType.CollectionDecks, false);
         }
     }
+
+    #region LoadDataFunction
+    public void LoadNumberCardInDeck(int amount)
+    {
+        numberCardInDeck.text = "Deck: "+ amount + "/" + CollectionManager.instance.LimitNumberCardInDeck;
+    }
+
+    public void LoadDeckName()
+    {
+        if(GameData.instance.selectDeck != null)
+        deckName.text = GameData.instance.selectDeck.Data.deckName;
+    }
+
+    public void LoadSeletedDeck(Transform deck)
+    {
+        if (SelectFrame.transform.childCount == 0)
+        {
+            deck.parent = SelectFrame.transform;
+            GameData.instance.selectDeck = deck.gameObject.GetComponent<DeckItem>();
+        }
+        else if (SelectFrame.transform.childCount == 1)
+        {
+            //get children form select frame
+            DeckItem deckItemChildren = SelectFrame.GetComponentInChildren<DeckItem>();
+
+            //click deckItem in select frame
+            if(deckItemChildren.transform == deck.transform) 
+            {
+                deck.parent = CollectionDeck_PlayScene.transform;
+                GameData.instance.selectDeck = null;
+            }
+            else
+            {
+                deckItemChildren.transform.parent = CollectionDeck_PlayScene.transform;
+                deck.parent = SelectFrame.transform;
+                GameData.instance.selectDeck = deck.gameObject.GetComponent<DeckItem>();
+            }
+        }
+    }
+    #endregion
+
+    #region Get Set
+    public string DeckName
+    {
+        get { return deckName.text; }
+        private set { this.deckName.text = value;}
+    }
+
+    public string NumberCardInDeck
+    {
+        get { return numberCardInDeck.text; }
+        private set { this.numberCardInDeck.text = value; }
+    }
+    #endregion
+
 }

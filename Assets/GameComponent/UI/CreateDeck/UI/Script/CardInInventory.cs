@@ -19,11 +19,10 @@ public class CardInInventory : MonoBehaviour, IPointerClickHandler
 
     CardItem cardItem;
 
-    int numberCard;
+    [SerializeField] int numberCard;
 
     private void Start()
     {
-        this.RegisterListener(EventID.OnRemoveCardInDeck, (param) => ReturnCard((string)param));
     }
 
     public CardItem CardItem
@@ -43,37 +42,35 @@ public class CardInInventory : MonoBehaviour, IPointerClickHandler
         }
     }
 
-    void ReturnCard(string cardID)
-    {
-        if (cardID.Equals(cardItem.MonsterCardData.id))
-        {
-            this.numberCard++;
-            amount.text = "X" + this.numberCard;
-        }
-    }
 
+    public int NumberCard
+    {
+        set 
+        { 
+            numberCard = value;
+            amount.text = "X"+ numberCard;
+        }
+        get {return numberCard; }
+    }
     bool PutInDeck()
     {
         if (this.numberCard > 0)
         {
-            this.numberCard--;
-            amount.text = "X" + this.numberCard;
             return true;
         }
         else return false;
     }
-
     public void OnPointerClick(PointerEventData eventData)
     {
         print("Click");
-        if (PutInDeck())
+        if (gameObject.transform.parent.name.Equals("Inventory"))
         {
-            this.PostEvent(EventID.OnPutCardInDeck, this.cardItem.MonsterCardData.id);
+            if (PutInDeck())
+            {
+                this.PostEvent(EventID.OnPutCardInDeck, this.cardItem.MonsterCardData.id);
+            }
         }
-        else
-        {
-            /////Card in inventory user is 0
-        }
+
     }
 
 }

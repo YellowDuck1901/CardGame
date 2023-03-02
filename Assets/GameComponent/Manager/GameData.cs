@@ -1,6 +1,8 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 using WebSocketSharp;
 
@@ -13,18 +15,20 @@ public class GameData : MonoBehaviour
     public List<MonsterData> listMonsterDataInGame = new List<MonsterData>();
 
     ///list card id of user, get it form playfab
-    public List<string> listCardId = new List<string>();
+    public List<string> listCard = new List<string>();
 
     //list deck of user, get in form playfab
     public List<MonsterData> listMonsterDataUser = new List<MonsterData>();
 
     public ListDeck listDeck;
 
-    public List<CardItem> listCardItem = new List<CardItem>(); //all of card in the game
-    public List<DeckItem> listDeckItem = new List<DeckItem>(); //all of card in the game
+    public List<CardItem> listCardItem = new List<CardItem>(); 
+    public List<DeckItem> listDeckItem = new List<DeckItem>(); 
 
     public List<CardInInventory> listCardInInventory = new List<CardInInventory>();
     public List<CardInDeckPack> listCardInDeckPack = new List<CardInDeckPack>();
+
+    public DeckItem selectDeck;
 
     [Header("Prefab")]
     [SerializeField] GameObject MonsterCardPrefFab;
@@ -33,13 +37,13 @@ public class GameData : MonoBehaviour
     [SerializeField] GameObject CardInInventoryPrefab;
     [SerializeField] GameObject cardInDeckPackPrefab;
 
+    [Header("State")]
+    [HideInInspector] public bool dataSend = false;
+
     private void Awake()
     {
         DontDestroyOnLoad(gameObject);
-    }
 
-    void Start()
-    {
         if (instance != null && instance != this)
         {
             Debug.LogError("MonsterDataManager have 2");
@@ -49,6 +53,10 @@ public class GameData : MonoBehaviour
         {
             instance = this;
         }
+    }
+
+    void Start()
+    {
         StartCoroutine(LoadingGameProcess());
 
 
@@ -58,14 +66,14 @@ public class GameData : MonoBehaviour
         UIManager.instance.TurnOn(SceneType.Loading, true);
 
         #region Get Data
-        //list deck 
-        PlayFabAuth.GetUserData("Decks", GetListDeck);
+        //load list deck 
+        PlayFabAuth.instance.GetUserData("Decks", GetListDeck);
 
         //load monster card data of game || listMonsterDataInGame
         yield return StartCoroutine(GetMonsterDatasFormResoure());
 
         //load list card id of player || listCardId
-        yield return StartCoroutine(PlayFabAuth.GetCards("Card"));
+        yield return StartCoroutine(PlayFabAuth.instance.GetCards("Card"));
 
         //load user monster data
         yield return StartCoroutine(GetMonsterDataPlayer());
@@ -80,13 +88,14 @@ public class GameData : MonoBehaviour
         //Init GameObject Card Item
         yield return StartCoroutine(InitCardItemInGame());
 
-        //Load Cards of user to Inventory
-        yield return StartCoroutine(LoadingCardItemInInventory());
 
         //Init GameObject Card In Inventory
         yield return StartCoroutine(InitCardInventory());
         #endregion
 
+        //Load Cards of user to Inventory
+        yield return StartCoroutine(LoadingCardItemInInventory());
+  
         UIManager.instance.TurnOn(SceneType.Home, true);
 
     }
@@ -114,9 +123,9 @@ public class GameData : MonoBehaviour
 
     IEnumerator GetMonsterDataPlayer()
     {
-        foreach (string id in listCardId)
+        foreach (string card in listCard)
         {
-            print("ID " + id);
+            string id = card.Split(':')[0];
             MonsterData data = listMonsterDataInGame.First(a => a.id.Equals(id));
             if (data != null) listMonsterDataUser.Add(data);
         }
@@ -124,7 +133,7 @@ public class GameData : MonoBehaviour
         yield return null;
     }
 
-    void GetListDeck(string json)
+    public void GetListDeck(string json)
     {
         listDeck = JsonUtility.FromJson<ListDeck>(json);
         print("Number Desk: " + listDeck.listDeck.Length);
@@ -133,33 +142,56 @@ public class GameData : MonoBehaviour
             data.setListCardItem();
         }
     }
+
     IEnumerator LoadingCardItemInInventory()
     {
-        foreach (MonsterData monsterData in listMonsterDataUser)
+        foreach (string str in listCard)
         {
-            CardItem item = listCardItem.Single(a => a.MonsterCardData.id.Equals(monsterData.id));
-            item.amount++;
+            string[] arr= str.Split(':');
+            string id = arr[0];
+            int amount = Int32.Parse(arr[1]);
+            CardItem item = listCardItem.Single(a => a.MonsterCardData.id.Equals(id));
+            CardInInventory card = listCardInInventory.Single(a => a.CardItem.MonsterCardData.id.Equals(id));
+            item.amount = amount;
+            card.NumberCard = amount;
         }
         yield return null;
+    }
+
+    public int getNumberCardInDeck()
+    {
+        int count = 0;
+        List<CardInDeckPack> list = GameData.instance.listCardInDeckPack;
+        if (list.Count > 0)
+        {
+            foreach (CardInDeckPack card in GameData.instance.listCardInDeckPack)
+            {
+                count += card.NumberCard;
+            }
+        }
+        return count;
     }
     #endregion
 
     #region Inint Function
-    IEnumerator InitDeckItem()
+    public IEnumerator InitDeckItem()
     {
         print("LoadingGameObjectDeck");
+
+        UnLoadListDeckItem();
 
         foreach (Data_Deck data in listDeck.listDeck)
         {
             DeckItem deckItem = GameObject.Instantiate(DeckItemPrefFab, Vector3.zero, Quaternion.identity).GetComponent<DeckItem>();
             deckItem.gameObject.SetActive(false);
-            deckItem.setData(data);
+            deckItem.Data = data;
             listDeckItem.Add(deckItem);
         }
         yield return null;
     }
 
-    IEnumerator InitCardItemInGame()
+
+    public IEnumerator InitCardItemInGame()
     {
         foreach (MonsterData monsterData in GameData.instance.listMonsterDataInGame)
         {
@@ -171,7 +203,7 @@ public class GameData : MonoBehaviour
         yield return null;
     }
 
-    IEnumerator InitCardInventory()
+    public IEnumerator InitCardInventory()
     {
         foreach (CardItem cardItem in listCardItem)
         {
@@ -182,11 +214,29 @@ public class GameData : MonoBehaviour
         }
         yield return null;
     }
+
+    public IEnumerator InitCardInDeckPack(List<string> listCardID)
+    {
+        foreach (string cardID in listCardID)
+        {
+            string[] arr = cardID.Split(":");
+            string id = arr[0];
+            string amount = arr[1];
+
+            CardInDeckPack card = GameObject.Instantiate(cardInDeckPackPrefab, Vector3.zero, Quaternion.identity).GetComponent<CardInDeckPack>();
+            card.gameObject.SetActive(false);
+            card.CardItem = listCardItem.Single(a => a.MonsterCardData.id.Equals(id));
+            card.NumberCard = Int32.Parse(amount);
+            listCardInDeckPack.Add(card);
+        }
+        yield return null;
+    }
     #endregion
 
     #region Load Data to UI
     public IEnumerator LoadDeckItem(GameObject parent)
     {
+        print("LoadDeckItem");
         foreach (DeckItem deckItem in listDeckItem)
         {
             deckItem.gameObject.SetActive(true);
@@ -196,17 +246,6 @@ public class GameData : MonoBehaviour
         yield return null;
     }
 
-    //public IEnumerator LoadCardItem(GameObject parent)
-    //{
-    //    foreach (CardItem cardItem in listCardItem)
-    //    {
-    //        cardItem.gameObject.SetActive(true);
-    //        cardItem.transform.parent = parent.transform;
-    //        cardItem.transform.localScale = new Vector3(1f, 1f, 1f);
-    //    }
-    //    yield return null;
-    //}
-
     public IEnumerator LoadCardInInventory(GameObject parent)
     {
         foreach (CardInInventory card in listCardInInventory)
@@ -214,9 +253,72 @@ public class GameData : MonoBehaviour
             card.gameObject.SetActive(true);
             card.transform.parent = parent.transform;
             card.transform.localScale = new Vector3(1f, 1f, 1f);
+
+            //number card
+            CardInDeckPack cardInDeckPack = listCardInDeckPack.SingleOrDefault(a => a.CardItem == card.CardItem);
+            if(cardInDeckPack != null)
+            {
+                card.NumberCard = card.CardItem.amount - cardInDeckPack.NumberCard;
+            }
+            else
+            {
+                card.NumberCard = card.CardItem.amount;
+            }
+
         }
         yield return null;
     }
+
+    public IEnumerator LoadCardCollection(GameObject parent)
+    {
+        foreach (CardInInventory card in listCardInInventory)
+        {
+            card.gameObject.SetActive(true);
+            card.transform.parent = parent.transform;
+            card.transform.localScale = new Vector3(1f, 1f, 1f);
+            //numer card
+            card.NumberCard = card.CardItem.amount;
+        }
+        yield return null;
+    }
+
+    public IEnumerator LoadCardInDeckPack(GameObject parent)
+    {
+        foreach (CardInDeckPack card in listCardInDeckPack)
+        {
+            card.gameObject.SetActive(true);
+            card.transform.parent = parent.transform;
+            card.transform.localScale = new Vector3(1f, 1f, 1f);
+        }
+        yield return null;
+    }
+
+
     #endregion
 
+    #region UnLoad Data 
+    public void UnLoadListDeckItem()
+    {
+        if (listDeckItem.Count > 0)
+        {
+            foreach (DeckItem data in listDeckItem)
+            {
+                Destroy(data.gameObject);
+            }
+            listDeckItem.Clear();
+        }
+    }
+
+    public void UnLoadCardInDeckPack()
+    {
+        if (listCardInDeckPack.Count > 0)
+        {
+            foreach (CardInDeckPack data in listCardInDeckPack)
+            {
+                Destroy(data.gameObject);
+            }
+            listCardInDeckPack.Clear();
+        }
+    }
+    #endregion
 }

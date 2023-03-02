@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,10 +13,9 @@ public class CardInDeckPack : MonoBehaviour, IPointerClickHandler
     [SerializeField] private Image avatarCard;
     [SerializeField] private TextMeshProUGUI amount;
 
-
     CardItem cardItem;
 
-    int numberCard;
+    int numberCard = 0;
 
     public CardItem CardItem
     {
@@ -26,16 +26,23 @@ public class CardInDeckPack : MonoBehaviour, IPointerClickHandler
             nameText.text = cardItem.MonsterCardData.name;
             costText.text = cardItem.MonsterCardData.cost.ToString();
             avatarCard.material = cardItem.MonsterCardData.material;
-            amount.text = cardItem.amount.ToString();
         }
     }
 
-    public bool RemoveCardInDeck()
+    public int NumberCard
+    {
+        get { return numberCard; }
+        set 
+        { 
+            this.numberCard = value;
+            amount.text = value+"";
+        }
+    }
+
+    public bool CanRemoveCard()
     {
         if (cardItem.amount > 0)
         {
-            this.numberCard--;
-            amount.text = "X" + this.numberCard;
             return true;
         }
         else return false;
@@ -44,7 +51,7 @@ public class CardInDeckPack : MonoBehaviour, IPointerClickHandler
     public void OnPointerClick(PointerEventData eventData)
     {
         print("Click");
-        if(RemoveCardInDeck())
+        if(CanRemoveCard())
         {
             this.PostEvent(EventID.OnRemoveCardInDeck, this.cardItem.MonsterCardData.id);
         }

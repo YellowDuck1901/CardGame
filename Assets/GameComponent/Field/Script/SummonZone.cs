@@ -46,9 +46,12 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
     private void OnMouseDown()
     {
         Debug.Log("Select Summon Field");
+
+        //get single monster card is select by hand
         MonsterCard monsterCard = player.hand.getMonsterCardsInHand().Single(a => a.cardTarget.isSelected == true);
 
-        if (monsterCard != null && monsterCard.isCanPlay(player.mana.Number))
+        //summon if monsterCard is select not null and monster card enough condition summon: Mana
+        if (monsterCard != null && monsterCard.isCanSummon(player.mana.Number))
         {
             // ID zone, ID cardTarget
             object[] datas = new object[] { photonView.ViewID, monsterCard.photonView.ViewID};
@@ -58,21 +61,6 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
 
     }
 
-    //void summon(CardTarget cardTarget)
-    //{
-    //    cardTarget.isSelected = false;
-    //    player.hand.RemoveCardFormHand(cardTarget);
-    //    player.hand.SortPostionRotationCardInHand();
-
-    //    monsterCard = cardTarget.card;
-    //    monsterCard.cardPoisition = CardPosition.InField;
-    //    monsterCard.transform.parent = null;
-    //    monsterCard.gameObject.transform.rotation = Quaternion.Euler(new Vector3(0f, 0f, 0f));
-    //    monsterCard.transform.parent = gameObject.transform;
-    //    monsterCard.gameObject.transform.localPosition = new Vector3(0f, 0f, 0f);
-
-    //    cardTarget.outlineCard.SetActive(false);
-    //}
 
     public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {

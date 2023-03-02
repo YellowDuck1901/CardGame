@@ -13,10 +13,12 @@ using static K_Player;
 
 public class FindMatchSystem : MonoBehaviourPunCallbacks
 {
+
+
     public string gameVersion;
 
-    public TextMeshProUGUI connectionState;
-    public TextMeshProUGUI UI_roomID;
+    //public TextMeshProUGUI connectionState;
+    //public TextMeshProUGUI UI_roomID;
 
     public Button buttonFindMatch;
     public Button buttonAcceptMatch;
@@ -77,7 +79,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         Debug.Log("OnClickFindRankedMatch()");
 
         //get elo form PlayFab and run this action with parameter Elo
-        PlayFabAuth.GetUserData("Elo", GetDataPlayerFindMatch);
+        PlayFabAuth.instance.GetUserData("Elo", GetDataPlayerFindMatch);
 
         StartCoroutine(FindRankedRoom());
 
@@ -94,8 +96,10 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
             //sysn to current room,because _myroomCustomProperties is local variable
             _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
-
             _myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.AcceptMatch;
+            _myRoomCustomProperties[K_Player.DeckBlue] = GameData.instance.selectDeck.Data.deckCode;
+
+
             PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
 
             PhotonNetwork.LocalPlayer.CustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Blue;
@@ -105,8 +109,9 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
             Debug.Log("Accept");
             //sysn to current room,because _myroomCustomProperties is local variable
             _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
-
             _myRoomCustomProperties[K_Player.K_PlayerSide.Red] = K_Player.K_ConfirmState.AcceptMatch;
+            _myRoomCustomProperties[K_Player.DeckRed] = GameData.instance.selectDeck.Data.deckCode;
+
             PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
 
             PhotonNetwork.LocalPlayer.CustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Red;
@@ -150,7 +155,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     {
         Debug.Log("\n==========================================");
         //get elo form PlayFab and run this action with parameter Elo
-        PlayFabAuth.GetUserData("Elo", GetDataPlayerFindMatch);
+        PlayFabAuth.instance.GetUserData("Elo", GetDataPlayerFindMatch);
 
     }
 
@@ -174,6 +179,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         _myPlayerCustomProperties[K_Player.Elo] = elo;
         _myPlayerCustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Unknow;
 
+
         PhotonNetwork.LocalPlayer.SetCustomProperties(_myPlayerCustomProperties);
     }
 
@@ -189,8 +195,10 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.Waiting;
         _myRoomCustomProperties[K_Player.K_PlayerSide.Red] = K_Player.K_ConfirmState.Waiting;
         _myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.Waiting;
+        _myRoomCustomProperties[K_Player.DeckBlue] = "";
+        _myRoomCustomProperties[K_Player.DeckRed] = "";
 
-        string[] listProperties = { K_Room.EloRange, K_Room.K_RoomState.key, K_Player.K_PlayerSide.Red, K_Player.K_PlayerSide.Blue };
+        string[] listProperties = { K_Room.EloRange, K_Room.K_RoomState.key, K_Player.K_PlayerSide.Red, K_Player.K_PlayerSide.Blue, K_Player.DeckBlue, K_Player.DeckRed };
         RoomOptions roomOptions = new RoomOptions
         {
             MaxPlayers = 2,
@@ -215,6 +223,8 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.Waiting;
         _myRoomCustomProperties[K_Player.K_PlayerSide.Red] = K_Player.K_ConfirmState.Waiting;
         _myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.Waiting;
+        _myRoomCustomProperties[K_Player.DeckBlue] = "";
+        _myRoomCustomProperties[K_Player.DeckRed] = "";
 
         PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
     }
@@ -610,13 +620,13 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
     public override void OnJoinedRoom()
     {
-        UI_roomID.text = PhotonNetwork.CurrentRoom.Name;
+        //UI_roomID.text = PhotonNetwork.CurrentRoom.Name;
         Debug.Log("JoinRoom");
     }
 
     public override void OnLeftRoom()
     {
-        UI_roomID.text = "";
+        //UI_roomID.text = "";
         Debug.Log("LeftRoom");
     }
 
@@ -670,6 +680,10 @@ public static class K_Room
 public static class K_Player
 {
     public static readonly string Elo = "ELO";
+
+    public static readonly string DeckRed = "DECKRED";
+    public static readonly string DeckBlue = "DECKBLUE";
+
 
     public static class K_PlayerSide
     {

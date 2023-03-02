@@ -18,4 +18,4 @@ MonoBehaviour:
   <cost>k__BackingField: 1
   hp: 3
   atk: 3
-  material: {fileID: 2100000, guid: c5634fed33c505a4db6b9bd832f85e32, type: 2}
+  material: {fileID: 2100000, guid: 4fd113887b2378b428799dc93a5c6575, type: 2}

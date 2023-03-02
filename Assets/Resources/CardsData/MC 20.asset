@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6ab1ca4e095a3f745820d149bf459c59, type: 3}
-  m_Name: MC
+  m_Name: MC 20
   m_EditorClassIdentifier: 
-  <id>k__BackingField: 7c1f0ca3-8fcb-4c0c-a9c9-4fb4318e1415
+  <id>k__BackingField: MC20
   <name>k__BackingField: 1
   <description>k__BackingField: 1
   <cost>k__BackingField: 1
   hp: 1
   atk: 1
-  material: {fileID: 2100000, guid: c5634fed33c505a4db6b9bd832f85e32, type: 2}
+  material: {fileID: 2100000, guid: e94ef1b8ab58db24cacddbba65252582, type: 2}

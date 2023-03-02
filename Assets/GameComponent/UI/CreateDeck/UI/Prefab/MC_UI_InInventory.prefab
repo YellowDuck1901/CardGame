@@ -35,8 +35,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 44.7, y: 25.6}
-  m_SizeDelta: {x: 17.2332, y: 16.3576}
+  m_AnchoredPosition: {x: 42.14178, y: 25.6}
+  m_SizeDelta: {x: 22.3497, y: 16.3576}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &523533849801487647
 CanvasRenderer:
@@ -75,8 +75,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190335
-  m_fontColor: {r: 1, g: 0, b: 0, a: 1}
+    rgba: 4278255564
+  m_fontColor: {r: 0.7984073, g: 1, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -93,8 +93,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 10
-  m_fontSizeBase: 10
+  m_fontSize: 12
+  m_fontSizeBase: 12
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -759,6 +759,7 @@ MonoBehaviour:
   hpText: {fileID: 2619888059834190105}
   avatarCard: {fileID: 2619888060368418320}
   amount: {fileID: 5021510484942246997}
+  numberCard: 0
 --- !u!222 &-726365390999553693
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -998,7 +999,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 365eb5e1ac77db347a73b0695b826544, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
