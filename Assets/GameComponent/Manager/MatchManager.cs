@@ -82,8 +82,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
     IEnumerator InitalGameProcess()
     {
         yield return StartCoroutine(BeginMatch());
-        //yield return StartCoroutine(MiddleMatch());
-        //yield return StartCoroutine(EndMatch());
+        yield return StartCoroutine(MiddleMatch());
+        yield return StartCoroutine(EndMatch());
     }
 
     #region Match 

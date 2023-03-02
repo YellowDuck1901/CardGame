@@ -75,10 +75,10 @@ public class Deck : MonoBehaviourPun, IPunObservable
         {
             MonsterCard monsterCard = PhotonNetwork.Instantiate("MonsterCard", Vector3.zero, Quaternion.identity).GetComponent<MonsterCard>();
 
-            ////raise event
-            //object[] datas = new object[] { monsterData.id, monsterCard.photonView.ViewID };
-            //RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
-            //PhotonNetwork.RaiseEvent(RaiseEvent.SET_DATA_MONSTER_EVENT, datas, raiseEventOptions, SendOptions.SendUnreliable);
+            //raise event
+            object[] datas = new object[] { monsterData.id, monsterCard.photonView.ViewID };
+            RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
+            PhotonNetwork.RaiseEvent(RaiseEvent.SET_DATA_MONSTER_EVENT, datas, raiseEventOptions, SendOptions.SendUnreliable);
         }
 
         yield return null;
