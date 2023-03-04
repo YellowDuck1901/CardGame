@@ -51,6 +51,10 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
         MonsterCard monsterCard = player.hand.getMonsterCardsInHand().Single(a => a.cardTarget.isSelected == true);
 
         //summon if monsterCard is select not null and monster card enough condition summon: Mana
+        if (monsterCard != null) print("Monster card != null");
+        print("Player Mana: "+ player.mana);
+
+
         if (monsterCard != null && monsterCard.isCanSummon(player.mana.Number))
         {
             // ID zone, ID cardTarget

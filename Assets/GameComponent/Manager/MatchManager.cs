@@ -106,10 +106,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
                 string deckRed = PhotonNetwork.CurrentRoom.CustomProperties[K_Player.DeckBlue].ToString();
                 string deckBlue = PhotonNetwork.CurrentRoom.CustomProperties[K_Player.DeckRed].ToString();
 
-                print("===================Blue==============");
                 yield return StartCoroutine(bluePlayer.deck.getCardDataInDeck(deckBlue));
 
-                print("===================REd==============");
                 yield return StartCoroutine(redPlayer.deck.getCardDataInDeck(deckRed));
                 //create card in deck
                 if (MatchManager.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
@@ -122,12 +120,6 @@ public class MatchManager : MonoBehaviourPunCallbacks
                 }
 
                 break;
-                ////wait for monster card of two deck finish set monster data
-                //if (redPlayer.deck.monsterCards.Any(a => a.MonsterData == null) || bluePlayer.deck.monsterCards.Any(a=>a.MonsterData ==null))
-                //{
-                //    break;
-                //}
-                //yield return new WaitForSeconds(0.1f);
             }
             yield return null;
         }

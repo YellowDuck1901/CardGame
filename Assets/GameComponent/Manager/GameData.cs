@@ -63,7 +63,7 @@ public class GameData : MonoBehaviour
     }
     IEnumerator LoadingGameProcess()
     {
-        UIManager.instance.TurnOn(SceneType.Loading, true);
+        UIManager.instance.TurnOnLoadingScene();
 
         #region Get Data
         //load list deck 
@@ -96,7 +96,7 @@ public class GameData : MonoBehaviour
         //Load Cards of user to Inventory
         yield return StartCoroutine(LoadingCardItemInInventory());
   
-        UIManager.instance.TurnOn(SceneType.Home, true);
+        UIManager.instance.TurnOnHomeScene();
 
     }
 

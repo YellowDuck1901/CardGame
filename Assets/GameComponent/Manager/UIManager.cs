@@ -14,9 +14,12 @@ public enum SceneType
 
 public class UIManager : MonoBehaviour
 {
-  
-
     public static UIManager instance;
+
+    /// <summary>
+    /// Each Variable bellow is present to one scene in game.
+    /// Data type is List<GameObject> support to store list GameObject in that scene.
+    /// </summary>
     [Header("Scene")]
     [Space(5)]
     [SerializeField] private List<GameObject> HomeScene;
@@ -29,7 +32,12 @@ public class UIManager : MonoBehaviour
     [SerializeField] private List<GameObject> CreateDeckScene;
     [Space(10)]
 
-    [Header("Parent Tranform")]
+    /// <summary>
+    /// Parent GameObject is GameObject which store list children GameObject
+    /// Variable bellow use for case you need load list gameobject into parent GameObject
+    /// EX: Load list Card into CollectionCard
+    /// </summary>
+    [Header("Parent GameObject")]
     [Space(5)]
     [SerializeField] GameObject CollectionDeck;
     [SerializeField] GameObject CollectionCard;
@@ -40,6 +48,9 @@ public class UIManager : MonoBehaviour
     [SerializeField] GameObject SelectFrame;
     [Space(10)]
 
+    /// <summary>
+    /// Variables bellow will be updated one or more times in game
+    /// </summary>
     [Header("Loading Data")]
     [Space(5)]
     //Create Card Scene
@@ -51,7 +62,7 @@ public class UIManager : MonoBehaviour
 
     [Header("Button Event")]
     [Space(5)]
-    //switch Scene
+    //switch Scene Button
     [SerializeField] Button home;
     [SerializeField] Button play;
     [SerializeField] Button collection;
@@ -61,7 +72,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] Button createDeck;
     [SerializeField] Button back;
 
-    //Action
+    //Action Button
     [SerializeField] Button ACT_SaveDeck;
     [SerializeField] Button ACT_DeleteDeck;
     [SerializeField] Button ACT_NormalMode;
@@ -72,6 +83,9 @@ public class UIManager : MonoBehaviour
     [Space(10)]
     [Header("Scene State")]
     [Space(5)]
+    /// <summary>
+    /// Store state which scene is active
+    /// </summary>
     public bool isHome;
     public bool isLoading;
     public bool isPlay;
@@ -80,6 +94,10 @@ public class UIManager : MonoBehaviour
     public bool isCollection_Cards;
     public bool isStore;
     public bool isCreateDeck;
+
+    /// <summary>
+    /// Store Last Scene Name and Present Scene Name
+    /// </summary>
     SceneType lastScence;
     SceneType presentScene;
 
@@ -89,7 +107,7 @@ public class UIManager : MonoBehaviour
 
         if (instance != null && instance != this)
         {
-            Debug.LogError("MonsterDataManager have 2");
+            Debug.LogError("UIManager have 2");
             Destroy(gameObject);
         }
         else
@@ -124,61 +142,13 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    #region Onclick Function
-    public void TurnOnBackScene()
-    {
-        print(lastScence);
-        TurnOn(lastScence, true);
-    }
-    public void TurnOnHomeScene()
-    {
-        TurnOn(SceneType.Home, true);
-    }
 
-    public void TurnOnLoadingScene()
-    {
-        TurnOn(SceneType.Loading, true);
-    }
-
-    public void TurnOnPlayScene()
-    {
-        TurnOn(SceneType.Play, true);
-    }
-    public void TurnOnCollectionScene()
-    {
-        TurnOn(SceneType.Collection, true);
-    }
-    public void TurnOnCollectionDeckScene()
-    {
-        TurnOn(SceneType.CollectionDecks, true);
-    }
-
-    public void TurnOnCollectionCardScene()
-    {
-        TurnOn(SceneType.CollectionCards, true);
-        
-    }
-    public void TurnOnCreateDeckScene()
-    {
-        TurnOn(SceneType.CreateDeck, true);
-        ACT_SaveDeck.onClick.RemoveAllListeners();
-        ACT_SaveDeck.onClick.AddListener(() => StartCoroutine(CollectionManager.instance.CreateDeck()));
-    }
-    public void TurnOnUpdateDeckScene()
-    {
-        TurnOn(SceneType.CreateDeck, true);
-        ACT_SaveDeck.onClick.RemoveAllListeners();
-        ACT_SaveDeck.onClick.AddListener(() => StartCoroutine(CollectionManager.instance.UpdateDeck()));
-       
-    }
-
-    public void TurnOnStoreScene()
-    {
-        TurnOn(SceneType.Store, true);
-    }
-
-    #endregion
-    public void TurnOn(SceneType type, bool turn)
+    /// <summary>
+    /// Turn On/Off specific Sence
+    /// </summary>
+    /// <param name="type"></param>
+    /// <param name="turn"></param>
+    private void TurnOn(SceneType type, bool turn)
     {
         switch (type)
         {
@@ -354,7 +324,10 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    public void TurnOffSceneAlreadyShow()
+    /// <summary>
+    /// Turn Off Scene already show
+    /// </summary>
+    private void TurnOffSceneAlreadyShow()
     {
         if (isLoading)
         {
@@ -397,6 +370,61 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    #region Switch Scene Function
+    public void TurnOnBackScene()
+    {
+        print(lastScence);
+        TurnOn(lastScence, true);
+    }
+    public void TurnOnHomeScene()
+    {
+        TurnOn(SceneType.Home, true);
+    }
+
+    public void TurnOnLoadingScene()
+    {
+        TurnOn(SceneType.Loading, true);
+    }
+
+    public void TurnOnPlayScene()
+    {
+        TurnOn(SceneType.Play, true);
+    }
+    public void TurnOnCollectionScene()
+    {
+        TurnOn(SceneType.Collection, true);
+    }
+    public void TurnOnCollectionDeckScene()
+    {
+        TurnOn(SceneType.CollectionDecks, true);
+    }
+
+    public void TurnOnCollectionCardScene()
+    {
+        TurnOn(SceneType.CollectionCards, true);
+        
+    }
+    public void TurnOnCreateDeckScene()
+    {
+        TurnOn(SceneType.CreateDeck, true);
+        ACT_SaveDeck.onClick.RemoveAllListeners();
+        ACT_SaveDeck.onClick.AddListener(() => StartCoroutine(CollectionManager.instance.CreateDeck()));
+    }
+    public void TurnOnUpdateDeckScene()
+    {
+        TurnOn(SceneType.CreateDeck, true);
+        ACT_SaveDeck.onClick.RemoveAllListeners();
+        ACT_SaveDeck.onClick.AddListener(() => StartCoroutine(CollectionManager.instance.UpdateDeck()));
+       
+    }
+
+    public void TurnOnStoreScene()
+    {
+        TurnOn(SceneType.Store, true);
+    }
+
+    #endregion
+    
     #region LoadDataFunction
     public void LoadNumberCardInDeck(int amount)
     {
