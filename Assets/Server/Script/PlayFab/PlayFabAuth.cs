@@ -17,7 +17,6 @@ public class PlayFabAuth : MonoBehaviour
 {
     public static PlayFabAuth instance;
 
-
     [Header("Login")]
     [SerializeField] private TMP_InputField loginUsername;
     [SerializeField] private TMP_InputField LoginPassword;
@@ -105,7 +104,7 @@ public class PlayFabAuth : MonoBehaviour
     }
     #endregion
 
-    #region Set-Get Player Data
+    #region Set-Get Player Data (Title)
     public void SetUserData(string key, string value)
     {
         GameData.instance.dataSend = false;
@@ -127,7 +126,7 @@ public class PlayFabAuth : MonoBehaviour
         });
     }
 
-    public void GetUserData(string key,Action<string> action)
+    public void GetUserData(string key, Action<string> action)
     {
         GameData.instance.dataSend = false;
         PlayFabClientAPI.GetUserData(new GetUserDataRequest()
@@ -144,7 +143,7 @@ public class PlayFabAuth : MonoBehaviour
             {
                 string data = result.Data[key].Value;
                 Debug.Log(key + ": " + data);
-
+                
                 action(data);
             }
 
@@ -154,9 +153,12 @@ public class PlayFabAuth : MonoBehaviour
             Debug.Log("Got error retrieving user data:");
             Debug.Log(error.GenerateErrorReport());
         });
-    }
 
-    public IEnumerator GetCards(string cataLog)
+    }
+    #endregion
+
+    #region Set-Get Data In Inventory
+    public IEnumerator GetCards()
     {
         bool flag = false;
         GetUserInventoryRequest request = new GetUserInventoryRequest();
@@ -167,7 +169,7 @@ public class PlayFabAuth : MonoBehaviour
             foreach (var item in result.Inventory)
             {
                 //Debug.Log(item.DisplayName + ":" + item.CatalogVersion);
-                if (item.CatalogVersion == cataLog)
+                if (item.CatalogVersion == "Card" && item.ItemClass == "Card")
                 {
                     //itemList.Add(item);
                     int numberCard = (int)item.RemainingUses;
@@ -191,32 +193,8 @@ public class PlayFabAuth : MonoBehaviour
             }
             yield return null;
         }
-
-        yield return null;
-    }
-
-    public void GetUserInventory(Action<List<ItemInstance>> action)
-    {
-        GetUserInventoryRequest request = new GetUserInventoryRequest();
-        List<ItemInstance> itemList = new List<ItemInstance>();
-
-        PlayFabClientAPI.GetUserInventory(request, result =>
-        {
-            foreach (var item in result.Inventory)
-            {
-                //Debug.Log(item.DisplayName + ":" + item.CatalogVersion);
-                itemList.Add(item);
-            }
-            action(itemList);
-
-        }, (error) =>
-        {
-            Debug.Log("Got error retrieving user data:");
-            Debug.Log(error.GenerateErrorReport());
-        });
     }
     #endregion
-
 
     #region Cloud Script
 
@@ -224,14 +202,12 @@ public class PlayFabAuth : MonoBehaviour
     {
         var request = new ExecuteCloudScriptRequest
         {
-            FunctionName = "AddItemsForNewPlayer",
+            FunctionName = "Hello",
             FunctionParameter = new
             {
-                
             }
         };
         PlayFabClientAPI.ExecuteCloudScript(request, OnExecuteSuccess, OnError);
-       
     }
 
     void OnExecuteSuccess(ExecuteCloudScriptResult result)
@@ -245,4 +221,17 @@ public class PlayFabAuth : MonoBehaviour
     }
 
     #endregion
+    public void template()
+    {
+        GetStoreItemsRequest request = new GetStoreItemsRequest();
+        
+        PlayFabClientAPI.GetStoreItems(request, result =>
+        {
+                      
+        }, (error) =>
+        {
+            Debug.Log("Got error retrieving user data:");
+            Debug.Log(error.GenerateErrorReport());
+        });
+    }
 }

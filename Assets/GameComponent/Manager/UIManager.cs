@@ -58,6 +58,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] TMP_InputField deckName;
     [SerializeField] TextMeshProUGUI elo;
     [SerializeField] TextMeshProUGUI waitingTime;
+
     [Space(10)]
 
     [Header("Button Event")]
@@ -103,7 +104,7 @@ public class UIManager : MonoBehaviour
 
     private void Awake()
     {
-        DontDestroyOnLoad(gameObject);
+        //DontDestroyOnLoad(gameObject);
 
         if (instance != null && instance != this)
         {
@@ -477,6 +478,7 @@ public class UIManager : MonoBehaviour
         get { return numberCardInDeck.text; }
         private set { this.numberCardInDeck.text = value; }
     }
+
     #endregion
 
 }

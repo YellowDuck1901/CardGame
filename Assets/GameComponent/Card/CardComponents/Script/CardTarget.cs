@@ -26,7 +26,7 @@ public class CardTarget : MonoBehaviour
 
     private void OnMouseEnter()
     {
-        if(card.cardPoisition == CardPosition.InHand)
+        if (card.cardPoisition == CardPosition.InHand)
         {
             if (hand == null) hand = gameObject.GetComponentInParent<Hand>();
 
@@ -52,7 +52,6 @@ public class CardTarget : MonoBehaviour
 
     private void OnMouseDown()
     {
-
         OnClickOnCard();
 
     }
@@ -60,16 +59,12 @@ public class CardTarget : MonoBehaviour
     {
         if (card.cardPoisition == CardPosition.InHand)
         {
-            Debug.Log("Select Card In Hand");
-
             if (hand == null) hand = gameObject.GetComponentInParent<Hand>();
 
             if (!isSelected)
             {
                 List<MonsterCard> listMonsterCard = hand.getMonsterCardsInHand();
-                print("Number Card In hand: " + listMonsterCard.Count);
-                List<CardTarget> listCardTarget = listMonsterCard.Select(a=>a.cardTarget).ToList();
-                print("Number  CardTarget in hand: " + listCardTarget.Count);
+                List<CardTarget> listCardTarget = listMonsterCard.Select(a => a.cardTarget).ToList();
 
                 //have manay case in select card
                 CardTarget cardTarget = listCardTarget.SingleOrDefault(a => a.isSelected);
@@ -91,7 +86,7 @@ public class CardTarget : MonoBehaviour
                 isSelectedCard = true;
             }
         }
-        else if (card.cardPoisition == CardPosition.InField)
+        else if (card.cardPoisition == CardPosition.InSummonField || card.cardPoisition == CardPosition.InFightField)
         {
             Debug.Log("Select Card In Field");
 

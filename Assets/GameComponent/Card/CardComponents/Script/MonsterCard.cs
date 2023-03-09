@@ -104,7 +104,6 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
             int photonviewID = (int)datas[1];
             if (photonviewID.Equals(photonView.ViewID))
             {
-                print(cardDataId);
                 MonsterData = GameData.instance.listMonsterDataInGame.First(a => a.id.Equals(cardDataId));
                 loadCardData();
             }
@@ -267,19 +266,50 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
         //change card from hand to summon zone 
         cardPlayer.hand.RemoveCardFormHand(cardTarget);
         cardPlayer.hand.SortPostionRotationCardInHand();
-        this.cardPoisition = CardPosition.InField;
+        this.cardPoisition = CardPosition.InSummonField;
         this.transform.parent = null;
         this.gameObject.transform.rotation = Quaternion.Euler(new Vector3(0f, 0f, 0f));
         this.transform.parent = summonField.transform;
         this.gameObject.transform.localPosition = new Vector3(0f, 0f, 0f);
         cardTarget.outlineCard.SetActive(false);
 
+        summonField.monsterCard = this;
         //pay for cost
         cardPlayer.mana.Number -= _mp;
     }
+
+    public void MoveToFightZone(FightZone fightZone)
+    {
+        cardTarget.isSelected = false;
+
+        //change card from hand to summon zone 
+        this.cardPoisition = CardPosition.InFightField;
+        this.transform.parent = null;
+        this.gameObject.transform.rotation = Quaternion.Euler(new Vector3(0f, 0f, 0f));
+        this.transform.parent = fightZone.transform;
+        this.gameObject.transform.localPosition = new Vector3(0f, 0f, 0f);
+        cardTarget.outlineCard.SetActive(false);
+    }
+
+    public void MoveToSummonZone(FightZone fightZone, SummonZone summonZone)
+    {
+        cardTarget.isSelected = false;
+
+        //change card from hand to summon zone 
+        this.cardPoisition = CardPosition.InSummonField;
+        this.transform.parent = null;
+        this.gameObject.transform.rotation = Quaternion.Euler(new Vector3(0f, 0f, 0f));
+        this.transform.parent = summonZone.transform;
+        this.gameObject.transform.localPosition = new Vector3(0f, 0f, 0f);
+        cardTarget.outlineCard.SetActive(false);
+
+        fightZone.monsterCard = null;
+        summonZone.monsterCard = this;
+     
+    }
     #endregion
 
-    
+
 
     #region Funtional
     public bool isCanSummon(int manaPlayer)

@@ -73,7 +73,7 @@ public class GameData : MonoBehaviour
         yield return StartCoroutine(GetMonsterDatasFormResoure());
 
         //load list card id of player || listCardId
-        yield return StartCoroutine(PlayFabAuth.instance.GetCards("Card"));
+        yield return StartCoroutine(PlayFabAuth.instance.GetCards());
 
         //load user monster data
         yield return StartCoroutine(GetMonsterDataPlayer());
@@ -125,6 +125,7 @@ public class GameData : MonoBehaviour
     {
         foreach (string card in listCard)
         {
+            print(card);
             string id = card.Split(':')[0];
             MonsterData data = listMonsterDataInGame.First(a => a.id.Equals(id));
             if (data != null) listMonsterDataUser.Add(data);

@@ -7460,8 +7460,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameVersion: 
-  connectionState: {fileID: 0}
-  UI_roomID: {fileID: 0}
   buttonFindMatch: {fileID: 90478210}
   buttonAcceptMatch: {fileID: 398669077}
   buttonDeclinetMatch: {fileID: 808531023}

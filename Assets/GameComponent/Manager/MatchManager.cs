@@ -7,11 +7,14 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UI;
 using static K_Player;
 using static MatchManager;
 
-public class MatchManager : MonoBehaviourPunCallbacks
+public class MatchManager : MonoBehaviourPun
 {
 
     public CardPlayer redPlayer;
@@ -28,9 +31,12 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
     #region Match State
     public int round = 0;
-    public static string turn;
+    public static string turnPresent = "";
     public static bool rightAttackBlueSide;
     public static bool rightAttackRedSide;
+    public static bool rightDefenseBlueSide;
+    public static bool rightDefenseRedSide;
+    public static bool blueTriggerAttack;
 
     #endregion
 
@@ -50,13 +56,13 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
     [Header("Red Side")]
     public FightZone.FieldType typeActionRed;
-    public List<FightZone> FightZonesRed;
+    public List<FightZone> fightZonesRed;
     public List<SummonZone> summonZonesRed;
 
     [Space(20f)]
     [Header("Blue Side")]
     public FightZone.FieldType typeActionBlue;
-    public List<FightZone> FightZonesBlue;
+    public List<FightZone> fightZonesBlue;
     public List<SummonZone> summonZonesBlue;
     #endregion
 
@@ -68,13 +74,18 @@ public class MatchManager : MonoBehaviourPunCallbacks
     //defind what side of local client side
     public static string localPlayerSide;
 
+
+
+    bool isBlueSkip = false;
+    bool isRedSkip = false;
+
     private void Start()
     {
+        UIMatchManager.instance.GetACT_SkipTurn.onClick.AddListener(() => OnClickSkipRound());
+
         blueSideGameObjectName = blueSide.name;
         redSideGameObjectName = redSide.name;
 
-
-        //this.RegisterListener(EventID.OnBeginMatch, (parm) => SetPlayerReperence());
         StartCoroutine(InitalGameProcess());
     }
 
@@ -90,7 +101,6 @@ public class MatchManager : MonoBehaviourPunCallbacks
     IEnumerator BeginMatch()
     {
         print("BeginMatch");
-
 
         //Create player
         yield return StartCoroutine(PlayerInit());
@@ -118,9 +128,21 @@ public class MatchManager : MonoBehaviourPunCallbacks
                 {
                     yield return StartCoroutine(redPlayer.deck.CreateMonsterCardsInDeck());
                 }
-
                 break;
             }
+            yield return null;
+        }
+
+        while (true)
+        {
+
+            if (!bluePlayer.deck.monsterCards.Any(a => a.MonsterData == null)
+                && !redPlayer.deck.monsterCards.Any(a => a.MonsterData == null))
+            {
+                //finish load monster card
+                break;
+            }
+            
             yield return null;
         }
 
@@ -129,17 +151,29 @@ public class MatchManager : MonoBehaviourPunCallbacks
         yield return StartCoroutine(ProvideHP(initialHP, redPlayer));
         yield return StartCoroutine(ProvideMP(initialMana, bluePlayer));
         yield return StartCoroutine(ProvideMP(initialMana, redPlayer));
+
+
         //draw amout of card when start match
+        if (MatchManager.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
+        {
+            yield return StartCoroutine(DrawPhase(5, bluePlayer));
 
-
+        }
+        else if (MatchManager.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
+        {
+            yield return StartCoroutine(DrawPhase(5, redPlayer));
+        }
     }
 
     IEnumerator MiddleMatch()
     {
-        print("MiddleMatch");
-        yield return StartCoroutine(BeginRound());
-        yield return StartCoroutine(MiddleRound());
-        yield return StartCoroutine(EndRound());
+        while (true)
+        {
+            print("MiddleMatch");
+            yield return StartCoroutine(BeginRound());
+            yield return StartCoroutine(MiddleRound());
+            yield return StartCoroutine(EndRound());
+        }
     }
 
     IEnumerator EndMatch()
@@ -167,26 +201,19 @@ public class MatchManager : MonoBehaviourPunCallbacks
         }
 
         //provide Mana
-        yield return StartCoroutine(ProvideMP(1, bluePlayer));
-        yield return StartCoroutine(ProvideMP(1, redPlayer));
-
-        yield return null;
+        yield return StartCoroutine(ProvideMP( 1, bluePlayer));
+        yield return StartCoroutine(ProvideMP( 1, redPlayer));
     }
 
     IEnumerator MiddleRound()
     {
         print("MiddleRound");
 
+        SwitchTurn();
+        SetRightToAttack();
         //get frist turn 
-        turn = GetFirstTurnOfRound();
-
         yield return StartCoroutine(TurnProcess());
 
-        //summon 
-        //atk ( monster in fight field > 0)
-
-
-        yield return null;
     }
     IEnumerator EndRound()
     {
@@ -199,7 +226,18 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
     IEnumerator TurnProcess()
     {
-        yield return null;
+        print("TurnProcess");
+        while (true)
+        {
+            if (isBlueSkip && isRedSkip)
+            {
+                print("Break");
+                isBlueSkip = false;
+                isRedSkip = false;
+                break;
+            }
+            yield return 0;
+        }
     }
 
     #endregion
@@ -220,6 +258,16 @@ public class MatchManager : MonoBehaviourPunCallbacks
         PhotonNetwork.RaiseEvent(RaiseEvent.DRAW_CARD_EVENT, datas, raiseEventOptions, SendOptions.SendUnreliable);
         yield return null;
     }
+
+    IEnumerator CalculatingDamagePhase()
+    {
+        print("CalculatingDamagePhase");
+        ClearAttackField(localPlayerSide);
+        SwitchTurn();
+        yield return null;
+    }
+
+
     /// <summary>
     /// Provide Resource include Mana and HP equal to setting match
     /// </summary>
@@ -227,31 +275,21 @@ public class MatchManager : MonoBehaviourPunCallbacks
     IEnumerator ProvideHP(int amount, CardPlayer cardPlayer)
     {
         //Provide HP Step
-        cardPlayer.hp.Number += amount;
+        cardPlayer.hp.Limit += amount;
         yield return null;
     }
 
     IEnumerator ProvideMP(int amount, CardPlayer cardPlayer)
     {
         //Provide HP Step
-        cardPlayer.mana.Number += amount;
+        cardPlayer.mana.Limit += amount;
         yield return null;
     }
-
-    //IEnumerator ProvideResoucePhase()
-    //{
-    //    print("ProvideResoucePhase");
-    //    //Provide HP Step
-    //    bluePlayer.hp._HP = initialHP;
-    //    bluePlayer.hp._HP = initialHP;
-    //    redPlayer.hp._HP = initialHP;
-    //    redPlayer.hp._HP = initialHP;
-    //    yield return null;
-    //}
 
 
     #endregion
 
+    #region Set Up Match Function
     /// <summary>
     /// Initial Player, field, deck.
     /// </summary>
@@ -281,41 +319,225 @@ public class MatchManager : MonoBehaviourPunCallbacks
         foreach (SummonZone summonZone in summonZonesBlue)
         {
             summonZone.player = bluePlayer;
+            summonZone.matchManager = this;
         }
 
-        foreach (FightZone fightZone in FightZonesBlue)
+        foreach (FightZone fightZone in fightZonesBlue)
         {
-
+            fightZone.player = bluePlayer;
+            fightZone.matchManager = this;
         }
         
         foreach (SummonZone summonZone in summonZonesRed)
         {
             summonZone.player = redPlayer;
+            summonZone.matchManager = this;
         }
 
-        foreach (FightZone fightZone in FightZonesRed)
+        foreach (FightZone fightZone in fightZonesRed)
         {
-
+            fightZone.player = redPlayer;
+            fightZone.matchManager = this;
         }
     }
+    #endregion
 
-    string GetFirstTurnOfRound()
+    #region Raise Event
+    private void OnEnable()
     {
-        //if round is even first turn is red side
-        //if round is odd first turn is blue side
-        if (round % 2 == 0)
+        PhotonNetwork.NetworkingClient.EventReceived += NetworkingClient_EventReceived;
+    }
+
+    private void OnDisable()
+    {
+        PhotonNetwork.NetworkingClient.EventReceived -= NetworkingClient_EventReceived;
+    }
+
+    private void NetworkingClient_EventReceived(EventData obj)
+    {
+        if (obj.Code == RaiseEvent.SKIP_ROUND)
         {
-            return K_PlayerSide.Red;
+            print("Raise Event: SKIP_ROUND");
+            object[] datas = (object[])obj.CustomData;
+            string playerSide = (string)datas[0];
+            SkipRound(playerSide);
         }
-        else
+        else if(obj.Code == RaiseEvent.SWITCH_TURN)
         {
-            return K_PlayerSide.Blue;
+            SwitchTurn();
+        }
+        else if (obj.Code == RaiseEvent.MOVE_FIGHTZONE)
+        {
+            if (isRightToDefense(localPlayerSide))
+            {
+                print("defense");
+
+                UIMatchManager.instance.GetACT_SkipTurn.onClick.RemoveAllListeners();
+                UIMatchManager.instance.GetACT_SkipTurn.onClick.AddListener(() => OnclickDefense());
+                UIMatchManager.instance.TextButton_ACT_SkipTurn = "Defense";
+            }
+            else
+            {
+                print("Attack");
+                UIMatchManager.instance.GetACT_SkipTurn.onClick.RemoveAllListeners();
+                UIMatchManager.instance.GetACT_SkipTurn.onClick.AddListener(() => OnclickAttack());
+                UIMatchManager.instance.TextButton_ACT_SkipTurn = "Attack";
+            }
+
+        }
+        else if(obj.Code == RaiseEvent.MOVE_SUMMONZONE)
+        {
+            print("Raise Event: MOVE_SUMMONZONE");
+
+            object[] datas = (object[])obj.CustomData;
+            //int fightZoneID = (int)datas[0];
+            //int summonZoneID = (int)datas[1];
+            //int cardID = (int)datas[2];
+            string playerSide = (string)datas[3];
+
+            if (playerSide.Equals(K_PlayerSide.Blue))
+            {
+                int count = fightZonesBlue.FindAll(a => a.monsterCard != null).Count;
+
+                if (count == 1)
+                {
+                    UIMatchManager.instance.GetACT_SkipTurn.onClick.RemoveAllListeners();
+                    UIMatchManager.instance.GetACT_SkipTurn.onClick.AddListener(() => OnClickSkipRound());
+                    UIMatchManager.instance.TextButton_ACT_SkipTurn = "Skip";
+                    print("Skip");
+                }
+            }
+            else if (playerSide.Equals(K_PlayerSide.Red))
+            {
+                int count = fightZonesRed.FindAll(a => a.monsterCard != null).Count;
+
+                if (count == 1)
+                {
+                    UIMatchManager.instance.GetACT_SkipTurn.onClick.RemoveAllListeners();
+                    UIMatchManager.instance.GetACT_SkipTurn.onClick.AddListener(() => OnClickSkipRound());
+                    UIMatchManager.instance.TextButton_ACT_SkipTurn = "Skip";
+                    print("Skip");
+                }
+            }
+        }
+        else if(obj.Code == RaiseEvent.ATTACK)
+        {
+            object[] datas = (object[])obj.CustomData;
+            string playerSide = (string)datas[0];
+            if (playerSide.Equals(K_PlayerSide.Blue))
+            {
+                rightAttackBlueSide = false;
+                rightDefenseRedSide = true;
+            }
+            else if (playerSide.Equals(K_PlayerSide.Red))
+            {
+                rightAttackRedSide = false;
+                rightDefenseBlueSide = true;
+            }
+        }else if(obj.Code == RaiseEvent.DEFENSE)
+        {
+            object[] datas = (object[])obj.CustomData;
+            string playerSide = (string)datas[0];
+            if (playerSide.Equals(K_PlayerSide.Blue))
+            {
+                rightDefenseBlueSide = false;
+               
+            }
+            else if (playerSide.Equals(K_PlayerSide.Red))
+            {
+                rightDefenseRedSide = false;
+            }
+
+            StartCoroutine(CalculatingDamagePhase());
         }
     }
+    #endregion
+
+    #region OnclickFunction
+    public static void OnClickSwitchTurn()
+    {
+        object[] datas = new object[] { };
+        RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
+        PhotonNetwork.RaiseEvent(RaiseEvent.SWITCH_TURN, datas, raiseEventOptions, SendOptions.SendUnreliable);
+    }
+
+    public void OnClickSkipRound()
+    {
+        print("OnclickSkipRound");
+        object[] datas = new object[] { localPlayerSide };
+        RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
+        PhotonNetwork.RaiseEvent(RaiseEvent.SKIP_ROUND, datas, raiseEventOptions, SendOptions.SendUnreliable);
+    }
+
+    public void OnclickAttack()
+    {
+        print("OnclickAttack");
+        object[] datas = new object[] { localPlayerSide };
+        RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
+        PhotonNetwork.RaiseEvent(RaiseEvent.ATTACK, datas, raiseEventOptions, SendOptions.SendUnreliable);
+
+        OnClickSwitchTurn();
+
+        //code raise event
+    }
+
+
+    public void OnclickDefense()
+    {
+        print("OnclickDefense");
+
+        object[] datas = new object[] { localPlayerSide };
+        RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
+        PhotonNetwork.RaiseEvent(RaiseEvent.DEFENSE, datas, raiseEventOptions, SendOptions.SendUnreliable);
+
+        //Caculate damge
+    }
+    #endregion
+
+    #region Check State
+    public static bool isPlayerTurn(string playerSide)
+    {
+        if (turnPresent.Equals(playerSide))
+        {
+            return true;
+        }
+        else return false;
+    }
+
+    public static bool isRightToAttack(string playerSide)
+    {
+        if (playerSide.Equals(K_PlayerSide.Blue))
+        {
+            return rightAttackBlueSide;
+        }
+        else if (playerSide.Equals(K_PlayerSide.Red))
+        {
+            return rightAttackRedSide;
+        }
+
+        return false;
+    }
+
+    public static bool isRightToDefense(string playerSide)
+    {
+        if (playerSide.Equals(K_PlayerSide.Blue))
+        {
+            return rightDefenseBlueSide;
+        }
+        else if (playerSide.Equals(K_PlayerSide.Red))
+        {
+            return rightDefenseRedSide;
+        }
+
+        return false;
+    }
+    #endregion
+
+    #region Function
 
     void ChangeActionField(List<FightZone> actionFields, FightZone.FieldType fieldType)
     {
-        if (FightZonesRed[0].type != fieldType)
+        if (fightZonesRed[0].type != fieldType)
         {
             foreach (FightZone actionField in actionFields)
             {
@@ -324,5 +546,112 @@ public class MatchManager : MonoBehaviourPunCallbacks
         }
     }
 
-  
+    public void SwitchTurn()
+    {
+        //turn off all skip turn
+        isBlueSkip = false;
+        isRedSkip = false;
+
+        //switch turn first time
+        if (turnPresent.Equals(""))
+        {
+            if (round % 2 == 0)
+            {
+                turnPresent = K_PlayerSide.Red;
+            }
+            else
+            {
+                turnPresent = K_PlayerSide.Blue;
+            }
+        }
+        else
+        {
+            if (turnPresent.Equals(K_PlayerSide.Red))
+            {
+                print("Switch Blue Turn");
+                turnPresent = K_PlayerSide.Blue;
+
+            }
+            else if (turnPresent.Equals(K_PlayerSide.Blue))
+            {
+                print("Switch Red Turn");
+                turnPresent = K_PlayerSide.Red;
+            }
+        }
+
+        UIMatchManager.instance.Turn = turnPresent;
+    }
+
+    void SetRightToAttack()
+    {
+        rightAttackBlueSide = false;
+        rightAttackRedSide = false;
+
+        if (turnPresent.Equals(K_PlayerSide.Red))
+        {
+            rightAttackRedSide = true;
+        }
+        else if (turnPresent.Equals(K_PlayerSide.Blue))
+        {
+            rightAttackBlueSide = true;
+        }
+
+        //update UI
+        if (rightAttackBlueSide)
+        {
+            UIMatchManager.instance.RightAttack = "Blue Attack";
+        }
+        else if (rightAttackRedSide)
+        {
+            UIMatchManager.instance.RightAttack = "Red Attack";
+        }
+    }
+
+    void SkipRound(string playerSide)
+    {
+        print("SkipRound");
+        if (playerSide.Equals(K_PlayerSide.Blue))
+        {
+            print("Skip Blue");
+            isBlueSkip = true;
+        }
+        else if (playerSide.Equals(K_PlayerSide.Red))
+        {
+            print("Skip Red");
+            isRedSkip = true;
+        }
+    }
+
+    void ClearAttackField(string playerSide)
+    {
+        if (playerSide.Equals(K_PlayerSide.Blue))
+        {
+            foreach (FightZone fightZone in fightZonesBlue)
+            {
+                if (fightZone.monsterCard != null)
+                {
+                    int indexFightZone = fightZonesBlue.IndexOf(fightZone);
+                    int indexSummonZone = indexFightZone;
+                    SummonZone summonZone = summonZonesBlue.ElementAt(indexSummonZone);
+                    summonZone.RaiseMoveCardFromAttackFieldToSummonField(fightZone,fightZone.monsterCard);
+
+                    //fightZone.monsterCard.MoveToSummonZone(fightZone,summonZonesBlue.ElementAt(indexSummonZone));
+                }
+            }
+        }
+        else if (playerSide.Equals(K_PlayerSide.Red))
+        {
+            foreach(FightZone fightZone in fightZonesRed)
+            {
+                if (fightZone.monsterCard != null)
+                {
+                    int indexFightZone = fightZonesRed.IndexOf(fightZone);
+                    int indexSummonZone = indexFightZone;
+                    SummonZone summonZone = summonZonesRed.ElementAt(indexSummonZone);
+                    summonZone.RaiseMoveCardFromAttackFieldToSummonField(fightZone, fightZone.monsterCard);
+                }
+            }
+        }
+    }
+    #endregion
 }

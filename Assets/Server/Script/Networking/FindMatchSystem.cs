@@ -52,6 +52,11 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     ExitGames.Client.Photon.Hashtable _myPlayerCustomProperties = new ExitGames.Client.Photon.Hashtable();
     ExitGames.Client.Photon.Hashtable _myRoomCustomProperties = new ExitGames.Client.Photon.Hashtable();
 
+    private void Start()
+    {
+        PhotonNetwork.JoinLobby();
+    }
+
     public void ConnectToMaster()
     {
         PhotonNetwork.AutomaticallySyncScene = true;
@@ -603,8 +608,6 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
                 roomInfos.Add(a);
         }
 
-
-
         Debug.Log("Room in roomInfos");
         foreach (RoomInfo a in roomInfos)
         {
@@ -650,8 +653,6 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
         UIConfirmMatch();
         ConfirmState();
-
-
     }
 
 

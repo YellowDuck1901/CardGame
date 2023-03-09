@@ -41,15 +41,17 @@ public class MPManager : MonoBehaviourPunCallbacks
             obj.SetActive(false);
         }
 
-        PhotonNetwork.JoinLobby();
+        SceneManager.LoadScene("Home");
+        //PhotonNetwork.JoinLobby();
         Debug.Log("OnConnectedToServer");
 
     }
 
-    public override void OnJoinedLobby()
-    {
-        SceneManager.LoadScene("Home");
-    }
+    //public override void OnJoinedLobby()
+    //{
+    //    SceneManager.LoadScene("Home");
+    //}
+
     private void FixedUpdate()
     {
         //update connection state every fixupdate
