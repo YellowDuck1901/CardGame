@@ -75,6 +75,8 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
 
     #region Button Function
+    //GameData.instance.selectDeck.Data.deckCode
+
 
     //button find call this function
     //Ranked match start when 2 player have elo in suiable range
@@ -85,11 +87,17 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
         //get elo form PlayFab and run this action with parameter Elo
         PlayFabAuth.instance.GetUserData("Elo", GetDataPlayerFindMatch);
-
-        StartCoroutine(FindRankedRoom());
-
+        StartCoroutine(FindRoom(true));
     }
 
+    //button find call this function
+    public void OnClickFindNormalMatch()
+    {
+        Debug.Log("\n==========================================");
+        //get elo form PlayFab and run this action with parameter Elo
+        PlayFabAuth.instance.GetUserData("Elo", GetDataPlayerFindMatch);
+        //StartCoroutine(FindRoom());
+    }
     public void OnClickAcceptMatch()
     {
         Debug.Log("\n==========================================");
@@ -155,14 +163,6 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         }
     }
 
-    //button find call this function
-    public void OnClickFindNormalMatch()
-    {
-        Debug.Log("\n==========================================");
-        //get elo form PlayFab and run this action with parameter Elo
-        PlayFabAuth.instance.GetUserData("Elo", GetDataPlayerFindMatch);
-
-    }
 
     public void OnClickStopFindMatch()
     {
@@ -243,7 +243,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         PhotonNetwork.LocalPlayer.SetCustomProperties(_myPlayerCustomProperties);
     }
 
-    IEnumerator FindRankedRoom()
+    IEnumerator FindRoom(bool isRanked)
     {
         //reset confirm state
         ConfirmStateRed = false;
@@ -262,7 +262,14 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
                 Debug.Log(roomInfos.Count);
 
                 if (roomInfos.Count > 0)
-                    room = roomInfos.FirstOrDefault(r => isEloInRange(r.CustomProperties[K_Room.EloRange].ToString(), elo));
+                {
+                    if(isRanked)
+                        room = roomInfos.FirstOrDefault(r => isEloInRange(r.CustomProperties[K_Room.EloRange].ToString(), elo));
+                    else
+                    {
+                        room = roomInfos.FirstOrDefault(r => isEloInRange(r.CustomProperties[K_Room.EloRange].ToString(), elo));
+                    }
+                }
 
                 if (room != null && room.CustomProperties[K_Room.K_RoomState.key].ToString().Equals(K_Room.K_RoomState.Waiting))
                 {
@@ -573,6 +580,15 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         }
     }
 
+    private bool NearestEloRangeInListRoom(string elo)
+    {
+        return true;
+        int eloInt = Int16.Parse(elo);
+        
+        //CommonFunction.FindClosestNumber(,elo);
+    }
+
+
     #endregion
 
     #region CallBack
@@ -580,23 +596,14 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     //Room
     public override void OnRoomListUpdate(List<RoomInfo> roomList)
     {
-        Debug.Log("OnRoomListUpdate()");
-        Debug.Log("Before in roomInfos");
-        foreach (RoomInfo a in roomInfos)
-        {
-            Debug.Log("=================\nRoomID: " + a.Name + "RemovedFromList :" + a.RemovedFromList + "========\n");
-        }
-        Debug.Log("roomList");
         foreach (RoomInfo a in roomList)
         {
-            Debug.Log("=================\nRoomID: " + a.Name + "RemovedFromList :" + a.RemovedFromList + "========\n");
             if (roomInfos.Count > 0)
             {
                 string idRoom = a.Name;
                 RoomInfo room = roomInfos.Find(a => a.Name.Equals(idRoom));
                 if (room != null)
                 {
-                    Debug.Log("Find Room already exi");
                     int index = roomInfos.IndexOf(room);
                     roomInfos.RemoveAt(index);
                 }
@@ -608,11 +615,8 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
                 roomInfos.Add(a);
         }
 
-        Debug.Log("Room in roomInfos");
-        foreach (RoomInfo a in roomInfos)
-        {
-            Debug.Log("=================\nRoomID: " + a.Name + "RemovedFromList :" + a.RemovedFromList + "========\n");
-        }
+        //sort list room
+        roomList.OrderBy(a => Int16.Parse(a.CustomProperties[K_Room.EloRange].ToString()));
 
     }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class HP : MonoBehaviour
 {
-     int number;
+    int number;
     int limit;
     [SerializeField] TextMeshProUGUI textMeshPro;
 
@@ -24,6 +24,10 @@ public class HP : MonoBehaviour
         {
             number = value;
             textMeshPro.text = "HP: " + number.ToString();
+            if(number <= 0)
+            {
+                MatchManager.instance.ResultMatch(WinCondition.EnemyLoseAllHp);
+            }
         }
 
     }
@@ -43,11 +47,11 @@ public class HP : MonoBehaviour
 
     public void increase(int amount)
     {
-        number += amount;
+        Number += amount;
     }
 
     public void decrease(int amount)
     {
-        number -= amount;
+        Number -= amount;
     }
 }

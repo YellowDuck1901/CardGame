@@ -80,24 +80,10 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                 SummonZone summonZone = null;
                 if (playerSide.Equals(K_Player.K_PlayerSide.Blue))
                 {
-                    print("ZoneID: " + summonZoneID);
-
-                    foreach(SummonZone summonZone1 in matchManager.summonZonesBlue)
-                    {
-                        print(summonZone1.photonView.ViewID);
-                    }
-
                     summonZone = matchManager.summonZonesBlue.Single(a => a.photonView.ViewID.Equals(summonZoneID));
                 }
                 else if (playerSide.Equals(K_Player.K_PlayerSide.Red))
                 {
-                    print("ZoneID: " + summonZoneID);
-
-                    foreach (SummonZone summonZone1 in matchManager.summonZonesRed)
-                    {
-                        print(summonZone1.photonView.ViewID);
-                    }
-
                     summonZone = matchManager.summonZonesRed.Single(a => a.photonView.ViewID.Equals(summonZoneID));
                 }
                  
@@ -105,6 +91,7 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                 if (monsterCard != null)
                 {
                     monsterCard.MoveToFightZone(this);
+                    this.PostEvent(EventID.OnMoveCardToFightZone, playerSide);
                 }
             }
         }
@@ -116,9 +103,9 @@ public class FightZone : MonoBehaviourPun, IPunObservable
         Debug.Log("Select Fight Field");
 
         //True if it's the player turn
-        print("PlayerSide: " + player.side+ "Attack: "+ MatchManager.isRightToAttack(player.side));
+        print("PlayerSide: " + player.side+ "Attack: "+ MatchManager.instance.isRightToAttack(player.side));
 
-        if (MatchManager.isRightToAttack(player.side) || MatchManager.isRightToDefense(player.side))
+        if (MatchManager.instance.isRightToAttack(player.side) || MatchManager.instance.isRightToDefense(player.side))
         {
             print("is Right To Attack");
             MonsterCard monsterCard = null;

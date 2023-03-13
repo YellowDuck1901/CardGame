@@ -10,6 +10,7 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
     public Hand hand;
     public PlayerCamera camera;
     public Deck deck;
+    public GameObject graveyard;
     public HP hp;
     public Mana mana;
     public string side;
@@ -34,7 +35,6 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
             }
         }
     }
-
     public IEnumerator SetupPlayer()
     {
         print("SetupPlayer");
@@ -42,7 +42,7 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
         if (photonView.IsMine)
         {
             print("IsMine");
-            if (MatchManager.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
+            if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
             {
 
                 //set name
@@ -50,11 +50,11 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
                 side = K_Player.K_PlayerSide.Blue;
 
                 //set parent local player
-                this.gameObject.transform.parent = GameObject.Find(MatchManager.blueSideGameObjectName).transform;
+                this.gameObject.transform.parent = GameObject.Find(MatchManager.instance.blueSideGameObjectName).transform;
                 matchManager = gameObject.GetComponentInParent<MatchManager>();
                 matchManager.bluePlayer = this;
             }
-            else if (MatchManager.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
+            else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
             {
                 //set name
                 name = "RedPlayer";
@@ -62,28 +62,28 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
 
 
                 //set parent local player
-                this.gameObject.transform.parent = GameObject.Find(MatchManager.redSideGameObjectName).transform;
+                this.gameObject.transform.parent = GameObject.Find(MatchManager.instance.redSideGameObjectName).transform;
                 matchManager = gameObject.GetComponentInParent<MatchManager>();
                 matchManager.redPlayer = this;
             }
         }
         else //set parent orther player
         {
-            if (MatchManager.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
+            if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
             {
                 name = "RedPlayer";
                 side = K_Player.K_PlayerSide.Red;
 
-                this.gameObject.transform.parent = GameObject.Find(MatchManager.redSideGameObjectName).transform;
+                this.gameObject.transform.parent = GameObject.Find(MatchManager.instance.redSideGameObjectName).transform;
                 matchManager = gameObject.GetComponentInParent<MatchManager>();
                 matchManager.redPlayer = this;
             }
-            else if (MatchManager.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
+            else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
             {
                 name = "BluePlayer";
                 side = K_Player.K_PlayerSide.Blue;
 
-                this.gameObject.transform.parent = GameObject.Find(MatchManager.blueSideGameObjectName).transform;
+                this.gameObject.transform.parent = GameObject.Find(MatchManager.instance.blueSideGameObjectName).transform;
                 matchManager = gameObject.GetComponentInParent<MatchManager>();
                 matchManager.bluePlayer = this;
             }

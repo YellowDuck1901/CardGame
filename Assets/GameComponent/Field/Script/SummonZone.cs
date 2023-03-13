@@ -58,12 +58,14 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                 {
                     FightZone fightZone = matchManager.fightZonesBlue.Single(a => a.photonView.ViewID.Equals(fightZoneID));
                     MonsterCard monsterCard = fightZone.monsterCard;
-                    monsterCard.MoveToSummonZone(fightZone, this);                
-                }else if (playerSide.Equals(K_Player.K_PlayerSide.Red))
+                    monsterCard.MoveToSummonZone(fightZone, this);         
+                }
+                else if (playerSide.Equals(K_Player.K_PlayerSide.Red))
                 {
                     FightZone fightZone = matchManager.fightZonesRed.Single(a => a.photonView.ViewID.Equals(fightZoneID));
                     MonsterCard monsterCard = fightZone.monsterCard;
                     monsterCard.MoveToSummonZone(fightZone, this);
+
                 }
             }
         }
@@ -75,7 +77,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
         Debug.Log("Select Summon Field");
 
         //True if it's the player turn
-        if (MatchManager.isPlayerTurn(player.side))
+        if (MatchManager.instance.isPlayerTurn(player.side))
         {
             print("is player turn");
 
@@ -83,7 +85,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
             MonsterCard monsterCardInHand = player.hand.getMonsterCardsInHand().SingleOrDefault(a => a.cardTarget.isSelected == true);
             if (monsterCardInHand != null
                 && monsterCardInHand.cardPoisition.Equals(CardPosition.InHand)
-                && !MatchManager.isRightToDefense(player.side))
+                && !MatchManager.instance.isRightToDefense(player.side))
             {
                 SummonCardInZone(monsterCardInHand);
             }
@@ -151,7 +153,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
         //summon if monsterCard is select not null and monster card enough condition summon: Mana
         if (monsterCardInHand != null && monsterCardInHand.isCanSummon(player.mana.Number))
         {
-            MatchManager.OnClickSwitchTurn();
+            MatchManager.instance.OnClickSwitchTurn();
 
             // ID zone, ID cardTarget
             object[] datas = new object[] { photonView.ViewID, monsterCardInHand.photonView.ViewID, player.side };

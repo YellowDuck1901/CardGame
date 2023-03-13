@@ -107,6 +107,7 @@ public class PlayFabAuth : MonoBehaviour
     #region Set-Get Player Data (Title)
     public void SetUserData(string key, string value)
     {
+        if(GameData.instance!=null)
         GameData.instance.dataSend = false;
         PlayFabClientAPI.UpdateUserData(new UpdateUserDataRequest()
         {
@@ -118,7 +119,8 @@ public class PlayFabAuth : MonoBehaviour
         result =>
             {
                 Debug.Log("Successfully updated user data");
-                GameData.instance.dataSend = true;
+                if (GameData.instance != null)
+                    GameData.instance.dataSend = true;
             },
         error => {
             Debug.Log("Got error setting user data Ancestor to Arthur");
@@ -128,7 +130,8 @@ public class PlayFabAuth : MonoBehaviour
 
     public void GetUserData(string key, Action<string> action)
     {
-        GameData.instance.dataSend = false;
+        if (GameData.instance != null)
+            GameData.instance.dataSend = false;
         PlayFabClientAPI.GetUserData(new GetUserDataRequest()
         {
         }, result =>
@@ -146,8 +149,8 @@ public class PlayFabAuth : MonoBehaviour
                 
                 action(data);
             }
-
-            GameData.instance.dataSend = true;
+            if (GameData.instance != null)
+                GameData.instance.dataSend = true;
         }, (error) =>
         {
             Debug.Log("Got error retrieving user data:");
