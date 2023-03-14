@@ -43,6 +43,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] GameObject CollectionCard;
     [SerializeField] GameObject DeckPack;
     [SerializeField] GameObject CardInventory;
+    [SerializeField] GameObject CollectionPack;
     //Play scene
     [SerializeField] GameObject CollectionDeck_PlayScene;
     [SerializeField] GameObject SelectFrame;
@@ -58,6 +59,9 @@ public class UIManager : MonoBehaviour
     [SerializeField] TMP_InputField deckName;
     [SerializeField] TextMeshProUGUI elo;
     [SerializeField] TextMeshProUGUI waitingTime;
+    [SerializeField] TextMeshProUGUI virtualMoneyHome;
+    [SerializeField] TextMeshProUGUI virtualMoneyStore;
+
     [Space(10)]
 
     [Header("Button Event")]
@@ -78,6 +82,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] Button ACT_NormalMode;
     [SerializeField] Button ACT_RankedMode;
     [SerializeField] Button ACT_Play;
+    [SerializeField] Button ACT_Buy;
 
 
     [Space(10)]
@@ -155,8 +160,13 @@ public class UIManager : MonoBehaviour
             case SceneType.Home:
                 if(isHome ^ turn)
                 {
-                    if(turn) TurnOffSceneAlreadyShow();
+                    if (turn) {
+                        TurnOffSceneAlreadyShow();
+                        // LOAD MONEY VIRTUAL
+                        StartCoroutine(GameData.instance.LoadVirtualMoney());
+                    } 
                     isHome = turn;
+                   
                     foreach (GameObject obj in HomeScene)
                     {
                         obj.SetActive(turn);
@@ -274,7 +284,14 @@ public class UIManager : MonoBehaviour
 
                 if (isStore ^ turn)
                 {
-                    if (turn) TurnOffSceneAlreadyShow();
+                    if (turn)
+                    {
+                        //StartCoroutine(PlayFabAuth.instance.GetStores(cataLog: "Card", storeId: "BS1"));
+                        StartCoroutine(GameData.instance.LoadPack(CollectionPack));
+                        // LOAD MONEY VIRTUAL
+                        StartCoroutine(GameData.instance.LoadVirtualMoney());
+                        TurnOffSceneAlreadyShow();
+                    }
                     isStore = turn;
                     foreach (GameObject obj in StoreScene)
                     {
@@ -476,6 +493,18 @@ public class UIManager : MonoBehaviour
     {
         get { return numberCardInDeck.text; }
         private set { this.numberCardInDeck.text = value; }
+    }
+
+    public string VirtualMoneyHome
+    {
+        get { return virtualMoneyHome.text;}
+         set { this.virtualMoneyHome.text = value;}
+    }
+
+    public string VirtualMoneyStore
+    {
+        get { return virtualMoneyStore.text; }
+         set { this.virtualMoneyStore.text = value; }
     }
     #endregion
 

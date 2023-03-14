@@ -12,6 +12,7 @@ using Unity.VisualScripting;
 using System.Linq;
 using System.Data;
 using UnityEngine.Rendering.Universal;
+using Assets.GameComponent.UI.CreateDeck.UI.Script;
 
 public class PlayFabAuth : MonoBehaviour
 {
@@ -30,7 +31,7 @@ public class PlayFabAuth : MonoBehaviour
     [SerializeField] private TMP_InputField RegPassword;
     [SerializeField] private TMP_InputField RegEmail;
     [SerializeField] private TextMeshProUGUI RegMessage;
-    
+
     [Space(10f)]
     public MPManager mPManager;
     private void Awake()
@@ -56,11 +57,12 @@ public class PlayFabAuth : MonoBehaviour
     public void Login()
     {
         Debug.Log("Click LOGIn");
-    LoginWithPlayFabRequest loginRequest = new LoginWithPlayFabRequest();
+        LoginWithPlayFabRequest loginRequest = new LoginWithPlayFabRequest();
         loginRequest.Username = loginUsername.text;
         loginRequest.Password = LoginPassword.text;
         PlayFabClientAPI.LoginWithPlayFab(loginRequest,
-            result => {
+            result =>
+            {
                 //account found 
                 isAuthenticated = true;
 
@@ -90,11 +92,12 @@ public class PlayFabAuth : MonoBehaviour
         Debug.Log(registerRequest.Email);
 
         PlayFabClientAPI.RegisterPlayFabUser(registerRequest,
-            result => {
+            result =>
+            {
                 RegMessage.text = "Register Success";
 
                 //set data
-                SetUserData("Elo","0");
+                SetUserData("Elo", "0");
             },
             error =>
             {
@@ -113,7 +116,7 @@ public class PlayFabAuth : MonoBehaviour
         {
             Data = new Dictionary<string, string>() {
             {key, value},
-        }, 
+        },
             Permission = UserDataPermission.Public
         },
         result =>
@@ -121,13 +124,14 @@ public class PlayFabAuth : MonoBehaviour
                 Debug.Log("Successfully updated user data");
                 GameData.instance.dataSend = true;
             },
-        error => {
+        error =>
+        {
             Debug.Log("Got error setting user data Ancestor to Arthur");
             Debug.Log(error.GenerateErrorReport());
         });
     }
 
-    public void GetUserData(string key,Action<string> action)
+    public void GetUserData(string key, Action<string> action)
     {
         GameData.instance.dataSend = false;
         PlayFabClientAPI.GetUserData(new GetUserDataRequest()
@@ -164,11 +168,12 @@ public class PlayFabAuth : MonoBehaviour
         List<string> listCard = new List<string>();
         PlayFabClientAPI.GetUserInventory(request, result =>
         {
+            //print("INVENTORY MONEY: " + result.VirtualCurrency["MC"]);
             foreach (var item in result.Inventory)
             {
-                //Debug.Log(item.DisplayName + ":" + item.CatalogVersion);
+                Debug.Log(item.ItemId + ":" + item.ItemInstanceId);
                 if (item.CatalogVersion == cataLog)
-                {
+                { 
                     //itemList.Add(item);
                     int numberCard = (int)item.RemainingUses;
                     listCard.Add(item.ItemId + ":" + numberCard);
@@ -204,7 +209,7 @@ public class PlayFabAuth : MonoBehaviour
         {
             foreach (var item in result.Inventory)
             {
-                //Debug.Log(item.DisplayName + ":" + item.CatalogVersion);
+                //Debug.Log(item.DisplayName + ": ITEM INSTANCE ID: " + item.ItemInstanceId);
                 itemList.Add(item);
             }
             action(itemList);
@@ -214,6 +219,34 @@ public class PlayFabAuth : MonoBehaviour
             Debug.Log("Got error retrieving user data:");
             Debug.Log(error.GenerateErrorReport());
         });
+    }
+
+    public IEnumerator GetVirtualCurrency()
+    {
+        bool flag = false;
+        GetUserInventoryRequest request = new GetUserInventoryRequest();
+        PlayFabClientAPI.GetUserInventory(request, result =>
+        {
+            print("INVENTORY MONEY: " + result.VirtualCurrency["MC"]);
+            GameData.instance.virtualMoneyData = result.VirtualCurrency["MC"];
+            flag = true;
+
+        }, (error) =>
+        {
+            Debug.Log("Got error retrieving user data:");
+            Debug.Log(error.GenerateErrorReport());
+        });
+
+        while (true)
+        {
+            if (flag)
+            {
+                break;
+            }
+            yield return null;
+        }
+
+        yield return null;
     }
     #endregion
 
@@ -227,11 +260,11 @@ public class PlayFabAuth : MonoBehaviour
             FunctionName = "AddItemsForNewPlayer",
             FunctionParameter = new
             {
-                
+
             }
         };
         PlayFabClientAPI.ExecuteCloudScript(request, OnExecuteSuccess, OnError);
-       
+
     }
 
     void OnExecuteSuccess(ExecuteCloudScriptResult result)
@@ -245,4 +278,168 @@ public class PlayFabAuth : MonoBehaviour
     }
 
     #endregion
+
+    public void template()
+    {
+        GetStoreItemsRequest request = new GetStoreItemsRequest();
+
+        PlayFabClientAPI.GetStoreItems(request, result =>
+        {
+            //result.Store
+        }, (error) =>
+        {
+            Debug.Log("Got error retrieving user data:");
+            Debug.Log(error.GenerateErrorReport());
+        });
+    }
+
+    public IEnumerator GetStores(string cataLog, string storeId)
+    {
+        Debug.Log("START GET STORE");
+        List<PlayFab.ClientModels.StoreItem> storeItems = new();
+        bool flag = false;
+        List<Data_Pack> pack = new List<Data_Pack>();
+        GetStoreItemsRequest request = new GetStoreItemsRequest()
+        {
+            CatalogVersion = "Card",
+            StoreId = "BS1"
+        };
+        PlayFabClientAPI.GetStoreItems(request, result =>
+        {
+            result.Store.ForEach(i =>
+            {
+                pack.Add(new Data_Pack(i.ItemId));
+                Debug.Log("CURRENCY: " + i.VirtualCurrencyPrices["MC"]);
+            });
+            GameData.instance.listPackData = pack;
+            flag = true;
+        }, (error) =>
+        {
+            Debug.Log("Got error retrieving user data:");
+            Debug.Log(error.GenerateErrorReport());
+        });
+
+
+        while (true)
+        {
+            if (flag)
+            {
+                break;
+            }
+            yield return null;
+        }
+        Debug.Log("END GET STORE");
+        yield return null;
+    }
+
+    private IEnumerator StartPurchases(string catalog, string storeId, List<ItemPurchaseRequest> itemPurchases, string currency)
+    {
+        bool flag = false;
+        string orderID = default;
+        string providerName = default;
+        var request = new StartPurchaseRequest()
+        {
+            CatalogVersion = catalog,
+            StoreId = storeId,
+            Items = itemPurchases
+        };
+        PlayFabClientAPI.StartPurchase(request, result =>
+        {
+            orderID = result.OrderId;
+            providerName = result.PaymentOptions[0].ProviderName;
+            Debug.Log("PURCHASE PACK: " + orderID);
+            flag = true;
+        }, (error) =>
+        {
+            Debug.Log("Got error retrieving user data:");
+            Debug.Log(error.GenerateErrorReport());
+        });
+        while (true)
+        {
+            if (flag)
+            {
+
+                yield return StartCoroutine(DefinePayment(orderID, currency, providerName));
+
+                break;
+            }
+            yield return null;
+        }
+    }
+
+    private IEnumerator DefinePayment(string orderID, string currency, string providerName)
+    {
+        bool flag = false;
+        var request2 = new PayForPurchaseRequest()
+        {
+            OrderId = orderID,
+            Currency = currency,
+            ProviderName = providerName
+        };
+        PlayFabClientAPI.PayForPurchase(request2, result =>
+        {
+            Debug.Log("PURCHASE STATUS: " + result.Status);
+            flag = true;
+        }, (error) =>
+        {
+            Debug.Log("Got error retrieving user data:");
+            Debug.Log(error.GenerateErrorReport());
+        });
+        while (true)
+        {
+            if (flag)
+            {
+                yield return StartCoroutine(FinishPurchase(orderID));
+                break;
+            }
+            yield return null;
+        }
+        yield return null;
+    }
+
+    private IEnumerator FinishPurchase(string orderID)
+    {
+        bool flag = false;
+        var request3 = new ConfirmPurchaseRequest() { OrderId = orderID };
+        PlayFabClientAPI.ConfirmPurchase(request3, result =>
+        {
+            result.Items.ForEach(x => Debug.Log("ITEM ID: " + x.ItemId));
+            StartCoroutine(GameData.instance.LoadVirtualMoney());
+
+            flag = true;
+        }, (error) =>
+        {
+            Debug.Log("Got error retrieving user data:");
+            Debug.Log(error.GenerateErrorReport());
+        });
+
+        while(true)
+        {
+            if(flag)
+            {
+                print("FINISH ");
+                yield return StartCoroutine(GetCards("Card"));
+                //yield return StartCoroutine(GameData.instance.LoadingCardItemInInventory());
+                break;
+            }
+            yield return null;
+        } 
+        yield return null;
+    }
+    public IEnumerator BuyPacks(string catalog, string storeId, List<ItemPurchaseRequest> itemPurchases, string currency)
+    {
+        yield return StartPurchases(catalog, storeId, itemPurchases, currency);
+        yield return null;
+
+    }
+
+    //public IEnumerator GetItemBundle()
+    //{
+    //    var request = new GetCatalogItemsRequest(){ CatalogVersion = "Card" };
+    //    PlayFabClientAPI.GetCatalogItems
+
+    //        yield return null;
+    //}
+
 }
+

@@ -1,7 +1,10 @@
+using Assets.GameComponent.UI.CreateDeck.UI.Script;
+using PlayFab.ClientModels;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using WebSocketSharp;
@@ -23,12 +26,17 @@ public class GameData : MonoBehaviour
     public ListDeck listDeck;
 
     public List<CardItem> listCardItem = new List<CardItem>(); 
-    public List<DeckItem> listDeckItem = new List<DeckItem>(); 
+    public List<DeckItem> listDeckItem = new List<DeckItem>();
+    public List<PackItem> listPackItem= new List<PackItem>(); //list object
+    public List<Data_Pack> listPackData = new List<Data_Pack>(); //list instance
+
 
     public List<CardInInventory> listCardInInventory = new List<CardInInventory>();
     public List<CardInDeckPack> listCardInDeckPack = new List<CardInDeckPack>();
 
     public DeckItem selectDeck;
+
+    public int virtualMoneyData;
 
     [Header("Prefab")]
     [SerializeField] GameObject MonsterCardPrefFab;
@@ -36,6 +44,7 @@ public class GameData : MonoBehaviour
     [SerializeField] GameObject CardItemPrefab;
     [SerializeField] GameObject CardInInventoryPrefab;
     [SerializeField] GameObject cardInDeckPackPrefab;
+    [SerializeField] GameObject packPrefab;
 
     [Header("State")]
     [HideInInspector] public bool dataSend = false;
@@ -77,6 +86,17 @@ public class GameData : MonoBehaviour
 
         //load user monster data
         yield return StartCoroutine(GetMonsterDataPlayer());
+
+        //load store
+        yield return StartCoroutine(PlayFabAuth.instance.GetStores(cataLog: "Card", storeId: "BS1"));
+
+        ////order pack
+        //yield return StartCoroutine(PlayFabAuth.instance.BuyPacks(catalog: "Card", storeId: "BS1", new List<ItemPurchaseRequest>()
+        //{
+        //    new ItemPurchaseRequest() {ItemId = "BundleTest", Quantity = 1}
+        //}, currency: "MC"));
+
+
         #endregion
 
         #region Init GameObject
@@ -91,11 +111,13 @@ public class GameData : MonoBehaviour
 
         //Init GameObject Card In Inventory
         yield return StartCoroutine(InitCardInventory());
+
+        //INIT PACK
+        yield return StartCoroutine(GameData.instance.InitCardInPack(listPackData));
         #endregion
 
         //Load Cards of user to Inventory
         yield return StartCoroutine(LoadingCardItemInInventory());
-  
         UIManager.instance.TurnOnHomeScene();
 
     }
@@ -143,7 +165,7 @@ public class GameData : MonoBehaviour
         }
     }
 
-    IEnumerator LoadingCardItemInInventory()
+    public IEnumerator LoadingCardItemInInventory()
     {
         foreach (string str in listCard)
         {
@@ -155,6 +177,8 @@ public class GameData : MonoBehaviour
             item.amount = amount;
             card.NumberCard = amount;
         }
+        print("CARD AMOUNT: " + listCard.Count());
+
         yield return null;
     }
 
@@ -205,6 +229,7 @@ public class GameData : MonoBehaviour
 
     public IEnumerator InitCardInventory()
     {
+        UnLoadListCardInventory();
         foreach (CardItem cardItem in listCardItem)
         {
             CardInInventory card = GameObject.Instantiate(CardInInventoryPrefab, Vector3.zero, Quaternion.identity).GetComponent<CardInInventory>();
@@ -229,6 +254,24 @@ public class GameData : MonoBehaviour
             card.NumberCard = Int32.Parse(amount);
             listCardInDeckPack.Add(card);
         }
+        yield return null;
+    }
+
+    public IEnumerator InitCardInPack(List<Data_Pack> packData)
+    {
+        Debug.Log("START INIT PACK");
+
+        foreach (Data_Pack item in packData)
+        {
+            Debug.Log("PACK ITEMS");
+            PackItem pack = GameObject.Instantiate(packPrefab, Vector3.zero, Quaternion.identity).GetComponent<PackItem>();
+            pack.ID = item.id;
+            pack.gameObject.SetActive(false);
+            listPackItem.Add(pack);
+            Debug.Log("END PACK ITEMS");
+        }
+        Debug.Log("END INIT PACK");
+
         yield return null;
     }
     #endregion
@@ -269,6 +312,25 @@ public class GameData : MonoBehaviour
         yield return null;
     }
 
+    public IEnumerator LoadPack(GameObject parent)
+    {
+        Debug.Log("START LOAD PACK");
+        foreach(PackItem item in listPackItem)
+        {
+            Debug.Log("ITEM ID: " + item.ID);
+            if(item.gameObject == null)
+            {
+                Debug.Log("GAME OBJECT NULL");
+            }
+            item.gameObject.SetActive(true);
+            item.transform.parent = parent.transform;
+            item.transform.localScale = new Vector3(1f, 1f, 1f);
+
+        }
+        Debug.Log("END LOAD PACK");
+        yield return null;
+    }
+
     public IEnumerator LoadCardCollection(GameObject parent)
     {
         foreach (CardInInventory card in listCardInInventory)
@@ -292,7 +354,15 @@ public class GameData : MonoBehaviour
         }
         yield return null;
     }
-
+    public IEnumerator LoadVirtualMoney()
+    {
+        print("LOAD MONEY");
+       yield return StartCoroutine(PlayFabAuth.instance.GetVirtualCurrency());
+        UIManager.instance.VirtualMoneyHome = this.virtualMoneyData.ToString();
+        UIManager.instance.VirtualMoneyStore = this.virtualMoneyData.ToString();
+        print("END LOAD MONEY");
+        yield return null;
+    }
 
     #endregion
 
@@ -318,6 +388,18 @@ public class GameData : MonoBehaviour
                 Destroy(data.gameObject);
             }
             listCardInDeckPack.Clear();
+        }
+    }
+
+    public void UnLoadListCardInventory()
+    {
+        if (listCardInInventory.Count > 0)
+        {
+            foreach (CardInInventory data in listCardInInventory)
+            {
+                Destroy(data.gameObject);
+            }
+            listCardInInventory.Clear();
         }
     }
     #endregion
