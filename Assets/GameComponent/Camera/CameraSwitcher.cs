@@ -31,11 +31,13 @@ public class CameraSwitcher
 
     public static void Register(CinemachineVirtualCamera cam)
     {
+        Debug.Log("Register");
         cameras.Add(cam);
     }
 
     public static void UnRegister(CinemachineVirtualCamera cam)
     {
+        Debug.Log("UnRegister");
         cameras.Remove(cam);
     }
 }

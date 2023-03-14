@@ -5,10 +5,7 @@ using UnityEngine;
 
 public class Mana : MonoBehaviour
 {
-    private void Start()
-    {
-    }
-
+    int limit;
     int number;
     [SerializeField] TextMeshProUGUI textMeshPro;
     public int Number {
@@ -23,6 +20,19 @@ public class Mana : MonoBehaviour
             textMeshPro.text = "Mana: " + number.ToString();
         }
     
+    }
+
+    public int Limit
+    {
+        get
+        {
+            return limit;
+        }
+        set
+        {
+            limit = value;
+            Number = limit;
+        }
     }
 
     public void increase(int amount)

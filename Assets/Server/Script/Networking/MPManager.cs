@@ -6,6 +6,7 @@ using TMPro;
 using Debug = UnityEngine.Debug;
 using Photon.Pun;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class MPManager : MonoBehaviourPunCallbacks
 {
@@ -18,6 +19,29 @@ public class MPManager : MonoBehaviourPunCallbacks
     public GameObject[] disableOnConnected;
     public GameObject[] enableOnConnected;
     public GameObject[] disableOnJoinRoom;
+
+    public Button loginButton;
+    public Button registerButton;
+
+    private void Start()
+    {
+        loginButton.onClick.AddListener(() => OnClickLogin());
+        registerButton.onClick.AddListener(() => OnClickRegister());
+
+    }
+
+    public void OnClickLogin()
+    {
+        PlayFabAuth.instance.Login();
+        loginButton.interactable = false;
+    }
+
+    public void OnClickRegister()
+    {
+        PlayFabAuth.instance.Register();
+        registerButton.interactable = false;
+    }
+
 
     public void ConnectToMaster()
     {
@@ -41,15 +65,17 @@ public class MPManager : MonoBehaviourPunCallbacks
             obj.SetActive(false);
         }
 
-        PhotonNetwork.JoinLobby();
+        SceneManager.LoadScene("Home");
+        //PhotonNetwork.JoinLobby();
         Debug.Log("OnConnectedToServer");
 
     }
 
-    public override void OnJoinedLobby()
-    {
-        SceneManager.LoadScene("Home");
-    }
+    //public override void OnJoinedLobby()
+    //{
+    //    SceneManager.LoadScene("Home");
+    //}
+
     private void FixedUpdate()
     {
         //update connection state every fixupdate

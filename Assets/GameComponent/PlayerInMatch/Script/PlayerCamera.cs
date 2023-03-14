@@ -6,18 +6,20 @@ using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 
-public class PlayerCamera : MonoBehaviourPun
+public class PlayerCamera : MonoBehaviourPun, IPunObservable
 {
     [SerializeField] public CinemachineVirtualCamera lookCardCamera;
     [SerializeField] public CinemachineVirtualCamera lookFieldCamera;
 
     private void OnEnable()
     {
-        if(photonView.IsMine)
+        print("OnEnable");
+        if (photonView.IsMine)
         {
+            print("RightCLick");
             CameraSwitcher.Register(lookFieldCamera);
             CameraSwitcher.Register(lookCardCamera);
-            //CameraSwitcher.SwitchCamera(lookCardCamera);
+            CameraSwitcher.SwitchCamera(lookCardCamera);
         }
         else
         {
@@ -32,10 +34,6 @@ public class PlayerCamera : MonoBehaviourPun
             CameraSwitcher.UnRegister(lookFieldCamera);
             CameraSwitcher.UnRegister(lookCardCamera);
         }
-        else
-        {
-            this.gameObject.SetActive(false);
-        }
     }
 
     private void Update()
@@ -44,19 +42,23 @@ public class PlayerCamera : MonoBehaviourPun
         {
             if (Input.GetKeyDown(KeyCode.Mouse1))
             {
+                print("RightClick");
                 if (CameraSwitcher.IsActiveCamera(lookCardCamera))
                 {
                     CameraSwitcher.SwitchCamera(lookFieldCamera);
+                    print("Switch");
+
                 }
                 else if (CameraSwitcher.IsActiveCamera(lookFieldCamera))
                 {
                     CameraSwitcher.SwitchCamera(lookCardCamera);
+                    print("Switch");
                 }
             }
         }
-        else
-        {
-            this.gameObject.SetActive(false);
-        }
+    }
+
+    public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
+    {
     }
 }

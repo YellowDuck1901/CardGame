@@ -44,28 +44,27 @@ public class Hand : MonoBehaviourPun
     }
     public void clickLeftMouse()
     {
-        print("clickLeftMouse");
-        if (CameraSwitcher.IsActiveCamera(camera.lookCardCamera))
-        {
-            //Check Select status card in hand
-            CardTarget cardTarget = monsterCardsInHand.Find(a => a.cardTarget.isSelected == true).cardTarget;
-            if (cardTarget != null)
-            {
-                if (!cardTarget.isSelectedCard)
-                {
-                    cardTarget.UnSelectCard();
-                    cardTarget.isSelected = false;
-                }
-                else
-                {
-                    cardTarget.isSelectedCard = false;
-                }
-            }
-        }
-        else if (CameraSwitcher.IsActiveCamera(camera.lookFieldCamera))
-        {
-            //click summon
-        }
+        //if (CameraSwitcher.IsActiveCamera(camera.lookCardCamera))
+        //{
+        //    //Check Select status card in hand
+        //    CardTarget cardTarget = monsterCardsInHand.FirstOrDefault(a => a.cardTarget.isSelected == true).cardTarget;
+        //    if (cardTarget != null)
+        //    {
+        //        if (!cardTarget.isSelectedCard)
+        //        {
+        //            cardTarget.UnSelectCard();
+        //            cardTarget.isSelected = false;
+        //        }
+        //        else
+        //        {
+        //            cardTarget.isSelectedCard = false;
+        //        }
+        //    }
+        //}
+        //else if (CameraSwitcher.IsActiveCamera(camera.lookFieldCamera))
+        //{
+        //    //click summon
+        //}
     }
 
     #region Raise Event
@@ -83,7 +82,7 @@ public class Hand : MonoBehaviourPun
     {
         if (obj.Code == RaiseEvent.DRAW_CARD_EVENT)
         {
-            print(MatchManager.localPlayerSide + "Event Received");
+            print(MatchManager.instance.localPlayerSide + "Event Received");
 
             object[] datas = (object[])obj.CustomData;
             int amount = (int)datas[0];
@@ -103,7 +102,7 @@ public class Hand : MonoBehaviourPun
     #region Card
     void DrawCard()
     {
-        Debug.Log(MatchManager.localPlayerSide+ " Draw");
+        Debug.Log(MatchManager.instance.localPlayerSide+ " Draw");
         int indexTopCardDeck = deck.monsterCards.Count - 1;
 
         if(indexTopCardDeck >= 0)

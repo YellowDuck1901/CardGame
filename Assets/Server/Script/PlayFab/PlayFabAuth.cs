@@ -18,7 +18,6 @@ public class PlayFabAuth : MonoBehaviour
 {
     public static PlayFabAuth instance;
 
-
     [Header("Login")]
     [SerializeField] private TMP_InputField loginUsername;
     [SerializeField] private TMP_InputField LoginPassword;
@@ -31,6 +30,10 @@ public class PlayFabAuth : MonoBehaviour
     [SerializeField] private TMP_InputField RegPassword;
     [SerializeField] private TMP_InputField RegEmail;
     [SerializeField] private TextMeshProUGUI RegMessage;
+
+
+    public Button loginButton;
+    public Button registerButton;
 
     [Space(10f)]
     public MPManager mPManager;
@@ -74,6 +77,7 @@ public class PlayFabAuth : MonoBehaviour
                 Debug.Log(error.GenerateErrorReport());
                 isAuthenticated = false;
                 LoginMessage.text = error.ErrorMessage;
+                loginButton.interactable = true;
             }, null);
     }
 
@@ -102,15 +106,16 @@ public class PlayFabAuth : MonoBehaviour
             error =>
             {
                 Debug.Log(error.GenerateErrorReport());
-
+                registerButton.interactable = true;
                 RegMessage.text = error.ErrorMessage;
             });
     }
     #endregion
 
-    #region Set-Get Player Data
+    #region Set-Get Player Data (Title)
     public void SetUserData(string key, string value)
     {
+        if(GameData.instance!=null)
         GameData.instance.dataSend = false;
         PlayFabClientAPI.UpdateUserData(new UpdateUserDataRequest()
         {
@@ -122,7 +127,8 @@ public class PlayFabAuth : MonoBehaviour
         result =>
             {
                 Debug.Log("Successfully updated user data");
-                GameData.instance.dataSend = true;
+                if (GameData.instance != null)
+                    GameData.instance.dataSend = true;
             },
         error =>
         {
@@ -133,7 +139,8 @@ public class PlayFabAuth : MonoBehaviour
 
     public void GetUserData(string key, Action<string> action)
     {
-        GameData.instance.dataSend = false;
+        if (GameData.instance != null)
+            GameData.instance.dataSend = false;
         PlayFabClientAPI.GetUserData(new GetUserDataRequest()
         {
         }, result =>
@@ -148,19 +155,22 @@ public class PlayFabAuth : MonoBehaviour
             {
                 string data = result.Data[key].Value;
                 Debug.Log(key + ": " + data);
-
+                
                 action(data);
             }
-
-            GameData.instance.dataSend = true;
+            if (GameData.instance != null)
+                GameData.instance.dataSend = true;
         }, (error) =>
         {
             Debug.Log("Got error retrieving user data:");
             Debug.Log(error.GenerateErrorReport());
         });
-    }
 
-    public IEnumerator GetCards(string cataLog)
+    }
+    #endregion
+
+    #region Set-Get Data In Inventory
+    public IEnumerator GetCards()
     {
         bool flag = false;
         GetUserInventoryRequest request = new GetUserInventoryRequest();
@@ -171,9 +181,9 @@ public class PlayFabAuth : MonoBehaviour
             //print("INVENTORY MONEY: " + result.VirtualCurrency["MC"]);
             foreach (var item in result.Inventory)
             {
-                Debug.Log(item.ItemId + ":" + item.ItemInstanceId);
-                if (item.CatalogVersion == cataLog)
-                { 
+                //Debug.Log(item.DisplayName + ":" + item.CatalogVersion);
+                if (item.CatalogVersion == "Card" && item.ItemClass == "Card")
+                {
                     //itemList.Add(item);
                     int numberCard = (int)item.RemainingUses;
                     listCard.Add(item.ItemId + ":" + numberCard);
@@ -250,21 +260,18 @@ public class PlayFabAuth : MonoBehaviour
     }
     #endregion
 
-
     #region Cloud Script
 
     public void AddItemsForNewPlayer(string playfabId)
     {
         var request = new ExecuteCloudScriptRequest
         {
-            FunctionName = "AddItemsForNewPlayer",
+            FunctionName = "Hello",
             FunctionParameter = new
             {
-
             }
         };
         PlayFabClientAPI.ExecuteCloudScript(request, OnExecuteSuccess, OnError);
-
     }
 
     void OnExecuteSuccess(ExecuteCloudScriptResult result)
@@ -278,14 +285,13 @@ public class PlayFabAuth : MonoBehaviour
     }
 
     #endregion
-
     public void template()
     {
         GetStoreItemsRequest request = new GetStoreItemsRequest();
-
+        
         PlayFabClientAPI.GetStoreItems(request, result =>
         {
-            //result.Store
+                      
         }, (error) =>
         {
             Debug.Log("Got error retrieving user data:");

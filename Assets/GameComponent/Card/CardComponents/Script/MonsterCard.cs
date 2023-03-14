@@ -67,7 +67,15 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
     public int Hp
     {
         get { return this._hp; }
-        set { this._hp = value; UpdateHPCard(); }
+        set 
+        { 
+            this._hp = value; 
+            UpdateHPCard();
+            if (isDead())
+            {
+                MoveToGraveyard();
+            }
+        }
 
     }
     public int Cost
@@ -104,7 +112,6 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
             int photonviewID = (int)datas[1];
             if (photonviewID.Equals(photonView.ViewID))
             {
-                print(cardDataId);
                 MonsterData = GameData.instance.listMonsterDataInGame.First(a => a.id.Equals(cardDataId));
                 loadCardData();
             }
@@ -139,10 +146,10 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
     {
         if (photonView.IsMine)
         {
-            if (MatchManager.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
+            if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
             {
                 //get player, hand, deck
-                GameObject side = GameObject.Find(MatchManager.redSideGameObjectName);
+                GameObject side = GameObject.Find(MatchManager.instance.redSideGameObjectName);
                 cardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
                 hand = cardPlayer.GetComponentInChildren<Hand>();
                 deck = cardPlayer.GetComponentInChildren<Deck>();
@@ -156,33 +163,39 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
 
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.Rotate(new Vector3(180f,0f,0f));
+
+
 
             }
-            else if (MatchManager.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
+            else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
             {
                 //get player, hand, deck
-                GameObject side = GameObject.Find(MatchManager.blueSideGameObjectName);
+                GameObject side = GameObject.Find(MatchManager.instance.blueSideGameObjectName);
                 cardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
                 hand = cardPlayer.GetComponentInChildren<Hand>();
                 deck = cardPlayer.GetComponentInChildren<Deck>();
+
 
                 //add card to list card in deck
                 deck.monsterCards.Add(this);
 
                 //becom children of deck
                 this.transform.parent = deck.transform;
-
+                
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.Rotate(new Vector3(180f, 0f, 0f));
+
             }
         }
         else
         {
-            if (MatchManager.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
+            if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
             {
                 //set parent
                 //get player, hand, deck
-                GameObject side = GameObject.Find(MatchManager.blueSideGameObjectName);
+                GameObject side = GameObject.Find(MatchManager.instance.blueSideGameObjectName);
                 cardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
                 hand = cardPlayer.GetComponentInChildren<Hand>();
                 deck = cardPlayer.GetComponentInChildren<Deck>();
@@ -195,11 +208,13 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
 
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.Rotate(new Vector3(180f, 0f, 0f));
+
             }
-            else if (MatchManager.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
+            else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
             {
                 //get player, hand, deck
-                GameObject side = GameObject.Find(MatchManager.redSideGameObjectName);
+                GameObject side = GameObject.Find(MatchManager.instance.redSideGameObjectName);
                 cardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
                 hand = cardPlayer.GetComponentInChildren<Hand>();
                 deck = cardPlayer.GetComponentInChildren<Deck>();
@@ -212,6 +227,8 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
 
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.Rotate(new Vector3(180f, 0f, 0f));
+
             }
         }
       
@@ -246,18 +263,13 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
 
     #region Ations
 
-    public void attack(MonsterCard[] opponentsCard)
+    public void attack(MonsterCard opponentCard)
     {
-        foreach (MonsterCard opponent in opponentsCard)
-        {
-            opponent.takeDamage(this.monsterData.id, this._atk);
-        }
+
+        opponentCard.Hp -= this.Atk;
+        print(Hp);
     }
 
-    public void takeDamage(string idAttacker, int damage)
-    {
-        this._hp -= damage;
-    }
 
     //click --> call funct --> switch cam --> wait click file --> click filed --> summon
     public void Summon(SummonZone summonField)
@@ -267,19 +279,79 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
         //change card from hand to summon zone 
         cardPlayer.hand.RemoveCardFormHand(cardTarget);
         cardPlayer.hand.SortPostionRotationCardInHand();
-        this.cardPoisition = CardPosition.InField;
-        this.transform.parent = null;
-        this.gameObject.transform.rotation = Quaternion.Euler(new Vector3(0f, 0f, 0f));
-        this.transform.parent = summonField.transform;
-        this.gameObject.transform.localPosition = new Vector3(0f, 0f, 0f);
+        this.cardPoisition = CardPosition.InSummonField;
+
+        RemoveCardFormParentPresent();
+        MoveCardIntoNewParent(summonField.transform);
+
+       
+
         cardTarget.outlineCard.SetActive(false);
 
+        summonField.monsterCard = this;
         //pay for cost
         cardPlayer.mana.Number -= _mp;
+
+        //reset skip turn
+        MatchManager.instance.ResetSkipTurn();
+    }
+
+    public void MoveToFightZone(FightZone fightZone)
+    {
+        cardTarget.isSelected = false;
+
+        //change card from hand to summon zone 
+        this.cardPoisition = CardPosition.InFightField;
+        RemoveCardFormParentPresent();
+        MoveCardIntoNewParent(fightZone.transform);
+        cardTarget.outlineCard.SetActive(false);
+    }
+
+    public void MoveToSummonZone(FightZone fightZone, SummonZone summonZone)
+    {
+        cardTarget.isSelected = false;
+
+        //change card from hand to summon zone 
+        this.cardPoisition = CardPosition.InSummonField;
+        RemoveCardFormParentPresent();
+        MoveCardIntoNewParent(summonZone.transform);
+        cardTarget.outlineCard.SetActive(false);
+
+        fightZone.monsterCard = null;
+        summonZone.monsterCard = this;
+
+        this.PostEvent(EventID.OnMoveCardToSummonZone, MatchManager.instance.localPlayerSide);
+
+    }
+
+    public void MoveToGraveyard()
+    {
+        cardTarget.isSelected = false;
+
+        //change card from hand to summon zone 
+        this.cardPoisition = CardPosition.InGraveyard;
+        RemoveCardFormParentPresent();
+        MoveCardIntoNewParent(cardPlayer.graveyard.transform);
+        cardTarget.outlineCard.SetActive(false);
+    }
+
+    public void RemoveCardFormParentPresent()
+    {
+        this.transform.parent = null;
+        this.gameObject.transform.rotation = Quaternion.Euler(new Vector3(0f, 0f, 0f));
+    }
+
+    public void MoveCardIntoNewParent(Transform parentTransform)
+    {
+        this.transform.parent = parentTransform;
+        this.gameObject.transform.localPosition = new Vector3(0f, 0f, 0f);
+
+        if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
+            transform.Rotate(0f, 180f, 0f);
     }
     #endregion
 
-    
+
 
     #region Funtional
     public bool isCanSummon(int manaPlayer)
@@ -287,7 +359,7 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
         return manaPlayer >= this._mp;
     }
 
-    public bool isDestroy()
+    public bool isDead()
     {
         if (_hp <= 0)
         {
