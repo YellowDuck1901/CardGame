@@ -533,7 +533,8 @@ public class UIManager : MonoBehaviour
     public string VirtualMoneyStore
     {
         get { return virtualMoneyStore.text; }
-         set { this.virtualMoneyStore.text = value; }
+        set { this.virtualMoneyStore.text = value; }
+    }
     public Outline SeletedDeckOutline
     {
         get { return selectCardOutLine; }

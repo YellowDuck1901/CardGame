@@ -424,7 +424,7 @@ public class PlayFabAuth : MonoBehaviour
             if(flag)
             {
                 print("FINISH ");
-                yield return StartCoroutine(GetCards("Card"));
+                yield return StartCoroutine(GetCards());
                 //yield return StartCoroutine(GameData.instance.LoadingCardItemInInventory());
                 break;
             }
