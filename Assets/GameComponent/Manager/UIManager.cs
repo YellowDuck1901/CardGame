@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Data.SqlTypes;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -80,6 +81,11 @@ public class UIManager : MonoBehaviour
     [SerializeField] Button ACT_RankedMode;
     [SerializeField] Button ACT_Play;
 
+    [SerializeField] Button ACT_FindMatch;
+    [SerializeField] Button ACT_AcceptMatch;
+    [SerializeField] Button ACT_DeclineMatch;
+    [SerializeField] Button ACT_LeaveRoom;
+    [SerializeField] Button ACT_StopFind;
 
     [Space(10)]
     [Header("Scene State")]
@@ -96,6 +102,11 @@ public class UIManager : MonoBehaviour
     public bool isStore;
     public bool isCreateDeck;
 
+
+    [Space(10)]
+    [Header("Notification UI")]
+    [Space(5)]
+    [SerializeField] Outline selectCardOutLine;
     /// <summary>
     /// Store Last Scene Name and Present Scene Name
     /// </summary>
@@ -139,6 +150,18 @@ public class UIManager : MonoBehaviour
             createDeck.onClick.AddListener(() => TurnOnCreateDeckScene());
             back.onClick.AddListener(() => TurnOnBackScene());
             ACT_DeleteDeck.onClick.AddListener(() => StartCoroutine(CollectionManager.instance.DeleteDeck()));
+
+
+            //ACT_NormalMode.onClick.AddListener(() => OnClickNormalMode());
+            //ACT_RankedMode.onClick.AddListener(() => OnClickRankedMode());
+            //ACT_FindMatch.onClick.AddListener(() => OnClickFindMatch());
+            //ACT_AcceptMatch.onClick.AddListener(() => OnClickAcceptMatch());
+            //ACT_DeclinetMatch.onClick.AddListener(() => OnClickDeclineMatch());
+            //ACT_StopFind.onClick.AddListener(() => OnClickDeclineMatch());
+
+            //OnClickNormalMode();
+            //EventSystem.current.SetSelectedGameObject(null);
+            //EventSystem.current.SetSelectedGameObject(buttonNormalMode.gameObject);
             #endregion
         }
     }
@@ -473,12 +496,121 @@ public class UIManager : MonoBehaviour
         private set { this.deckName.text = value;}
     }
 
+    public string Elo
+    {
+        get { return elo.text; }
+        set { this.elo.text ="Elo: "+ value; }
+    }
+
     public string NumberCardInDeck
     {
         get { return numberCardInDeck.text; }
         private set { this.numberCardInDeck.text = value; }
     }
 
+    public Outline SeletedDeckOutline
+    {
+        get { return selectCardOutLine; }
+    }
+
+    //ACT_NormalMode.onClick.AddListener(() => OnClickNormalMode());
+    //        ACT_RankedMode.onClick.AddListener(() => OnClickRankedMode());
+    //        ACT_FindMatch.onClick.AddListener(() => OnClickFindMatch());
+    //        ACT_AcceptMatch.onClick.AddListener(() => OnClickAcceptMatch());
+    //        ACT_DeclinetMatch.onClick.AddListener(() => OnClickDeclineMatch());
+    //        ACT_StopFind.onClick.AddListener(() => OnClickDeclineMatch());
+    public Button Button_NormalMode
+    {
+        get { return ACT_NormalMode; }
+    }
+
+    public Button Button_RankedMode
+    {
+        get { return ACT_RankedMode; }
+    }
+
+    public Button Button_FindMatch
+    {
+        get { return ACT_FindMatch; }
+    }
+
+    public Button Button_AcceptMatch
+    {
+        get { return ACT_AcceptMatch; }
+    }
+
+    public Button Button_DelineMatch
+    {
+        get { return ACT_DeclineMatch; }
+    }
+
+    public Button Button_StopFind
+    {
+        get { return ACT_StopFind; }
+    }
+    #endregion
+
+    #region Notification UI Function
+    public IEnumerator TurnOutline(Outline outline,float timedelay,float times)
+    {
+        for(int i = 0; i< times; i++)
+        {
+            outline.enabled = true;
+            yield return new WaitForSeconds(timedelay);
+            outline.enabled = false;
+            yield return new WaitForSeconds(timedelay);
+        }
+    }
+
+
+    public void UI_FindMatch(bool enable)
+    {
+        if (enable)
+        {
+            ACT_FindMatch.gameObject.SetActive(true);
+            ACT_FindMatch.interactable = true;
+        }
+        else
+        {
+            ACT_FindMatch.gameObject.SetActive(false);
+            ACT_FindMatch.interactable = false;
+        }
+    }
+
+    public void UI_WaitingOppenent(bool enable)
+    {
+        if (enable)
+        {
+            ACT_StopFind.gameObject.SetActive(true);
+            ACT_StopFind.interactable = true;
+
+        }
+        else
+        {
+            ACT_StopFind.gameObject.SetActive(false);
+            ACT_StopFind.interactable = false;
+
+        }
+    }
+
+    public void UI_ConfirmMatchmaking(bool enable)
+    {
+        if (enable)
+        {
+            ACT_AcceptMatch.gameObject.SetActive(true);
+            ACT_DeclineMatch.gameObject.SetActive(true);
+        }
+        else
+        {
+            ACT_AcceptMatch.gameObject.SetActive(false);
+            ACT_DeclineMatch.gameObject.SetActive(false);
+        }
+    }
+
+    public void UI_StartMatch(bool enable)
+    {
+        ///////////
+    }
     #endregion
 
 }

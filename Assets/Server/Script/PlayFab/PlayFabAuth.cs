@@ -29,7 +29,11 @@ public class PlayFabAuth : MonoBehaviour
     [SerializeField] private TMP_InputField RegPassword;
     [SerializeField] private TMP_InputField RegEmail;
     [SerializeField] private TextMeshProUGUI RegMessage;
-    
+
+
+    public Button loginButton;
+    public Button registerButton;
+
     [Space(10f)]
     public MPManager mPManager;
     private void Awake()
@@ -71,6 +75,7 @@ public class PlayFabAuth : MonoBehaviour
                 Debug.Log(error.GenerateErrorReport());
                 isAuthenticated = false;
                 LoginMessage.text = error.ErrorMessage;
+                loginButton.interactable = true;
             }, null);
     }
 
@@ -98,7 +103,7 @@ public class PlayFabAuth : MonoBehaviour
             error =>
             {
                 Debug.Log(error.GenerateErrorReport());
-
+                registerButton.interactable = true;
                 RegMessage.text = error.ErrorMessage;
             });
     }

@@ -1,3 +1,4 @@
+using Photon.Pun;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -95,8 +96,16 @@ public class GameData : MonoBehaviour
 
         //Load Cards of user to Inventory
         yield return StartCoroutine(LoadingCardItemInInventory());
-  
-        UIManager.instance.TurnOnHomeScene();
+
+        while (true)
+        {
+            if (PhotonNetwork.InLobby)
+            {
+                UIManager.instance.TurnOnHomeScene();
+                break;
+            }
+            yield return null;
+        }
 
     }
 

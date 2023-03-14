@@ -6,43 +6,34 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using static K_Player;
 
+
+public enum GameMode
+{
+    Normal, Rank
+}
 public class FindMatchSystem : MonoBehaviourPunCallbacks
 {
-
-
     public string gameVersion;
-
-    //public TextMeshProUGUI connectionState;
-    //public TextMeshProUGUI UI_roomID;
-
-    public Button buttonFindMatch;
-    public Button buttonAcceptMatch;
-    public Button buttonDeclinetMatch;
-    public Button buttonLeaveRoom;
-    public Button buttonStopFind;
 
     public PlayFabAuth auth;
 
-    public GameObject[] disableOnConnected;
-    public GameObject[] enableOnConnected;
-    public GameObject[] disableOnJoinRoom;
-
     //List<PlayerFindMatch> listPlayerFindMatch = new List<PlayerFindMatch>();
-    List<RoomInfo> roomInfos = new List<RoomInfo>();
-
+    List<RoomInfo> roomRankedInfos = new List<RoomInfo>();
+    List<RoomInfo> roomNormalInfos = new List<RoomInfo>();
 
     //state properties
     private bool ConfirmStateRed = false;
     private bool ConfirmStateBlue = false;
 
-    //button clicked check
-    private bool buttonAcceptClicked;
-    private bool buttonDeclineClicked;
+    //gamemode
+    private GameMode gameMode;
 
     [Header("Matching Setting")]
     public int limitTimeout;
@@ -54,7 +45,28 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
     private void Start()
     {
+        if (PhotonNetwork.IsConnected)
+        {
+            print("ISCONNECT");
+        }
+
+        if (PhotonNetwork.InLobby)
+        {
+            print("InLobby");
+        }
+
         PhotonNetwork.JoinLobby();
+
+        UIManager.instance.Button_NormalMode.onClick.AddListener(() => OnClickNormalMode());
+        UIManager.instance.Button_RankedMode.onClick.AddListener(() => OnClickRankedMode());
+        UIManager.instance.Button_FindMatch.onClick.AddListener(() => OnClickFindMatch());
+        UIManager.instance.Button_AcceptMatch.onClick.AddListener(() => OnClickAcceptMatch());
+        UIManager.instance.Button_DelineMatch.onClick.AddListener(() => OnClickDeclineMatch());
+        UIManager.instance.Button_StopFind.onClick.AddListener(() => OnClickStopFindMatch());
+
+        OnClickNormalMode();
+        EventSystem.current.SetSelectedGameObject(null);
+        EventSystem.current.SetSelectedGameObject(UIManager.instance.Button_NormalMode.gameObject);
     }
 
     public void ConnectToMaster()
@@ -80,23 +92,50 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
     //button find call this function
     //Ranked match start when 2 player have elo in suiable range
-    public void OnClickFindRankedMatch()
+    void OnClickRankedMode()
     {
-        Debug.Log("\n==========================================");
-        Debug.Log("OnClickFindRankedMatch()");
-
-        //get elo form PlayFab and run this action with parameter Elo
-        PlayFabAuth.instance.GetUserData("Elo", GetDataPlayerFindMatch);
-        StartCoroutine(FindRoom(true));
+        print("OnClickRankedMode");
+        if (gameMode != GameMode.Rank)
+            gameMode = GameMode.Rank;
     }
 
     //button find call this function
-    public void OnClickFindNormalMatch()
+    void OnClickNormalMode()
     {
-        Debug.Log("\n==========================================");
-        //get elo form PlayFab and run this action with parameter Elo
-        PlayFabAuth.instance.GetUserData("Elo", GetDataPlayerFindMatch);
-        //StartCoroutine(FindRoom());
+        print("OnClickNormalMode");
+
+        if (gameMode != GameMode.Normal)
+            gameMode = GameMode.Normal;
+    }
+
+
+    void OnClickFindMatch()
+    {
+
+        if (GameData.instance.selectDeck != null)
+        {
+            
+
+            switch (gameMode)
+            {
+                case GameMode.Normal:
+                    StartCoroutine(FindRoom(false));
+                    print("Find Normal");
+                    break;
+                case GameMode.Rank:
+                    StartCoroutine(FindRoom(true));
+                    print("Find Rank");
+                    break;
+            }
+        }
+        else
+        {
+            ///trigger UI
+           StartCoroutine(UIManager.instance.TurnOutline(UIManager.instance.SeletedDeckOutline,0.5F,2));
+            UIManager.instance.UI_FindMatch(true);
+        }
+        
+     
     }
     public void OnClickAcceptMatch()
     {
@@ -183,16 +222,15 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
         _myPlayerCustomProperties[K_Player.Elo] = elo;
         _myPlayerCustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Unknow;
-
-
         PhotonNetwork.LocalPlayer.SetCustomProperties(_myPlayerCustomProperties);
+        UIManager.instance.Elo = elo;
     }
 
 
-    void CreateRankedRoom(string elo)
+    void CreateRoomMatch(string elo, bool isRanked)
     {
         Debug.Log("CreateRankedRoom()");
-        int eloInt = Int16.Parse(elo);
+        int eloInt = Int32.Parse(elo);
         int minElo = eloInt - eloRangesuitable / 2;
         int maxElo = eloInt + eloRangesuitable / 2;
 
@@ -202,8 +240,10 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         _myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.Waiting;
         _myRoomCustomProperties[K_Player.DeckBlue] = "";
         _myRoomCustomProperties[K_Player.DeckRed] = "";
+        _myRoomCustomProperties["Ranked"] = isRanked.ToString();
 
-        string[] listProperties = { K_Room.EloRange, K_Room.K_RoomState.key, K_Player.K_PlayerSide.Red, K_Player.K_PlayerSide.Blue, K_Player.DeckBlue, K_Player.DeckRed };
+
+        string[] listProperties = { K_Room.EloRange, K_Room.K_RoomState.key, K_Player.K_PlayerSide.Red, K_Player.K_PlayerSide.Blue, K_Player.DeckBlue, K_Player.DeckRed, "Ranked" };
         RoomOptions roomOptions = new RoomOptions
         {
             MaxPlayers = 2,
@@ -220,7 +260,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     void resetPropertiesRoom()
     {
         string elo = PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo].ToString();
-        int eloInt = Int16.Parse(elo);
+        int eloInt = Int32.Parse(elo);
         int minElo = eloInt - eloRangesuitable / 2;
         int maxElo = eloInt + eloRangesuitable / 2;
 
@@ -230,7 +270,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         _myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.Waiting;
         _myRoomCustomProperties[K_Player.DeckBlue] = "";
         _myRoomCustomProperties[K_Player.DeckRed] = "";
-
+        _myRoomCustomProperties["Ranked"] = "";
         PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
     }
 
@@ -259,17 +299,23 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
                 string elo = PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo].ToString();
 
                 RoomInfo room = null;
-                Debug.Log(roomInfos.Count);
 
-                if (roomInfos.Count > 0)
+                if (isRanked)
                 {
-                    if(isRanked)
-                        room = roomInfos.FirstOrDefault(r => isEloInRange(r.CustomProperties[K_Room.EloRange].ToString(), elo));
-                    else
+                    if (roomRankedInfos.Count > 0)
                     {
-                        room = roomInfos.FirstOrDefault(r => isEloInRange(r.CustomProperties[K_Room.EloRange].ToString(), elo));
+                        room = NearestEloRangeInListRoom(elo,roomRankedInfos);
+
                     }
                 }
+                else
+                {
+                    if (roomNormalInfos.Count > 0)
+                    {
+                        room = roomNormalInfos.FirstOrDefault(r => isEloInRange(r.CustomProperties[K_Room.EloRange].ToString(), elo));
+                    }
+                }
+               
 
                 if (room != null && room.CustomProperties[K_Room.K_RoomState.key].ToString().Equals(K_Room.K_RoomState.Waiting))
                 {
@@ -281,7 +327,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
                 else
                 {
                     Debug.Log("NotFound");
-                    CreateRankedRoom(elo);
+                    CreateRoomMatch(elo,isRanked);
                     //StartCoroutine(ConfirmMatch());
                     break;
                 }
@@ -317,81 +363,33 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
             if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].ToString() == K_Room.K_RoomState.Waiting)
             {
                 Debug.Log("UI Waiting");
-                UI_WaitingOppenent(true);
+                UIManager.instance.UI_WaitingOppenent(true);
             }
             else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].ToString() == K_Room.K_RoomState.Ready)
             {
                 Debug.Log("UI READY");
-                UI_FindMatch(false);
-                UI_ConfirmMatchmaking(true);
-                UI_WaitingOppenent(false);
+                UIManager.instance.UI_FindMatch(false);
+                UIManager.instance.UI_ConfirmMatchmaking(true);
+                UIManager.instance.UI_WaitingOppenent(false);
 
             }
             else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].ToString() == K_Room.K_RoomState.StartMatch)
             {
                 Debug.Log("UI START");
-                UI_StartMatch(true);
-                UI_ConfirmMatchmaking(false);
+                UIManager.instance.UI_StartMatch(true);
+                UIManager.instance.UI_ConfirmMatchmaking(false);
 
             }
             else if (PhotonNetwork.CurrentRoom.CustomProperties[K_Room.K_RoomState.key].ToString() == K_Room.K_RoomState.CancelMatch)
             {
                 Debug.Log("UI CANCLE");
-                UI_ConfirmMatchmaking(false);
-                UI_WaitingOppenent(false);
+                UIManager.instance.UI_ConfirmMatchmaking(false);
+                UIManager.instance.UI_WaitingOppenent(false);
 
             }
         }
     }
 
-    void UI_FindMatch(bool enable)
-    {
-        if (enable)
-        {
-            buttonFindMatch.gameObject.SetActive(true);
-            buttonFindMatch.interactable = true;
-        }
-        else
-        {
-            buttonFindMatch.gameObject.SetActive(false);
-            buttonFindMatch.interactable = false;
-        }
-    }
-
-    void UI_WaitingOppenent(bool enable)
-    {
-        if (enable)
-        {
-            buttonStopFind.gameObject.SetActive(true);
-            buttonStopFind.interactable = true;
-
-        }
-        else
-        {
-            buttonStopFind.gameObject.SetActive(false);
-            buttonStopFind.interactable = false;
-
-        }
-    }
-
-    void UI_ConfirmMatchmaking(bool enable)
-    {
-        if (enable)
-        {
-            buttonAcceptMatch.gameObject.SetActive(true);
-            buttonDeclinetMatch.gameObject.SetActive(true);
-        }
-        else
-        {
-            buttonAcceptMatch.gameObject.SetActive(false);
-            buttonDeclinetMatch.gameObject.SetActive(false);
-        }
-    }
-
-    void UI_StartMatch(bool enable)
-    {
-        ///////////
-    }
 
     void ConfirmState()
     {
@@ -536,7 +534,16 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
                 }
                 else
                 {
-                    roomInfos.Remove(PhotonNetwork.CurrentRoom);
+                    switch (gameMode)
+                    {
+                        case GameMode.Normal:
+                            roomNormalInfos.Remove(PhotonNetwork.CurrentRoom);
+                            break;
+                        case GameMode.Rank:
+                            roomRankedInfos.Remove(PhotonNetwork.CurrentRoom);
+                            break;
+                    }
+                   
                 }
             }
             else
@@ -564,10 +571,10 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
         if (strings.Count == 2)
         {
-            int minElo = Int16.Parse(strings[0]);
-            int maxElo = Int16.Parse(strings[1]);
+            int minElo = Int32.Parse(strings[0]);
+            int maxElo = Int32.Parse(strings[1]);
 
-            int eloInt = Int16.Parse(elo);
+            int eloInt = Int32.Parse(elo);
 
             Debug.Log(minElo + "-" + maxElo + "VS " + elo);
 
@@ -580,12 +587,14 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         }
     }
 
-    private bool NearestEloRangeInListRoom(string elo)
+    private RoomInfo NearestEloRangeInListRoom(string elo, List<RoomInfo> roomInfos)
     {
-        return true;
-        int eloInt = Int16.Parse(elo);
-        
-        //CommonFunction.FindClosestNumber(,elo);
+        print("NearestEloRangeInListRoom");
+        int eloInt = Int32.Parse(elo);
+
+        int eloRangeNearest = CommonFunction.FindClosestNumber(roomInfos.Select(a => Int32.Parse( a.CustomProperties[K_Room.EloRange].ToString())).ToArray(), eloInt);
+        print(eloRangeNearest);
+        return roomInfos.FirstOrDefault(a => Int32.Parse(a.CustomProperties[K_Room.EloRange].ToString()).Equals(eloRangeNearest));
     }
 
 
@@ -598,33 +607,58 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     {
         foreach (RoomInfo a in roomList)
         {
-            if (roomInfos.Count > 0)
+            if (roomNormalInfos.Count > 0)
             {
                 string idRoom = a.Name;
-                RoomInfo room = roomInfos.Find(a => a.Name.Equals(idRoom));
-                if (room != null)
+                RoomInfo room = roomNormalInfos.Find(a => a.Name.Equals(idRoom));
+                if (room != null )
                 {
-                    int index = roomInfos.IndexOf(room);
-                    roomInfos.RemoveAt(index);
+                    int index = roomNormalInfos.IndexOf(room);
+                    roomNormalInfos.RemoveAt(index);
                 }
 
                 //remove room have been remove form list
             }
 
-            if (!a.RemovedFromList)
-                roomInfos.Add(a);
+            if (!a.RemovedFromList && a.CustomProperties["Ranked"].ToString().Equals("False"))
+                roomNormalInfos.Add(a);
         }
 
         //sort list room
-        roomList.OrderBy(a => Int16.Parse(a.CustomProperties[K_Room.EloRange].ToString()));
+        roomNormalInfos.OrderBy(a => Int32.Parse(a.CustomProperties[K_Room.EloRange].ToString()));
 
+        ///////////////////////////////////////////////
+        ///
+        foreach (RoomInfo a in roomList)
+        {
+            if (roomRankedInfos.Count > 0)
+            {
+                string idRoom = a.Name;
+                RoomInfo room = roomRankedInfos.Find(a => a.Name.Equals(idRoom));
+                if (room != null )
+                {
+                    int index = roomRankedInfos.IndexOf(room);
+                    roomRankedInfos.RemoveAt(index);
+                }
+
+                //remove room have been remove form list
+            }
+
+            if (!a.RemovedFromList && a.CustomProperties["Ranked"].ToString().Equals("True"))
+                roomRankedInfos.Add(a);
+        }
+
+        //sort list room
+        roomRankedInfos.OrderBy(a => Int32.Parse(a.CustomProperties[K_Room.EloRange].ToString()));
+        print("Room Normal: "+roomNormalInfos.Count);
+        print("Room Ranked: " + roomRankedInfos.Count);
     }
 
 
     public override void OnCreatedRoom()
     {
         Debug.Log("OnCreatedRoom()");
-        UI_WaitingOppenent(true);
+        UIManager.instance.UI_WaitingOppenent(true);
     }
 
     public override void OnJoinedRoom()
@@ -642,8 +676,9 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     public override void OnJoinedLobby()
     {
         Debug.Log("JoinedLobby");
-        UI_FindMatch(true);
-        UI_WaitingOppenent(false);
+        PlayFabAuth.instance.GetUserData("Elo", GetDataPlayerFindMatch);
+        UIManager.instance.UI_FindMatch(true);
+        UIManager.instance.UI_WaitingOppenent(false);
     }
 
     public override void OnLeftLobby()

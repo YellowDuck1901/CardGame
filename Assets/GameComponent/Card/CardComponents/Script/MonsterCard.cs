@@ -163,6 +163,10 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
 
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.Rotate(new Vector3(180f,0f,0f));
+
+
+
             }
             else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
             {
@@ -172,14 +176,17 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
                 hand = cardPlayer.GetComponentInChildren<Hand>();
                 deck = cardPlayer.GetComponentInChildren<Deck>();
 
+
                 //add card to list card in deck
                 deck.monsterCards.Add(this);
 
                 //becom children of deck
                 this.transform.parent = deck.transform;
-
+                
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.Rotate(new Vector3(180f, 0f, 0f));
+
             }
         }
         else
@@ -201,6 +208,8 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
 
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.Rotate(new Vector3(180f, 0f, 0f));
+
             }
             else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
             {
@@ -218,6 +227,8 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
 
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.Rotate(new Vector3(180f, 0f, 0f));
+
             }
         }
       
@@ -269,10 +280,12 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
         cardPlayer.hand.RemoveCardFormHand(cardTarget);
         cardPlayer.hand.SortPostionRotationCardInHand();
         this.cardPoisition = CardPosition.InSummonField;
-        this.transform.parent = null;
-        this.gameObject.transform.rotation = Quaternion.Euler(new Vector3(0f, 0f, 0f));
-        this.transform.parent = summonField.transform;
-        this.gameObject.transform.localPosition = new Vector3(0f, 0f, 0f);
+
+        RemoveCardFormParentPresent();
+        MoveCardIntoNewParent(summonField.transform);
+
+       
+
         cardTarget.outlineCard.SetActive(false);
 
         summonField.monsterCard = this;
@@ -332,6 +345,9 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
     {
         this.transform.parent = parentTransform;
         this.gameObject.transform.localPosition = new Vector3(0f, 0f, 0f);
+
+        if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
+            transform.Rotate(0f, 180f, 0f);
     }
     #endregion
 
