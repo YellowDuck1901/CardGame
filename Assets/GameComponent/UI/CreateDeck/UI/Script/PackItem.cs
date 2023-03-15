@@ -29,6 +29,7 @@ namespace Assets.GameComponent.UI.CreateDeck.UI.Script
             set
             {
                 this.data = value;
+                text_packName.text = id;
                
             }
         }
@@ -49,7 +50,6 @@ namespace Assets.GameComponent.UI.CreateDeck.UI.Script
     public class Data_Pack
     {
     public string id;
-        //public string name;
 
         public Data_Pack(string id)
         {
