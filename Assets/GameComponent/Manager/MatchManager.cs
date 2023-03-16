@@ -3,6 +3,7 @@ using JetBrains.Annotations;
 using Photon.Pun;
 using Photon.Pun.Demo.PunBasics;
 using Photon.Realtime;
+using PlayFab.ClientModels;
 using PlayFab.EconomyModels;
 using System;
 using System.Collections;
@@ -13,7 +14,9 @@ using System.Linq.Expressions;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using static Cinemachine.CinemachineTriggerAction.ActionSettings;
 using static K_Player;
 using static MatchManager;
 
@@ -24,7 +27,7 @@ public enum WinCondition
 
 
 
-public class MatchManager : MonoBehaviourPun
+public class MatchManager  : MonoBehaviourPunCallbacks
 {
     public static MatchManager instance;
 
@@ -120,12 +123,23 @@ public class MatchManager : MonoBehaviourPun
         StartCoroutine(InitalGameProcess());
     }
 
+    public void OnclickLeftRoom()
+    {
+    }
+
+    public void OnclickSwitchScene()
+    {
+        
+    }
 
     IEnumerator InitalGameProcess()
     {
         yield return StartCoroutine(BeginMatch());
         yield return StartCoroutine(MiddleMatch());
         yield return StartCoroutine(EndMatch());
+
+        PhotonNetwork.LeaveRoom();
+        SceneManager.LoadScene("Home");
     }
 
     #region Match 
@@ -208,12 +222,24 @@ public class MatchManager : MonoBehaviourPun
             yield return StartCoroutine(BeginRound());
             yield return StartCoroutine(MiddleRound());
             yield return StartCoroutine(EndRound());
+            if (isEndMatch) break;
         }
+        yield return null;
     }
 
     IEnumerator EndMatch()
     {
         print("EndMatch");
+        switch (FindMatchSystem.gameMode)
+        {
+            case GameMode.Normal:
+                ProvideReward(false);
+                break;
+            case GameMode.Rank:
+                ProvideReward(true);
+                break;
+        }
+
         yield return null;
     }
     #endregion
@@ -256,6 +282,7 @@ public class MatchManager : MonoBehaviourPun
     IEnumerator EndRound()
     {
         print("EndRound");
+     
         yield return null;
     }
     #endregion
@@ -267,7 +294,7 @@ public class MatchManager : MonoBehaviourPun
         print("TurnProcess");
         while (true)
         {
-            if (isBlueSkip && isRedSkip)
+            if ((isBlueSkip && isRedSkip) || isEndMatch)
             {
                 print("Break");
                 isBlueSkip = false;
@@ -542,6 +569,45 @@ public class MatchManager : MonoBehaviourPun
     #endregion
 
     #region Function
+    void ProvideReward(bool isRanked)
+    {
+        string rewardRankedID = "B1";
+        string rewardNormalID = "B2";
+        string rewardID = "";
+
+        if (isBlueWin)
+        {
+            if (localPlayerSide.Equals(K_PlayerSide.Blue))
+            {
+                if (isRanked) rewardID = rewardRankedID;
+                else rewardID = rewardNormalID;
+            }
+            else if (localPlayerSide.Equals(K_PlayerSide.Red))
+            {
+               
+            }
+        }
+        else if (isRedWin)
+        {
+            if (localPlayerSide.Equals(K_PlayerSide.Blue))
+            {
+               
+            }
+            else if (localPlayerSide.Equals(K_PlayerSide.Red))
+            {
+                if (isRanked) rewardID = rewardRankedID;
+                else rewardID = rewardNormalID;
+            }
+        }
+
+        if(rewardID != "")
+        {
+            StartCoroutine(PlayFabAuth.instance.BuyPacks(catalog: "Reward", storeId: "BS1", new List<ItemPurchaseRequest>()
+            {
+                new ItemPurchaseRequest() {ItemId = rewardID, Quantity = 1}
+            }, currency: "MC"));
+        }
+    }
 
     void ChangeActionField(List<FightZone> actionFields, FightZone.FieldType fieldType)
     {
@@ -818,5 +884,32 @@ public class MatchManager : MonoBehaviourPun
             SetAttackAction();
         }
     }
+
+    public override void OnLeftRoom()
+    {
+        //UI_roomID.text = "";
+        print("LeftRoom");
+        if (PhotonNetwork.IsConnected)
+        {
+            print("Connected");
+            PhotonNetwork.LoadLevel("Home");
+        }
+        else
+        {
+            print("Not Connected");
+        }
+    }
+
+
+    public override void OnConnectedToMaster()
+    {
+       
+
+        //PhotonNetwork.JoinLobby();
+        print("OnConnectedToServer");
+    }
+
+    
+
     #endregion
 }

@@ -7,6 +7,7 @@ using System.Linq;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using WebSocketSharp;
 
 public class GameData : MonoBehaviour
@@ -37,6 +38,8 @@ public class GameData : MonoBehaviour
     public DeckItem selectDeck;
 
     public int virtualMoneyData;
+    public int elo;
+    private bool triggerLoadingGameProcess = false;
 
     [Header("Prefab")]
     [SerializeField] GameObject MonsterCardPrefFab;
@@ -66,12 +69,14 @@ public class GameData : MonoBehaviour
 
     void Start()
     {
-        StartCoroutine(LoadingGameProcess());
-
-
     }
-    IEnumerator LoadingGameProcess()
+
+
+    public IEnumerator LoadingGameProcess()
     {
+        print("Loading Game Process");
+        print("=====================================================================");
+
         UIManager.instance.TurnOnLoadingScene();
 
         #region Get Data
@@ -113,21 +118,24 @@ public class GameData : MonoBehaviour
         yield return StartCoroutine(InitCardInventory());
 
         //INIT PACK
-        yield return StartCoroutine(GameData.instance.InitCardInPack(listPackData));
+        yield return StartCoroutine(InitCardInPack(listPackData));
         #endregion
 
         //Load Cards of user to Inventory
         yield return StartCoroutine(LoadingCardItemInInventory());
 
+        yield return StartCoroutine(LoadVirtualMoney());
         while (true)
         {
             if (PhotonNetwork.InLobby)
             {
+                UIManager.instance.TurnOnLoadingScene();
                 UIManager.instance.TurnOnHomeScene();
                 break;
             }
             yield return null;
         }
+        print("=====================================================================");
 
     }
 
@@ -142,10 +150,7 @@ public class GameData : MonoBehaviour
         {
             if (MonsterDatas.Length > 0)
             {
-                foreach (MonsterData MonsterData in MonsterDatas)
-                {
-                    listMonsterDataInGame.Add(MonsterData);
-                }
+                listMonsterDataInGame = MonsterDatas.ToList();
                 break;
             }
             yield return null;
@@ -154,6 +159,7 @@ public class GameData : MonoBehaviour
 
     IEnumerator GetMonsterDataPlayer()
     {
+        listMonsterDataUser.Clear();
         foreach (string card in listCard)
         {
             print(card);
@@ -227,6 +233,7 @@ public class GameData : MonoBehaviour
 
     public IEnumerator InitCardItemInGame()
     {
+        UnLoadListCardItem();
         foreach (MonsterData monsterData in GameData.instance.listMonsterDataInGame)
         {
             CardItem cardItem = GameObject.Instantiate(CardItemPrefab, Vector3.zero, Quaternion.identity).GetComponent<CardItem>();
@@ -270,7 +277,7 @@ public class GameData : MonoBehaviour
     public IEnumerator InitCardInPack(List<Data_Pack> packData)
     {
         Debug.Log("START INIT PACK");
-
+        UnLoadListPackItem();
         foreach (Data_Pack item in packData)
         {
             Debug.Log("PACK ITEMS");
@@ -381,11 +388,37 @@ public class GameData : MonoBehaviour
     {
         if (listDeckItem.Count > 0)
         {
-            foreach (DeckItem data in listDeckItem)
+            if (listDeckItem[0] == null)
             {
-                Destroy(data.gameObject);
+                listDeckItem.Clear();
             }
-            listDeckItem.Clear();
+            else
+            {
+                foreach (DeckItem data in listDeckItem)
+                {
+                    Destroy(data.gameObject);
+                }
+                listDeckItem.Clear();
+            }
+        }
+    }
+    public void UnLoadListCardInventory()
+    {
+        if (listCardInInventory.Count > 0)
+        {
+
+            if (listCardInInventory[0] == null)
+            {
+                listCardInInventory.Clear();
+            }
+            else
+            {
+                foreach (CardInInventory data in listCardInInventory)
+                {
+                    Destroy(data.gameObject);
+                }
+                listCardInInventory.Clear();
+            }
         }
     }
 
@@ -401,15 +434,80 @@ public class GameData : MonoBehaviour
         }
     }
 
-    public void UnLoadListCardInventory()
+    public void UnLoadListCardItem()
     {
-        if (listCardInInventory.Count > 0)
+        if (listCardItem.Count > 0)
         {
-            foreach (CardInInventory data in listCardInInventory)
+
+            if (listCardItem[0] == null)
             {
-                Destroy(data.gameObject);
+                listCardItem.Clear();
             }
-            listCardInInventory.Clear();
+            else
+            {
+                foreach (CardItem data in listCardItem)
+                {
+                    Destroy(data.gameObject);
+                }
+                listCardItem.Clear();
+            }
+        }
+    }
+
+    public void UnLoadListPackItem()
+    {
+        if (listPackItem.Count > 0)
+        {
+
+            if (listPackItem[0] == null)
+            {
+                listPackItem.Clear();
+            }
+            else
+            {
+                foreach (PackItem data in listPackItem)
+                {
+                    Destroy(data.gameObject);
+                }
+                listPackItem.Clear();
+            }
+        }
+    }
+
+
+    #endregion
+
+    #region Scene Manager
+    void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        SceneManager.sceneUnloaded += OnSceneUnLoaded;
+
+    }
+
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneUnloaded -= OnSceneUnLoaded;
+
+    }
+
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        Debug.Log("LoadScene: " + scene.name);
+        if (scene.name.Equals("Home"))
+        {
+            StartCoroutine(LoadingGameProcess());
+        }
+    }
+
+    void OnSceneUnLoaded(Scene scene)
+    {
+        Debug.Log("UnScene: " + scene.name);
+        if (scene.name.Equals("Match"))
+        {
+            print("===================DDDDDDDDDDD+++++++++++++++");
+            
         }
     }
     #endregion

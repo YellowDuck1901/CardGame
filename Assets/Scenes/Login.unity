@@ -2671,7 +2671,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 761a50eb81acd724e8262ed8e1b752b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ShowLog: 1
+  ShowLog: 0
   ShowInEditor: 1
   Height: 1
   Width: 1

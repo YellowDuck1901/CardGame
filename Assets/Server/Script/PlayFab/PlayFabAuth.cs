@@ -99,9 +99,6 @@ public class PlayFabAuth : MonoBehaviour
             result =>
             {
                 RegMessage.text = "Register Success";
-
-                //set data
-                SetUserData("Elo", "0");
             },
             error =>
             {
@@ -172,13 +169,14 @@ public class PlayFabAuth : MonoBehaviour
     #region Set-Get Data In Inventory
     public IEnumerator GetCards()
     {
+
         bool flag = false;
         GetUserInventoryRequest request = new GetUserInventoryRequest();
         //List<ItemInstance> itemList = new List<ItemInstance>();
         List<string> listCard = new List<string>();
         PlayFabClientAPI.GetUserInventory(request, result =>
         {
-            //print("INVENTORY MONEY: " + result.VirtualCurrency["MC"]);
+                //print("INVENTORY MONEY: " + result.VirtualCurrency["MC"]);
             foreach (var item in result.Inventory)
             {
                 //Debug.Log(item.DisplayName + ":" + item.CatalogVersion);
@@ -209,6 +207,22 @@ public class PlayFabAuth : MonoBehaviour
 
         yield return null;
     }
+
+    public void GetElo(Action<int> action)
+    {
+        GetUserInventoryRequest request = new GetUserInventoryRequest() { };
+        PlayFabClientAPI.GetUserInventory(request, result =>
+        {
+            ItemInstance item = result.Inventory.Single(a => a.CatalogVersion == "Reward" && a.ItemClass == "Elo");
+            int elo = (int)item.RemainingUses;
+            action(elo);
+        }, (error) =>
+        {
+            Debug.Log("Got error retrieving user data:");
+            Debug.Log(error.GenerateErrorReport());
+        });
+    }
+
 
     public void GetUserInventory(Action<List<ItemInstance>> action)
     {
@@ -258,6 +272,8 @@ public class PlayFabAuth : MonoBehaviour
 
         yield return null;
     }
+
+  
     #endregion
 
     #region Cloud Script
@@ -411,7 +427,6 @@ public class PlayFabAuth : MonoBehaviour
         {
             result.Items.ForEach(x => Debug.Log("ITEM ID: " + x.ItemId));
             StartCoroutine(GameData.instance.LoadVirtualMoney());
-
             flag = true;
         }, (error) =>
         {
@@ -424,8 +439,9 @@ public class PlayFabAuth : MonoBehaviour
             if(flag)
             {
                 print("FINISH ");
+                yield return new WaitForSeconds(2f);
                 yield return StartCoroutine(GetCards());
-                //yield return StartCoroutine(GameData.instance.LoadingCardItemInInventory());
+                yield return StartCoroutine(GameData.instance.LoadingCardItemInInventory());
                 break;
             }
             yield return null;

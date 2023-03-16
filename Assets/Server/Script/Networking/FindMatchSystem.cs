@@ -33,7 +33,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     private bool ConfirmStateBlue = false;
 
     //gamemode
-    private GameMode gameMode;
+    public static GameMode gameMode;
 
     [Header("Matching Setting")]
     public int limitTimeout;
@@ -216,14 +216,15 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     #endregion
 
     //GetUserData call this after get Data
-    private void GetDataPlayerFindMatch(string elo)
+    private void SetDataPlayerFindMatch(int elo)
     {
         Debug.Log("GetDataPlayerFindMatch()");
 
         _myPlayerCustomProperties[K_Player.Elo] = elo;
         _myPlayerCustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Unknow;
         PhotonNetwork.LocalPlayer.SetCustomProperties(_myPlayerCustomProperties);
-        UIManager.instance.Elo = elo;
+        GameData.instance.elo = elo;
+        UIManager.instance.Elo = elo.ToString();
     }
 
 
@@ -297,22 +298,22 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
             {
                 Debug.Log("FindRankedRoom()");
                 string elo = PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo].ToString();
-
+                print(elo);
                 RoomInfo room = null;
 
                 if (isRanked)
                 {
                     if (roomRankedInfos.Count > 0)
                     {
-                        room = NearestEloRangeInListRoom(elo,roomRankedInfos);
-
+                        room = roomNormalInfos.FirstOrDefault(r => isEloInRange(r.CustomProperties[K_Room.EloRange].ToString(), elo));
                     }
                 }
                 else
                 {
                     if (roomNormalInfos.Count > 0)
                     {
-                        room = roomNormalInfos.FirstOrDefault(r => isEloInRange(r.CustomProperties[K_Room.EloRange].ToString(), elo));
+                        room = NearestEloRangeInListRoom(elo, roomNormalInfos);
+
                     }
                 }
                
@@ -591,10 +592,19 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     {
         print("NearestEloRangeInListRoom");
         int eloInt = Int32.Parse(elo);
+        string[] array = roomInfos.Select(a => a.CustomProperties[K_Room.EloRange].ToString()).ToArray();
+        int[] elos = new int[array.Length];
+        for (int i = 0; i < array.Length; i++)
+        {
+            print("|"+ array[i].Split(',')[0] + "|");
+            // Note that this is assuming valid input
+            // If you want to check then add a try/catch 
+            // and another index for the numbers if to continue adding the others (see below)
+            elos[i] = Int16.Parse(array[i].Split('|')[0].Trim());
+        }
 
-        int eloRangeNearest = CommonFunction.FindClosestNumber(roomInfos.Select(a => Int32.Parse( a.CustomProperties[K_Room.EloRange].ToString())).ToArray(), eloInt);
-        print(eloRangeNearest);
-        return roomInfos.FirstOrDefault(a => Int32.Parse(a.CustomProperties[K_Room.EloRange].ToString()).Equals(eloRangeNearest));
+        int indexRoom = CommonFunction.FindIndexClosestNumber(elos, eloInt);
+        return roomInfos[indexRoom];
     }
 
 
@@ -671,13 +681,14 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     {
         //UI_roomID.text = "";
         Debug.Log("LeftRoom");
+        
     }
 
     public override void OnJoinedLobby()
     {
         Debug.Log("JoinedLobby");
-        PlayFabAuth.instance.GetUserData("Elo", GetDataPlayerFindMatch);
-        UIManager.instance.UI_FindMatch(true);
+        //PlayFabAuth.instance.GetUserData("Elo", GetDataPlayerFindMatch);
+        PlayFabAuth.instance.GetElo(SetDataPlayerFindMatch);
         UIManager.instance.UI_WaitingOppenent(false);
     }
 

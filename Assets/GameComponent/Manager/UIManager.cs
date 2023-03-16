@@ -178,6 +178,7 @@ public class UIManager : MonoBehaviour
     /// <param name="turn"></param>
     private void TurnOn(SceneType type, bool turn)
     {
+        print("TURNON");
         switch (type)
         {
             case SceneType.Home:
@@ -186,7 +187,7 @@ public class UIManager : MonoBehaviour
                     if (turn) {
                         TurnOffSceneAlreadyShow();
                         // LOAD MONEY VIRTUAL
-                        StartCoroutine(GameData.instance.LoadVirtualMoney());
+                        
                     } 
                     isHome = turn;
                    
@@ -206,6 +207,8 @@ public class UIManager : MonoBehaviour
                 if(isLoading ^ turn)
                 {
                     if (turn) TurnOffSceneAlreadyShow();
+                    print("loading :" + turn);
+
                     isLoading = turn;
                     foreach (GameObject obj in LoadingScene)
                     {
@@ -371,6 +374,7 @@ public class UIManager : MonoBehaviour
     {
         if (isLoading)
         {
+            print("dm true");
             TurnOn(SceneType.Loading, false);
         }
 
