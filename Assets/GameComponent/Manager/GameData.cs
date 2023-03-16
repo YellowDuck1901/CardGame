@@ -40,6 +40,7 @@ public class GameData : MonoBehaviour
     public int virtualMoneyData;
     public int elo;
     private bool triggerLoadingGameProcess = false;
+    public string packName;
 
     [Header("Prefab")]
     [SerializeField] GameObject MonsterCardPrefFab;
@@ -334,14 +335,11 @@ public class GameData : MonoBehaviour
         Debug.Log("START LOAD PACK");
         foreach(PackItem item in listPackItem)
         {
-            Debug.Log("ITEM ID: " + item.ID);
-            if(item.gameObject == null)
-            {
-                Debug.Log("GAME OBJECT NULL");
-            }
             item.gameObject.SetActive(true);
             item.transform.parent = parent.transform;
             item.transform.localScale = new Vector3(1f, 1f, 1f);
+            print("PACK NAME: " + this.packName.ToString());
+            item.text_packName.text = item.ID.ToString();
 
         }
         Debug.Log("END LOAD PACK");

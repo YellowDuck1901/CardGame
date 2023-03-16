@@ -228,7 +228,6 @@ public class PlayFabAuth : MonoBehaviour
     {
         GetUserInventoryRequest request = new GetUserInventoryRequest();
         List<ItemInstance> itemList = new List<ItemInstance>();
-
         PlayFabClientAPI.GetUserInventory(request, result =>
         {
             foreach (var item in result.Inventory)
@@ -331,7 +330,6 @@ public class PlayFabAuth : MonoBehaviour
             result.Store.ForEach(i =>
             {
                 pack.Add(new Data_Pack(i.ItemId));
-                Debug.Log("CURRENCY: " + i.VirtualCurrencyPrices["MC"]);
             });
             GameData.instance.listPackData = pack;
             flag = true;
@@ -425,7 +423,8 @@ public class PlayFabAuth : MonoBehaviour
         var request3 = new ConfirmPurchaseRequest() { OrderId = orderID };
         PlayFabClientAPI.ConfirmPurchase(request3, result =>
         {
-            result.Items.ForEach(x => Debug.Log("ITEM ID: " + x.ItemId));
+            //result.Items.ForEach(x => Debug.Log("NAME PACK: " + x.DisplayName));
+            //get pack item id
             StartCoroutine(GameData.instance.LoadVirtualMoney());
             flag = true;
         }, (error) =>

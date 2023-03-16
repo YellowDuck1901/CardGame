@@ -4720,6 +4720,7 @@ MonoBehaviour:
   waitingTime: {fileID: 675153478}
   virtualMoneyHome: {fileID: 428156422}
   virtualMoneyStore: {fileID: 1609794657}
+  namePack: {fileID: 0}
   home: {fileID: 1069596947}
   play: {fileID: 1693334468}
   collection: {fileID: 1729627121}
@@ -11422,6 +11423,7 @@ MonoBehaviour:
   selectDeck: {fileID: 0}
   virtualMoneyData: 0
   elo: 0
+  packName: 
   MonsterCardPrefFab: {fileID: 8095802112318386926, guid: 2ee765ba06231be4fa916280783ce691,
     type: 3}
   DeckItemPrefFab: {fileID: 1939183635888194048, guid: 5735f90f0d5719a498cbb6ba4d202b2c,
