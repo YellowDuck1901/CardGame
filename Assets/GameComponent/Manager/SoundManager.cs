@@ -6,6 +6,7 @@ public class SoundManager : MonoBehaviour
 {
     private static SoundManager _instance;
     public Sound[] sounds;
+
     private static Dictionary<string, float> soundTimerDictionary;
 
     public static SoundManager instance
@@ -35,6 +36,7 @@ public class SoundManager : MonoBehaviour
 
     private void Awake()
     {
+        DontDestroyOnLoad(gameObject);
         if (_instance != null && _instance != this)
         {
             Destroy(this.gameObject);
@@ -68,6 +70,8 @@ public class SoundManager : MonoBehaviour
         // Add this part after having a theme song
         // Play('Theme');
     }
+
+    //summon --> Play(sound.Drawcards)
     public void Play(string name)
     {
        
@@ -79,7 +83,7 @@ public class SoundManager : MonoBehaviour
             return;
         }
 
-        if (!CanPlaySound(sound)) return;
+        //if (!CanPlaySound(sound)) return;
 
         sound.source.Play();
     }
