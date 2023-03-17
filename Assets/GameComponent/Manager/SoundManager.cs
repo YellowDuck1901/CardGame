@@ -18,20 +18,20 @@ public class SoundManager : MonoBehaviour
     }
     public enum sound
     {
-        Drawcards,
-        Outofcards,
-        Distributing_cards,
-        cards_sort,
-        move_cards,
-        gambling,
-        choose_cards,
-        refuse_cards,
-        attack_cards,
-        cancel_cards,
-        attack_position,
-        defense_position,
-        tower_explosion,
-        destroy_tower
+        background,
+        card_summon,
+        draw_card,
+        out_of_card,
+        deal_card,
+        selected_card,
+        attack_card,
+        defense_card,
+        cancel_card,
+        main_tower_broke,
+        move_card,
+        play_card,
+        refuse_card,
+        tower_attack
     }
 
     private void Awake()
@@ -88,6 +88,10 @@ public class SoundManager : MonoBehaviour
         sound.source.Play();
     }
 
+    public void PlaySound()
+    {
+        Play("Background");
+    }
     public void Stop(string name)
     {
         Sound sound = Array.Find(sounds, s => s.name == name);

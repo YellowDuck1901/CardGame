@@ -4720,7 +4720,6 @@ MonoBehaviour:
   waitingTime: {fileID: 675153478}
   virtualMoneyHome: {fileID: 428156422}
   virtualMoneyStore: {fileID: 1609794657}
-  namePack: {fileID: 0}
   home: {fileID: 1069596947}
   play: {fileID: 1693334468}
   collection: {fileID: 1729627121}
