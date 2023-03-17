@@ -18,8 +18,10 @@ public class UIMatchManager : MonoBehaviour
     /// Variable bellow use for case you need load list gameobject into parent GameObject
     /// EX: Load list Card into CollectionCard
     /// </summary>
-    [Header("Parent GameObject")]
     [Space(5)]
+    [SerializeField] GameObject PanelResult;
+    [SerializeField] GameObject PanelLoading;
+
 
     [Space(10)]
 
@@ -101,13 +103,15 @@ public class UIMatchManager : MonoBehaviour
     string ResultMatch
     {
         get { return T_ResultMatch.text; }
-        set { print("SETTTTTTTTTTTTTTTTTTTTTTT"); this.T_ResultMatch.text = value; }
+        set { this.T_ResultMatch.text = value; }
     }
 
     public Button GetACT_SkipTurn
     {
         get { return this.ACT_SkipTurn; }
     }
+
+
     #endregion
 
     #region Function
@@ -144,16 +148,30 @@ public class UIMatchManager : MonoBehaviour
         yield return null;
     }
 
-    public void setResultMatch(bool win)
+    public IEnumerator setResultMatch(bool win, bool isRank, float showTime)
     {
+        PanelResult.SetActive(true);
         if (win)
         {
+            if(isRank)
+                ResultMatch = "Your Win\n+250 Coin\n+10 Elo";
+            else
             ResultMatch = "Your Win"; 
         }
         else
         {
+            if(isRank)
+                ResultMatch = "Your Lose";
+            else
             ResultMatch = "Your Lose";
         }
+
+        yield return new WaitForSeconds(showTime);
+    }
+
+    public void TurnLoadingScene(bool turn)
+    {
+        PanelLoading.SetActive(turn);
     }
     #endregion
 

@@ -138,8 +138,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         yield return StartCoroutine(MiddleMatch());
         yield return StartCoroutine(EndMatch());
 
-        PhotonNetwork.LeaveRoom();
-        SceneManager.LoadScene("Home");
+     
     }
 
     #region Match 
@@ -147,6 +146,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
     {
         print("BeginMatch");
 
+        UIMatchManager.instance.TurnLoadingScene(true);
         //Create player
         yield return StartCoroutine(PlayerInit());
 
@@ -212,6 +212,9 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         {
             yield return StartCoroutine(DrawPhase(5, redPlayer));
         }
+
+        UIMatchManager.instance.TurnLoadingScene(false);
+
     }
 
     IEnumerator MiddleMatch()
@@ -233,13 +236,15 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         switch (FindMatchSystem.gameMode)
         {
             case GameMode.Normal:
-                ProvideReward(false);
+                yield return StartCoroutine(ProvideReward(false));
                 break;
             case GameMode.Rank:
-                ProvideReward(true);
+                yield return StartCoroutine(ProvideReward(true));
                 break;
         }
 
+        PhotonNetwork.LeaveRoom();
+        SceneManager.LoadScene("Home");
         yield return null;
     }
     #endregion
@@ -569,7 +574,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
     #endregion
 
     #region Function
-    void ProvideReward(bool isRanked)
+    IEnumerator ProvideReward(bool isRanked)
     {
         string rewardRankedID = "B1";
         string rewardNormalID = "B2";
@@ -607,8 +612,45 @@ public class MatchManager  : MonoBehaviourPunCallbacks
                 new ItemPurchaseRequest() {ItemId = rewardID, Quantity = 1}
             }, currency: "MC"));
         }
+
+        //set UI
+        if (localPlayerSide.Equals(K_PlayerSide.Blue))
+        {
+            yield return StartCoroutine(UIMatchManager.instance.setResultMatch(isBlueWin,isRanked,2));
+        }
+        else if (localPlayerSide.Equals(K_PlayerSide.Red))
+        {
+            yield return StartCoroutine(UIMatchManager.instance.setResultMatch(isRedWin, isRanked,2));
+        }
+
+        yield return null;
     }
 
+    public void ResultMatch(WinCondition winCondition)
+    {
+        if (!isEndMatch)
+        {
+            print("Wincondition");
+            isEndMatch = true;
+            switch (winCondition)
+            {
+                case WinCondition.EnemyLoseAllHp:
+                    if(redPlayer.hp.Number <= 0)
+                    {
+                        isBlueWin = true;
+                        isRedWin = false;
+                    }
+                    else if (bluePlayer.hp.Number <= 0)
+                    {
+                        isBlueWin = false;
+                        isRedWin = true;
+                    }
+                    break;
+            }
+
+         
+        }
+    }
     void ChangeActionField(List<FightZone> actionFields, FightZone.FieldType fieldType)
     {
         if (fightZonesRed[0].type != fieldType)
@@ -808,38 +850,6 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         isRedSkip = false;
     }
 
-    public void ResultMatch(WinCondition winCondition)
-    {
-        if (!isEndMatch)
-        {
-            print("Wincondition");
-            isEndMatch = true;
-            switch (winCondition)
-            {
-                case WinCondition.EnemyLoseAllHp:
-                    if(redPlayer.hp.Number <= 0)
-                    {
-                        isBlueWin = true;
-                        isRedWin = false;
-                    }
-                    else if (bluePlayer.hp.Number <= 0)
-                    {
-                        isBlueWin = false;
-                        isRedWin = true;
-                    }
-                    break;
-            }
-
-            if (localPlayerSide.Equals(K_PlayerSide.Blue))
-            {
-                UIMatchManager.instance.setResultMatch(isBlueWin);
-            }
-            else if (localPlayerSide.Equals(K_PlayerSide.Red))
-            {
-                UIMatchManager.instance.setResultMatch(isRedWin);
-            }
-        }
-    }
 
 
 
