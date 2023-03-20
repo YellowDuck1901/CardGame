@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: MC 6
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC6
-  <name>k__BackingField: 1
-  <description>k__BackingField: 1
-  <cost>k__BackingField: 1
-  hp: 1
+  <name>k__BackingField: Magic Tree
+  <description>k__BackingField: 
+  <cost>k__BackingField: 2
+  hp: 3
   atk: 1
   material: {fileID: 2100000, guid: 8ba3084c1cbbaf74ca7b88d514e4c250, type: 2}

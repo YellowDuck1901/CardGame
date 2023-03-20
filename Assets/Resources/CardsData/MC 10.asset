@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: MC 10
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC10
-  <name>k__BackingField: 1
+  <name>k__BackingField: The Glow
   <description>k__BackingField: 1
-  <cost>k__BackingField: 1
-  hp: 1
+  <cost>k__BackingField: 2
+  hp: 3
   atk: 1
   material: {fileID: 2100000, guid: b4a8168709dabbf4f9fb95c252146b06, type: 2}
