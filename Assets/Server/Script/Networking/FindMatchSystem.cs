@@ -305,7 +305,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
                 {
                     if (roomRankedInfos.Count > 0)
                     {
-                        room = roomNormalInfos.FirstOrDefault(r => isEloInRange(r.CustomProperties[K_Room.EloRange].ToString(), elo));
+                        room = roomRankedInfos.FirstOrDefault(r => isEloInRange(r.CustomProperties[K_Room.EloRange].ToString(), elo));
                     }
                 }
                 else
