@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: MC 1
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC1
-  <name>k__BackingField: name
+  <name>k__BackingField: Dragon
   <description>k__BackingField: description
-  <cost>k__BackingField: 1
-  hp: 3
+  <cost>k__BackingField: 2
+  hp: 2
   atk: 3
   material: {fileID: 2100000, guid: 4fd113887b2378b428799dc93a5c6575, type: 2}

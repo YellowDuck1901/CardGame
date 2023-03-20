@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: MC 7
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC7
-  <name>k__BackingField: 1
+  <name>k__BackingField: Captain
   <description>k__BackingField: 1
-  <cost>k__BackingField: 1
-  hp: 1
-  atk: 1
+  <cost>k__BackingField: 5
+  hp: 5
+  atk: 3
   material: {fileID: 2100000, guid: 83942bf7f422cb049a06599ec3ddb3f9, type: 2}

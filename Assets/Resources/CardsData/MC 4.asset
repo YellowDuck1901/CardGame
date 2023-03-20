@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: MC 4
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC4
-  <name>k__BackingField: 1
+  <name>k__BackingField: PoliceDog
   <description>k__BackingField: 1
-  <cost>k__BackingField: 1
-  hp: 1
-  atk: 1
+  <cost>k__BackingField: 5
+  hp: 4
+  atk: 5
   material: {fileID: 2100000, guid: 10d65a113659ac948b19762a3548af1e, type: 2}

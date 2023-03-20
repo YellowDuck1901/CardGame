@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: MC 13
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC13
-  <name>k__BackingField: 1
+  <name>k__BackingField: The Fiery
   <description>k__BackingField: 1
-  <cost>k__BackingField: 1
-  hp: 1
-  atk: 1
+  <cost>k__BackingField: 4
+  hp: 2
+  atk: 5
   material: {fileID: 2100000, guid: 4ea487bd829a2e74385bfaedc9582a76, type: 2}

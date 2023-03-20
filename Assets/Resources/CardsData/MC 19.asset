@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: MC 19
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC19
-  <name>k__BackingField: 1
+  <name>k__BackingField: The Flower
   <description>k__BackingField: 1
-  <cost>k__BackingField: 1
-  hp: 1
+  <cost>k__BackingField: 2
+  hp: 3
   atk: 1
   material: {fileID: 2100000, guid: 6cfbe204462520b478bcca32fd3a67fd, type: 2}
