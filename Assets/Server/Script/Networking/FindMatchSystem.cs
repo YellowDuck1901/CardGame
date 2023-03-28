@@ -11,12 +11,13 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using static Cinemachine.CinemachineTriggerAction.ActionSettings;
 using static K_Player;
-
+using static K_Room;
 
 public enum GameMode
 {
-    Normal, Rank
+    Normal = 1, Rank = 2
 }
 public class FindMatchSystem : MonoBehaviourPunCallbacks
 {
@@ -64,9 +65,10 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         UIManager.instance.Button_DelineMatch.onClick.AddListener(() => OnClickDeclineMatch());
         UIManager.instance.Button_StopFind.onClick.AddListener(() => OnClickStopFindMatch());
 
-        OnClickNormalMode();
+        //select button automatic
         EventSystem.current.SetSelectedGameObject(null);
         EventSystem.current.SetSelectedGameObject(UIManager.instance.Button_NormalMode.gameObject);
+        OnClickNormalMode();
     }
 
     public void ConnectToMaster()
@@ -88,24 +90,17 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
     #region Button Function
     //GameData.instance.selectDeck.Data.deckCode
-
-
     //button find call this function
     //Ranked match start when 2 player have elo in suiable range
     void OnClickRankedMode()
     {
-        print("OnClickRankedMode");
-        if (gameMode != GameMode.Rank)
-            gameMode = GameMode.Rank;
+        gameMode = GameMode.Rank;
     }
 
     //button find call this function
     void OnClickNormalMode()
     {
-        print("OnClickNormalMode");
-
-        if (gameMode != GameMode.Normal)
-            gameMode = GameMode.Normal;
+        gameMode = GameMode.Normal;
     }
 
 
@@ -114,19 +109,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
         if (GameData.instance.selectDeck != null)
         {
-            
-
-            switch (gameMode)
-            {
-                case GameMode.Normal:
-                    StartCoroutine(FindRoom(false));
-                    print("Find Normal");
-                    break;
-                case GameMode.Rank:
-                    StartCoroutine(FindRoom(true));
-                    print("Find Rank");
-                    break;
-            }
+            StartCoroutine(FindRoom());
         }
         else
         {
@@ -144,28 +127,22 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
         if (PhotonNetwork.IsMasterClient)
         {
-            Debug.Log("IsMasterClient Accept");
-
             //sysn to current room,because _myroomCustomProperties is local variable
             _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
             _myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.AcceptMatch;
             _myRoomCustomProperties[K_Player.DeckBlue] = GameData.instance.selectDeck.Data.deckCode;
 
-
             PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
-
             PhotonNetwork.LocalPlayer.CustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Blue;
         }
         else
         {
-            Debug.Log("Accept");
             //sysn to current room,because _myroomCustomProperties is local variable
             _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
             _myRoomCustomProperties[K_Player.K_PlayerSide.Red] = K_Player.K_ConfirmState.AcceptMatch;
             _myRoomCustomProperties[K_Player.DeckRed] = GameData.instance.selectDeck.Data.deckCode;
 
             PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
-
             PhotonNetwork.LocalPlayer.CustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Red;
         }
     }
@@ -177,28 +154,22 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
         if (PhotonNetwork.IsMasterClient)
         {
-            Debug.Log("IsMasterClient Decline");
             //sysn to current room,because _myroomCustomProperties is local variable
             _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
-
             _myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.DeclineMatch;
             PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
-
             PhotonNetwork.LocalPlayer.CustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Blue;
 
             //PhotonNetwork.LeaveRoom();
         }
         else
         {
-            Debug.Log("Decline");
             //sysn to current room,because _myroomCustomProperties is local variable
             _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
-
             _myRoomCustomProperties[K_Player.K_PlayerSide.Red] = K_Player.K_ConfirmState.DeclineMatch;
             PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
-
             PhotonNetwork.LocalPlayer.CustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Red;
-            //PhotonNetwork.LeaveRoom();
+     
         }
     }
 
@@ -219,7 +190,6 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     private void SetDataPlayerFindMatch(int elo)
     {
         Debug.Log("GetDataPlayerFindMatch()");
-
         _myPlayerCustomProperties[K_Player.Elo] = elo;
         _myPlayerCustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Unknow;
         PhotonNetwork.LocalPlayer.SetCustomProperties(_myPlayerCustomProperties);
@@ -228,23 +198,31 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     }
 
 
-    void CreateRoomMatch(string elo, bool isRanked)
+    void CreateRoomMatch(string elo)
     {
-        Debug.Log("CreateRankedRoom()");
+        Debug.Log("CreateRoomMatch() " + gameMode.ToString());
         int eloInt = Int32.Parse(elo);
         int minElo = eloInt - eloRangesuitable / 2;
         int maxElo = eloInt + eloRangesuitable / 2;
 
         _myRoomCustomProperties[K_Room.EloRange] = minElo + "|" + maxElo;
-        _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.Waiting;
-        _myRoomCustomProperties[K_Player.K_PlayerSide.Red] = K_Player.K_ConfirmState.Waiting;
-        _myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.Waiting;
+        _myRoomCustomProperties[K_RoomState.key] = K_Room.K_RoomState.Waiting;
+        _myRoomCustomProperties[K_PlayerSide.Red] = K_ConfirmState.Waiting;
+        _myRoomCustomProperties[K_PlayerSide.Blue] = K_ConfirmState.Waiting;
         _myRoomCustomProperties[K_Player.DeckBlue] = "";
         _myRoomCustomProperties[K_Player.DeckRed] = "";
-        _myRoomCustomProperties["Ranked"] = isRanked.ToString();
+        _myRoomCustomProperties["GameMode"] = ((int)gameMode).ToString();
 
-
-        string[] listProperties = { K_Room.EloRange, K_Room.K_RoomState.key, K_Player.K_PlayerSide.Red, K_Player.K_PlayerSide.Blue, K_Player.DeckBlue, K_Player.DeckRed, "Ranked" };
+        //list properties of room
+        string[] listProperties = { 
+            K_Room.EloRange,
+            K_RoomState.key,
+            K_PlayerSide.Red,
+            K_PlayerSide.Blue,
+            K_Player.DeckBlue,
+            K_Player.DeckRed,
+            "GameMode"
+        };
         RoomOptions roomOptions = new RoomOptions
         {
             MaxPlayers = 2,
@@ -271,20 +249,18 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         _myRoomCustomProperties[K_Player.K_PlayerSide.Blue] = K_Player.K_ConfirmState.Waiting;
         _myRoomCustomProperties[K_Player.DeckBlue] = "";
         _myRoomCustomProperties[K_Player.DeckRed] = "";
-        _myRoomCustomProperties["Ranked"] = "";
+        _myRoomCustomProperties["GameMode"] = "";
         PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
     }
 
     void resetPlayerProperties()
     {
         _myPlayerCustomProperties = PhotonNetwork.LocalPlayer.CustomProperties;
-
         _myPlayerCustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Unknow;
-
         PhotonNetwork.LocalPlayer.SetCustomProperties(_myPlayerCustomProperties);
     }
 
-    IEnumerator FindRoom(bool isRanked)
+    IEnumerator FindRoom()
     {
         //reset confirm state
         ConfirmStateRed = false;
@@ -292,33 +268,30 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
         while (true)
         {
-            //wait properties "Elo" update 
-
             if (PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo] != null)
             {
-                Debug.Log("FindRankedRoom()");
                 string elo = PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo].ToString();
-                print(elo);
                 RoomInfo room = null;
 
-                if (isRanked)
+                switch (gameMode)
                 {
-                    if (roomRankedInfos.Count > 0)
-                    {
-                        room = roomRankedInfos.FirstOrDefault(r => isEloInRange(r.CustomProperties[K_Room.EloRange].ToString(), elo));
-                    }
-                }
-                else
-                {
-                    if (roomNormalInfos.Count > 0)
-                    {
-                        room = NearestEloRangeInListRoom(elo, roomNormalInfos);
+                    case GameMode.Normal:
+                        // code block
+                        if (roomNormalInfos.Count > 0)
+                        {
+                            room = NearestEloRangeInListRoom(elo, roomNormalInfos);
+                        }
+                        break;
+                    case GameMode.Rank:
 
-                    }
+                        if (roomRankedInfos.Count > 0)
+                        {
+                            room = roomRankedInfos.FirstOrDefault(r => isEloInRange(r.CustomProperties[K_Room.EloRange].ToString(), elo));
+                        }
+                        break;
                 }
-               
 
-                if (room != null && room.CustomProperties[K_Room.K_RoomState.key].ToString().Equals(K_Room.K_RoomState.Waiting))
+                if (room != null && room.CustomProperties[K_RoomState.key].ToString().Equals(K_RoomState.Waiting))
                 {
                     Debug.Log("FoundRoom: " + room.Name);
                     PhotonNetwork.JoinRoom(room.Name);
@@ -328,7 +301,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
                 else
                 {
                     Debug.Log("NotFound");
-                    CreateRoomMatch(elo,isRanked);
+                    CreateRoomMatch(elo);
                     //StartCoroutine(ConfirmMatch());
                     break;
                 }
@@ -590,13 +563,11 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
     private RoomInfo NearestEloRangeInListRoom(string elo, List<RoomInfo> roomInfos)
     {
-        print("NearestEloRangeInListRoom");
         int eloInt = Int32.Parse(elo);
         string[] array = roomInfos.Select(a => a.CustomProperties[K_Room.EloRange].ToString()).ToArray();
         int[] elos = new int[array.Length];
         for (int i = 0; i < array.Length; i++)
         {
-            print("|"+ array[i].Split(',')[0] + "|");
             // Note that this is assuming valid input
             // If you want to check then add a try/catch 
             // and another index for the numbers if to continue adding the others (see below)
@@ -615,52 +586,49 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     //Room
     public override void OnRoomListUpdate(List<RoomInfo> roomList)
     {
-        foreach (RoomInfo a in roomList)
+        foreach (RoomInfo updatedRoom in roomList)
         {
+            string idRoom = updatedRoom.Name;
+
             if (roomNormalInfos.Count > 0)
             {
-                string idRoom = a.Name;
-                RoomInfo room = roomNormalInfos.Find(a => a.Name.Equals(idRoom));
-                if (room != null )
+                RoomInfo oddRoom = roomNormalInfos.Find(a => a.Name.Equals(idRoom));
+                if (oddRoom != null )
                 {
-                    int index = roomNormalInfos.IndexOf(room);
+                    int index = roomNormalInfos.IndexOf(oddRoom);
                     roomNormalInfos.RemoveAt(index);
                 }
-
-                //remove room have been remove form list
             }
 
-            if (!a.RemovedFromList && a.CustomProperties["Ranked"].ToString().Equals("False"))
-                roomNormalInfos.Add(a);
+            if (roomRankedInfos.Count > 0)
+            {
+                RoomInfo oddRoom = roomRankedInfos.Find(a => a.Name.Equals(idRoom));
+                if (oddRoom != null)
+                {
+                    int index = roomRankedInfos.IndexOf(oddRoom);
+                    roomRankedInfos.RemoveAt(index);
+                }
+            }
+
+            if (updatedRoom != null && !updatedRoom.RemovedFromList)
+            {
+                int mode = Int32.Parse(updatedRoom.CustomProperties["GameMode"].ToString());
+                switch (mode)
+                {
+                    case (int)GameMode.Normal:
+                        roomNormalInfos.Add(updatedRoom);
+                        break;
+                    case (int)GameMode.Rank:
+                        roomRankedInfos.Add(updatedRoom);
+                        break;
+                }
+            }
         }
 
         //sort list room
         roomNormalInfos.OrderBy(a => Int32.Parse(a.CustomProperties[K_Room.EloRange].ToString()));
-
-        ///////////////////////////////////////////////
-        ///
-        foreach (RoomInfo a in roomList)
-        {
-            if (roomRankedInfos.Count > 0)
-            {
-                string idRoom = a.Name;
-                RoomInfo room = roomRankedInfos.Find(a => a.Name.Equals(idRoom));
-                if (room != null )
-                {
-                    int index = roomRankedInfos.IndexOf(room);
-                    roomRankedInfos.RemoveAt(index);
-                }
-
-                //remove room have been remove form list
-            }
-
-            if (!a.RemovedFromList && a.CustomProperties["Ranked"].ToString().Equals("True"))
-                roomRankedInfos.Add(a);
-        }
-
-        //sort list room
         roomRankedInfos.OrderBy(a => Int32.Parse(a.CustomProperties[K_Room.EloRange].ToString()));
-        print("Room Normal: "+roomNormalInfos.Count);
+        print("Room Normal: " + roomNormalInfos.Count);
         print("Room Ranked: " + roomRankedInfos.Count);
     }
 
