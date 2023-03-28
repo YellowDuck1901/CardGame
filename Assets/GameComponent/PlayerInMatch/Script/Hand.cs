@@ -1,3 +1,4 @@
+using Card;
 using ExitGames.Client.Photon;
 using Photon.Pun;
 using Photon.Realtime;
@@ -242,9 +243,9 @@ public class Hand : MonoBehaviourPun
         }
     }
 
-    public void RemoveCardFormHand(CardTarget cardTarget)
+    public void RemoveCardFormHand(MonsterCard card)
     {
-        monsterCardsInHand.Remove(cardTarget.card);
+        monsterCardsInHand.Remove(card);
     }
     #endregion
 

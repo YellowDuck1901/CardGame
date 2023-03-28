@@ -1,3 +1,5 @@
+using Assets.GameComponent.Card.CardComponents.Script.UI;
+using Card;
 using ExitGames.Client.Photon;
 using Photon.Pun;
 using Photon.Realtime;
@@ -9,34 +11,35 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public class MonsterCard : MonoBehaviourPun, IPunObservable
+public class MonsterCard : CardBase, IMonsterData
 {
     [Header("Reference Display")]
     private MonsterData monsterData;
-    private TextMeshProUGUI nameText;
-    private TextMeshProUGUI descriptionText;
-    private TextMeshProUGUI costText;
-    private TextMeshProUGUI atkText;
-    private TextMeshProUGUI hpText;
-    private MeshRenderer avatarCard;
+    private UIMonsterCard ui;
+    //private TextMeshProUGUI nameText;
+    //private TextMeshProUGUI descriptionText;
+    //private TextMeshProUGUI costText;
+    //private TextMeshProUGUI atkText;
+    //private TextMeshProUGUI hpText;
+    //private MeshRenderer avatarCard;
 
-    [Space(10)]
-    [Header("Inforamtion")]
-    [SerializeField] private string _name;
-    [SerializeField] private string _description;
+    //[Space(10)]
+    //[Header("Inforamtion")]
+    //[SerializeField] private string _name;
+    //[SerializeField] private string _description;
 
     [Space(10)]
     [Header("Stats")]
     [SerializeField] private int _atk;
     [SerializeField] private int _hp;
-    [SerializeField] private int _mp;
+    //[SerializeField] private int _mp;
 
 
     [Space(10)]
     [Header("State Card")]
-    public CardPosition cardPoisition;
+    //public CardPosition cardPoisition;
 
-    public CardTarget cardTarget;
+    //public CardTarget cardTarget;
 
     public CardPlayer cardPlayer;
     public Hand hand;
@@ -47,17 +50,17 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
     }
 
     #region Get Set
-    public string Name 
-    {
-        get { return this._name; }
-        set { this._name = value; UpdateNameCard(); }
-    }
-    public string Description
-    {
-        get { return this._description; }
-        set { this._description = value; UpdateDescriptionCard(); }
+    //public string Name 
+    //{
+    //    get { return this._name; }
+    //    set { this._name = value; UpdateNameCard(); }
+    //}
+    //public string Description
+    //{
+    //    get { return this._description; }
+    //    set { this._description = value; UpdateDescriptionCard(); }
 
-    }
+    //}
     public int Atk
     {
         get { return this._atk; }
@@ -78,13 +81,12 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
         }
 
     }
-    public int Cost
-    {
-        get { return this._mp; }
-        set { this._mp = value; UpdateCostCard(); }
+    //public int Cost
+    //{
+    //    get { return this._mp; }
+    //    set { this._mp = value; UpdateCostCard(); }
 
-    }
-
+    //}
     public MonsterData MonsterData
     {
         get { return this.monsterData; }
@@ -123,12 +125,12 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
     public void loadCardData()
     {
         GameObject canvas = transform.Find("Canvas_Text").gameObject;
-        nameText = canvas.transform.Find("NameCard").GetComponent<TextMeshProUGUI>();
-        descriptionText = canvas.transform.Find("DescriptionCard").GetComponent<TextMeshProUGUI>();
-        costText = canvas.transform.Find("CostCard").GetComponent<TextMeshProUGUI>();
-        atkText = canvas.transform.Find("AtkCard").GetComponent<TextMeshProUGUI>();
-        hpText = canvas.transform.Find("HPCard").GetComponent<TextMeshProUGUI>();
-        avatarCard = transform.Find("AvatarCard").GetComponent<MeshRenderer>();
+        ui.Name = canvas.transform.Find("NameCard").GetComponent<TextMeshProUGUI>();
+        ui.Description = canvas.transform.Find("DescriptionCard").GetComponent<TextMeshProUGUI>();
+        ui.Cost = canvas.transform.Find("CostCard").GetComponent<TextMeshProUGUI>();
+        ui.Attack = canvas.transform.Find("AtkCard").GetComponent<TextMeshProUGUI>();
+        ui.Hp = canvas.transform.Find("HPCard").GetComponent<TextMeshProUGUI>();
+        ui.Avatar = transform.Find("AvatarCard").GetComponent<MeshRenderer>();
 
         //load data form monster data
         Name = monsterData.name;
@@ -136,7 +138,7 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
         Cost = monsterData.cost;
         Atk = monsterData.atk;
         Hp = monsterData.hp;
-        avatarCard.material = monsterData.material;
+        ui.Avatar.material = monsterData.material;
 
         //update in UI
         
@@ -238,26 +240,26 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
     #region Update Information Card Display
     private void UpdateNameCard()
     {
-        nameText.text = Name;
+        ui.Name.text = Name;
     }
 
     private void UpdateDescriptionCard()
     {
-        descriptionText.text = Description;
+        ui.Description.text = Description;
     }
 
     private void UpdateCostCard()
     {
-        costText.text = Cost.ToString();
+        ui.Cost.text = Cost.ToString();
     }
 
     private void UpdateHPCard()
     {
-        hpText.text = Hp.ToString();
+        ui.Hp.text = Hp.ToString();
     }
     private void UpdateAtkCard()
     {
-        atkText.text = Atk.ToString();
+        ui.Attack.text = Atk.ToString();
     }
     #endregion
 
@@ -274,23 +276,23 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
     //click --> call funct --> switch cam --> wait click file --> click filed --> summon
     public void Summon(SummonZone summonField)
     {
-        cardTarget.isSelected = false;
+        ui.isSelected = false;
 
         //change card from hand to summon zone 
-        cardPlayer.hand.RemoveCardFormHand(cardTarget);
+        cardPlayer.hand.RemoveCardFormHand(this);
         cardPlayer.hand.SortPostionRotationCardInHand();
-        this.cardPoisition = CardPosition.InSummonField;
+        Position = CardPosition.InSummonField;
 
         RemoveCardFormParentPresent();
         MoveCardIntoNewParent(summonField.transform);
 
        
-
-        cardTarget.outlineCard.SetActive(false);
+        
+        ui.outlineCard.SetActive(false);
 
         summonField.monsterCard = this;
         //pay for cost
-        cardPlayer.mana.Number -= _mp;
+        cardPlayer.mana.Number -= Cost;
 
         //reset skip turn
         MatchManager.instance.ResetSkipTurn();
@@ -298,24 +300,24 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
 
     public void MoveToFightZone(FightZone fightZone)
     {
-        cardTarget.isSelected = false;
+        ui.isSelected = false;
 
         //change card from hand to summon zone 
-        this.cardPoisition = CardPosition.InFightField;
+        Position = CardPosition.InFightField;
         RemoveCardFormParentPresent();
         MoveCardIntoNewParent(fightZone.transform);
-        cardTarget.outlineCard.SetActive(false);
+        ui.outlineCard.SetActive(false);
     }
 
     public void MoveToSummonZone(FightZone fightZone, SummonZone summonZone)
     {
-        cardTarget.isSelected = false;
+        ui.isSelected = false;
 
         //change card from hand to summon zone 
-        this.cardPoisition = CardPosition.InSummonField;
+        Position = CardPosition.InSummonField;
         RemoveCardFormParentPresent();
         MoveCardIntoNewParent(summonZone.transform);
-        cardTarget.outlineCard.SetActive(false);
+        ui.outlineCard.SetActive(false);
 
         fightZone.monsterCard = null;
         summonZone.monsterCard = this;
@@ -326,13 +328,13 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
 
     public void MoveToGraveyard()
     {
-        cardTarget.isSelected = false;
+        ui.isSelected = false;
 
         //change card from hand to summon zone 
-        this.cardPoisition = CardPosition.InGraveyard;
+        Position = CardPosition.InGraveyard;
         RemoveCardFormParentPresent();
         MoveCardIntoNewParent(cardPlayer.graveyard.transform);
-        cardTarget.outlineCard.SetActive(false);
+        ui.outlineCard.SetActive(false);
     }
 
     public void RemoveCardFormParentPresent()
@@ -356,7 +358,7 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
     #region Funtional
     public bool isCanSummon(int manaPlayer)
     {
-        return manaPlayer >= this._mp;
+        return manaPlayer >= this.Cost;
     }
 
     public bool isDead()
@@ -369,9 +371,7 @@ public class MonsterCard : MonoBehaviourPun, IPunObservable
     }
     #endregion
 
-    public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
+    public override void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {
-        
     }
-
 }

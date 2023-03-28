@@ -6,140 +6,140 @@ using UnityEngine;
 
 public class CardTarget : MonoBehaviour
 {
-    public bool isSelected;
-    public bool isEnter;
-    public bool  isSelectedCard;
+    //public bool isSelected;
+    //public bool isEnter;
+    //public bool  isSelectedCard;
 
-    [SerializeField] public GameObject outlineCard;
+    //[SerializeField] public GameObject outlineCard;
 
-    public Vector3 OriginPostion;
-    public Vector3 OriginRotation;
+    //public Vector3 OriginPostion;
+    //public Vector3 OriginRotation;
 
-    Hand hand;
+    //Hand hand;
 
-    public MonsterCard card;
+    //public MonsterCard card;
 
-    [Header("Effect")]
-    [SerializeField] Vector3 offsetPostionEnter;
+    //[Header("Effect")]
+    //[SerializeField] Vector3 offsetPostionEnter;
 
-    [SerializeField] Vector3 RotationEnter;
+    //[SerializeField] Vector3 RotationEnter;
 
-    private void OnMouseEnter()
-    {
-        if (card.cardPoisition == CardPosition.InHand)
-        {
-            if (hand == null) hand = gameObject.GetComponentInParent<Hand>();
+    //private void OnMouseEnter()
+    //{
+    //    if (card.cardPoisition == CardPosition.InHand)
+    //    {
+    //        if (hand == null) hand = gameObject.GetComponentInParent<Hand>();
 
-            if (!isEnter)
-            {
-                EnterCard();
-                isEnter = true;
-            }
-        }
-    }
+    //        if (!isEnter)
+    //        {
+    //            EnterCard();
+    //            isEnter = true;
+    //        }
+    //    }
+    //}
 
-    private void OnMouseExit()
-    {
-        if (card.cardPoisition == CardPosition.InHand)
-        {
-            if (isEnter)
-            {
-                UnEnterCard();
-                isEnter = false;
-            }
-        }
-    }
+    //private void OnMouseExit()
+    //{
+    //    if (card.cardPoisition == CardPosition.InHand)
+    //    {
+    //        if (isEnter)
+    //        {
+    //            UnEnterCard();
+    //            isEnter = false;
+    //        }
+    //    }
+    //}
 
-    private void OnMouseDown()
-    {
-        OnClickOnCard();
+    //private void OnMouseDown()
+    //{
+    //    OnClickOnCard();
 
-    }
-    void OnClickOnCard()
-    {
-        if (card.cardPoisition == CardPosition.InHand)
-        {
-            if (hand == null) hand = gameObject.GetComponentInParent<Hand>();
+    //}
+    //void OnClickOnCard()
+    //{
+    //    if (card.cardPoisition == CardPosition.InHand)
+    //    {
+    //        if (hand == null) hand = gameObject.GetComponentInParent<Hand>();
 
-            if (!isSelected)
-            {
-                List<MonsterCard> listMonsterCard = hand.getMonsterCardsInHand();
-                List<CardTarget> listCardTarget = listMonsterCard.Select(a => a.cardTarget).ToList();
+    //        if (!isSelected)
+    //        {
+    //            List<MonsterCard> listMonsterCard = hand.getMonsterCardsInHand();
+    //            List<CardTarget> listCardTarget = listMonsterCard.Select(a => a.cardTarget).ToList();
 
-                //have manay case in select card
-                CardTarget cardTarget = listCardTarget.SingleOrDefault(a => a.isSelected);
+    //            //have manay case in select card
+    //            CardTarget cardTarget = listCardTarget.SingleOrDefault(a => a.isSelected);
 
-                if (cardTarget != null)
-                {
-                    UnSelectCard(cardTarget);
-                    cardTarget.isSelected = false;
-                }
+    //            if (cardTarget != null)
+    //            {
+    //                UnSelectCard(cardTarget);
+    //                cardTarget.isSelected = false;
+    //            }
 
-                SelectCard();
-                isSelected = true;
-                isSelectedCard = true;
-            }
-            else
-            {
-                UnSelectCard();
-                isSelected = false;
-                isSelectedCard = true;
-            }
-        }
-        else if (card.cardPoisition == CardPosition.InSummonField || card.cardPoisition == CardPosition.InFightField)
-        {
-            Debug.Log("Select Card In Field");
+    //            SelectCard();
+    //            isSelected = true;
+    //            isSelectedCard = true;
+    //        }
+    //        else
+    //        {
+    //            UnSelectCard();
+    //            isSelected = false;
+    //            isSelectedCard = true;
+    //        }
+    //    }
+    //    else if (card.cardPoisition == CardPosition.InSummonField || card.cardPoisition == CardPosition.InFightField)
+    //    {
+    //        Debug.Log("Select Card In Field");
 
-            //check if in pharse atk or defense --> user can select card in summon field to move this in action file
-            if (!isSelected)
-            {
-                SelectCard();
-                isSelected = true;
-                isSelectedCard = true;
-            }
-            else
-            {
-                UnSelectCard();
-                isSelected = false;
-                isSelectedCard = true;
-            }
-        }
-    }
-    public void EnterCard()
-    {
-        //turn on effect
+    //        //check if in pharse atk or defense --> user can select card in summon field to move this in action file
+    //        if (!isSelected)
+    //        {
+    //            SelectCard();
+    //            isSelected = true;
+    //            isSelectedCard = true;
+    //        }
+    //        else
+    //        {
+    //            UnSelectCard();
+    //            isSelected = false;
+    //            isSelectedCard = true;
+    //        }
+    //    }
+    //}
+    //public void EnterCard()
+    //{
+    //    //turn on effect
 
-        this.OriginPostion = card.gameObject.transform.localPosition;
-        this.OriginRotation = card.gameObject.transform.localRotation.ToEulerAngles();
+    //    this.OriginPostion = card.gameObject.transform.localPosition;
+    //    this.OriginRotation = card.gameObject.transform.localRotation.ToEulerAngles();
 
-        this.gameObject.transform.localPosition = new Vector3(this.OriginPostion.x + offsetPostionEnter.x,
-                                                this.OriginPostion.y + offsetPostionEnter.y,
-                                                offsetPostionEnter.z);
-        card.gameObject.transform.localRotation = Quaternion.EulerAngles(RotationEnter);
+    //    this.gameObject.transform.localPosition = new Vector3(this.OriginPostion.x + offsetPostionEnter.x,
+    //                                            this.OriginPostion.y + offsetPostionEnter.y,
+    //                                            offsetPostionEnter.z);
+    //    card.gameObject.transform.localRotation = Quaternion.EulerAngles(RotationEnter);
 
-    }
+    //}
 
-    public void UnEnterCard()
-    {
-        //turn off effect
+    //public void UnEnterCard()
+    //{
+    //    //turn off effect
 
-        this.gameObject.transform.localPosition = this.OriginPostion;
-        this.gameObject.transform.localRotation = Quaternion.EulerAngles(this.OriginRotation);
-    }
+    //    this.gameObject.transform.localPosition = this.OriginPostion;
+    //    this.gameObject.transform.localRotation = Quaternion.EulerAngles(this.OriginRotation);
+    //}
 
-    public void SelectCard()
-    {
-        this.outlineCard.SetActive(true);
-    }
+    //public void SelectCard()
+    //{
+    //    this.outlineCard.SetActive(true);
+    //}
 
-    public void UnSelectCard()
-    {
-        this.outlineCard.SetActive(false);
-    }
+    //public void UnSelectCard()
+    //{
+    //    this.outlineCard.SetActive(false);
+    //}
 
-    public void UnSelectCard(CardTarget card)
-    {
-        card.outlineCard.SetActive(false);
-    }
+    //public void UnSelectCard(CardTarget card)
+    //{
+    //    card.outlineCard.SetActive(false);
+    //}
 
 }
