@@ -76,7 +76,7 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
             //        isSelected = false;
             //        isSelectedCard = true;
             //    }
-            }
+            //}
         }
     }
 }

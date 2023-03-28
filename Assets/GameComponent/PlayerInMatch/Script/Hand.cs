@@ -112,7 +112,7 @@ public class Hand : MonoBehaviourPun
 
             monsterCardsInHand.Add(monsterCard);
 
-            monsterCard.cardPoisition = CardPosition.InHand;
+            monsterCard.Position = CardPosition.InHand;
 
             //set parent = hand
             deck.monsterCards[indexTopCardDeck].gameObject.transform.parent = this.gameObject.transform;

@@ -15,7 +15,6 @@ public class MonsterCard : CardBase, IMonsterData
 {
     [Header("Reference Display")]
     private MonsterData monsterData;
-    private UIMonsterCard ui;
     //private TextMeshProUGUI nameText;
     //private TextMeshProUGUI descriptionText;
     //private TextMeshProUGUI costText;
@@ -40,6 +39,8 @@ public class MonsterCard : CardBase, IMonsterData
     //public CardPosition cardPoisition;
 
     //public CardTarget cardTarget;
+    [SerializeField] private UIMonsterCard ui;
+
 
     public CardPlayer cardPlayer;
     public Hand hand;

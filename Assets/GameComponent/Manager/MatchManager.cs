@@ -767,7 +767,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         {
             foreach (FightZone fightZone in fightZonesBlue)
             {
-                if (fightZone.monsterCard != null && !fightZone.monsterCard.cardPoisition.Equals(CardPosition.InGraveyard))
+                if (fightZone.monsterCard != null && !fightZone.monsterCard.Position.Equals(CardPosition.InGraveyard))
                 {
                     int indexFightZone = fightZonesBlue.IndexOf(fightZone);
                     int indexSummonZone = indexFightZone;
@@ -782,7 +782,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         {
             foreach(FightZone fightZone in fightZonesRed)
             {
-                if (fightZone.monsterCard != null && !fightZone.monsterCard.cardPoisition.Equals(CardPosition.InGraveyard))
+                if (fightZone.monsterCard != null && !fightZone.monsterCard.Position.Equals(CardPosition.InGraveyard))
                 {
                     int indexFightZone = fightZonesRed.IndexOf(fightZone);
                     int indexSummonZone = indexFightZone;

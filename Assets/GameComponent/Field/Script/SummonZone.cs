@@ -1,3 +1,4 @@
+using Assets.GameComponent.Card.CardComponents.Script.UI;
 using ExitGames.Client.Photon;
 using Photon.Pun;
 using Photon.Realtime;
@@ -37,10 +38,10 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
 
             if (zoneID.Equals(photonView.ViewID))
             {
-                CardTarget cardTarget = player.hand.getMonsterCardsInHand().Find(a => a.photonView.ViewID.Equals(cardID)).cardTarget;
-                if(cardTarget!= null)
+                MonsterCard card = player.hand.getMonsterCardsInHand().Find(a => a.photonView.ViewID.Equals(cardID));
+                if(card != null)
                 {
-                    cardTarget.card.Summon(this);
+                    card.Summon(this);
                 }
             }
         }
@@ -82,9 +83,9 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
             print("is player turn");
 
             //find number in hand
-            MonsterCard monsterCardInHand = player.hand.getMonsterCardsInHand().SingleOrDefault(a => a.cardTarget.isSelected == true);
+            MonsterCard monsterCardInHand = player.hand.getMonsterCardsInHand().SingleOrDefault(a => a.UI.isSelected == true);
             if (monsterCardInHand != null
-                && monsterCardInHand.cardPoisition.Equals(CardPosition.InHand)
+                && monsterCardInHand.Position.Equals(CardPosition.InHand)
                 && !MatchManager.instance.isRightToDefense(player.side))
             {
                 SummonCardInZone(monsterCardInHand);
@@ -104,10 +105,10 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                         print("3");
                         foreach (FightZone fightZone in fightZones)
                         {
-                            if (fightZone.monsterCard.cardTarget.isSelected)
+                            if (fightZone.monsterCard.UI.isSelected)
                             {
                                 print("4");
-                                if (fightZone.monsterCard.cardPoisition.Equals(CardPosition.InFightField))
+                                if (fightZone.monsterCard.Position.Equals(CardPosition.InFightField))
                                 {
                                     RaiseMoveCardFromAttackFieldToSummonField(fightZone, fightZone.monsterCard);
                                     break;
@@ -130,10 +131,10 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                         print("3");
                         foreach (FightZone fightZone in fightZones)
                         {
-                            if (fightZone.monsterCard.cardTarget.isSelected)
+                            if (fightZone.monsterCard.UI.isSelected)
                             {
                                 print("4");
-                                if (fightZone.monsterCard.cardPoisition.Equals(CardPosition.InFightField))
+                                if (fightZone.monsterCard.Position.Equals(CardPosition.InFightField))
                                 {
                                     RaiseMoveCardFromAttackFieldToSummonField(fightZone, fightZone.monsterCard);
                                     break;
