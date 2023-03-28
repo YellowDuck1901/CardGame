@@ -39,8 +39,7 @@ public class MonsterCard : CardBase, IMonsterData
     //public CardPosition cardPoisition;
 
     //public CardTarget cardTarget;
-    [SerializeField] private UIMonsterCard ui;
-
+    [SerializeField] private UIMonsterCard _ui;
 
     public CardPlayer cardPlayer;
     public Hand hand;
@@ -51,6 +50,12 @@ public class MonsterCard : CardBase, IMonsterData
     }
 
     #region Get Set
+
+    public UIMonsterCard UI
+    {
+        get { return _ui; }
+        set {_ui = value; }
+    }
     //public string Name 
     //{
     //    get { return this._name; }
@@ -82,17 +87,15 @@ public class MonsterCard : CardBase, IMonsterData
         }
 
     }
-    //public int Cost
-    //{
-    //    get { return this._mp; }
-    //    set { this._mp = value; UpdateCostCard(); }
-
-    //}
+    
+    
     public MonsterData MonsterData
     {
         get { return this.monsterData; }
         set { this.monsterData = value; }
     }
+
+
     #endregion
 
     #region Raise Event
@@ -125,13 +128,14 @@ public class MonsterCard : CardBase, IMonsterData
     #region SetUp Card
     public void loadCardData()
     {
+        UI = gameObject.GetComponent<UIMonsterCard>();
         GameObject canvas = transform.Find("Canvas_Text").gameObject;
-        ui.Name = canvas.transform.Find("NameCard").GetComponent<TextMeshProUGUI>();
-        ui.Description = canvas.transform.Find("DescriptionCard").GetComponent<TextMeshProUGUI>();
-        ui.Cost = canvas.transform.Find("CostCard").GetComponent<TextMeshProUGUI>();
-        ui.Attack = canvas.transform.Find("AtkCard").GetComponent<TextMeshProUGUI>();
-        ui.Hp = canvas.transform.Find("HPCard").GetComponent<TextMeshProUGUI>();
-        ui.Avatar = transform.Find("AvatarCard").GetComponent<MeshRenderer>();
+        UI.Name = canvas.transform.Find("NameCard").GetComponent<TextMeshProUGUI>();
+        UI.Description = canvas.transform.Find("DescriptionCard").GetComponent<TextMeshProUGUI>();
+        UI.Cost = canvas.transform.Find("CostCard").GetComponent<TextMeshProUGUI>();
+        UI.Attack = canvas.transform.Find("AtkCard").GetComponent<TextMeshProUGUI>();
+        UI.Hp = canvas.transform.Find("HPCard").GetComponent<TextMeshProUGUI>();
+        UI.Avatar = transform.Find("AvatarCard").GetComponent<MeshRenderer>();
 
         //load data form monster data
         Name = monsterData.name;
@@ -139,7 +143,7 @@ public class MonsterCard : CardBase, IMonsterData
         Cost = monsterData.cost;
         Atk = monsterData.atk;
         Hp = monsterData.hp;
-        ui.Avatar.material = monsterData.material;
+        UI.Avatar.material = monsterData.material;
 
         //update in UI
         
@@ -241,26 +245,26 @@ public class MonsterCard : CardBase, IMonsterData
     #region Update Information Card Display
     private void UpdateNameCard()
     {
-        ui.Name.text = Name;
+        UI.Name.text = Name;
     }
 
     private void UpdateDescriptionCard()
     {
-        ui.Description.text = Description;
+        UI.Description.text = Description;
     }
 
     private void UpdateCostCard()
     {
-        ui.Cost.text = Cost.ToString();
+        UI.Cost.text = Cost.ToString();
     }
 
     private void UpdateHPCard()
     {
-        ui.Hp.text = Hp.ToString();
+        UI.Hp.text = Hp.ToString();
     }
     private void UpdateAtkCard()
     {
-        ui.Attack.text = Atk.ToString();
+        UI.Attack.text = Atk.ToString();
     }
     #endregion
 
@@ -277,7 +281,7 @@ public class MonsterCard : CardBase, IMonsterData
     //click --> call funct --> switch cam --> wait click file --> click filed --> summon
     public void Summon(SummonZone summonField)
     {
-        ui.isSelected = false;
+        UI.isSelected = false;
 
         //change card from hand to summon zone 
         cardPlayer.hand.RemoveCardFormHand(this);
@@ -289,7 +293,7 @@ public class MonsterCard : CardBase, IMonsterData
 
        
         
-        ui.outlineCard.SetActive(false);
+        UI.outlineCard.SetActive(false);
 
         summonField.monsterCard = this;
         //pay for cost
@@ -301,24 +305,24 @@ public class MonsterCard : CardBase, IMonsterData
 
     public void MoveToFightZone(FightZone fightZone)
     {
-        ui.isSelected = false;
+        UI.isSelected = false;
 
         //change card from hand to summon zone 
         Position = CardPosition.InFightField;
         RemoveCardFormParentPresent();
         MoveCardIntoNewParent(fightZone.transform);
-        ui.outlineCard.SetActive(false);
+        UI.outlineCard.SetActive(false);
     }
 
     public void MoveToSummonZone(FightZone fightZone, SummonZone summonZone)
     {
-        ui.isSelected = false;
+        UI.isSelected = false;
 
         //change card from hand to summon zone 
         Position = CardPosition.InSummonField;
         RemoveCardFormParentPresent();
         MoveCardIntoNewParent(summonZone.transform);
-        ui.outlineCard.SetActive(false);
+        UI.outlineCard.SetActive(false);
 
         fightZone.monsterCard = null;
         summonZone.monsterCard = this;
@@ -329,13 +333,13 @@ public class MonsterCard : CardBase, IMonsterData
 
     public void MoveToGraveyard()
     {
-        ui.isSelected = false;
+        UI.isSelected = false;
 
         //change card from hand to summon zone 
         Position = CardPosition.InGraveyard;
         RemoveCardFormParentPresent();
         MoveCardIntoNewParent(cardPlayer.graveyard.transform);
-        ui.outlineCard.SetActive(false);
+        UI.outlineCard.SetActive(false);
     }
 
     public void RemoveCardFormParentPresent()
@@ -353,8 +357,6 @@ public class MonsterCard : CardBase, IMonsterData
             transform.Rotate(0f, 180f, 0f);
     }
     #endregion
-
-
 
     #region Funtional
     public bool isCanSummon(int manaPlayer)

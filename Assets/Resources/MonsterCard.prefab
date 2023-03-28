@@ -848,7 +848,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8095802112318386927}
   - component: {fileID: 4957424157297917504}
-  - component: {fileID: 8390314878295540760}
+  - component: {fileID: 7837817553540820749}
   - component: {fileID: 4685803943699505061}
   - component: {fileID: 5666491351795295998}
   - component: {fileID: 509619172358960326}
@@ -893,17 +893,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c76e92206e953dd4ab8e93edc035361d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _name: 
-  _description: 
   _atk: 0
   _hp: 0
-  _mp: 0
-  cardPoisition: 0
-  cardTarget: {fileID: 8390314878295540760}
+  _ui: {fileID: 0}
   cardPlayer: {fileID: 0}
   hand: {fileID: 0}
   deck: {fileID: 0}
---- !u!114 &8390314878295540760
+--- !u!114 &7837817553540820749
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -912,7 +908,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 8095802112318386926}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7f14125852254c24cb905c44b91cb335, type: 3}
+  m_Script: {fileID: 11500000, guid: cb6bb1b66956a1e4895decc215b8f365, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   isSelected: 0
@@ -921,8 +917,7 @@ MonoBehaviour:
   outlineCard: {fileID: 6134649663254466838}
   OriginPostion: {x: 0, y: 0, z: 0}
   OriginRotation: {x: 0, y: 0, z: 0}
-  card: {fileID: 4957424157297917504}
-  offsetPostionEnter: {x: 0, y: 4, z: 15}
+  offsetPostionEnter: {x: 0, y: 0, z: 0}
   RotationEnter: {x: 0, y: 0, z: 0}
 --- !u!65 &4685803943699505061
 BoxCollider:

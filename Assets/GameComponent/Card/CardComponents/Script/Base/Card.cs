@@ -10,14 +10,12 @@ using UnityEngine;
 
 namespace Card
 {
-
     public abstract class CardBase : MonoBehaviourPun, IPunObservable
     {
         private string _id;
         private string _name;
         private string _description;
         private int _cost;
-        private UICardBase _ui;
         private CardPosition _position;
 
 
@@ -82,18 +80,6 @@ namespace Card
             }
         }
 
-        public UICardBase UI
-        {
-            get
-            {
-                return _ui;
-            }
-            set
-            {
-                _ui = value;
-            }
-        }
-
         public abstract void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info);
 
         //public abstract void Play();
@@ -108,7 +94,7 @@ namespace Card
             return $"{Name} ";
         }
     }
-    public abstract class UICardBase
+    public abstract class UICardBase : MonoBehaviour
     {
         #region UI
         private TextMeshProUGUI _name;
@@ -169,12 +155,12 @@ namespace Card
         public bool isSelected;
         public bool isEnter;
         public bool isSelectedCard;
-        abstract public GameObject outlineCard { get; set; }
+        public GameObject outlineCard ;
 
         public Vector3 OriginPostion;
         public Vector3 OriginRotation;
 
-        Hand hand;
+        private Hand _hand;
 
         //public MonsterCard card;
         private CardBase _card;
@@ -185,11 +171,29 @@ namespace Card
 
         [SerializeField] Vector3 RotationEnter;
 
+        #region Set Get
+        public Hand Hand
+        {
+            set { _hand = value; }
+            get { return _hand; }
+        }
+
+        public CardBase Card
+        {
+            set { _card = value; }
+            get { return _card; }
+        }
+        #endregion
+        private void Start()
+        {
+            Card = gameObject.GetComponent<MonsterCard>();
+        }
+
         private void OnMouseEnter()
         {
             if (_card.Position == CardPosition.InHand)
             {
-                if (hand == null) hand = _card.gameObject.GetComponentInParent<Hand>();
+                if (Hand == null) Hand = _card.gameObject.GetComponentInParent<Hand>();
 
                 if (!isEnter)
                 {
@@ -217,55 +221,7 @@ namespace Card
 
         }
         public abstract void OnClickOnCard();
-        //{
-        //    if (_card.Position == CardPosition.InHand)
-        //    {
-        //        if (hand == null) hand = _card.gameObject.GetComponentInParent<Hand>();
-
-        //        if (!isSelected)
-        //        {
-        //            List<MonsterCard> listMonsterCard = hand.getMonsterCardsInHand();
-        //            List<CardTarget> listCardTarget = listMonsterCard.Select(a => a.cardTarget).ToList();
-
-        //            //have manay case in select card
-        //            CardTarget cardTarget = listCardTarget.SingleOrDefault(a => a.isSelected);
-
-        //            if (cardTarget != null)
-        //            {
-        //                UnSelectCard(cardTarget);
-        //                cardTarget.isSelected = false;
-        //            }
-
-        //            SelectCard();
-        //            isSelected = true;
-        //            isSelectedCard = true;
-        //        }
-        //        else
-        //        {
-        //            UnSelectCard();
-        //            isSelected = false;
-        //            isSelectedCard = true;
-        //        }
-        //    }
-        //    else if (_card.Position == CardPosition.InSummonField || _card.Position == CardPosition.InFightField)
-        //    {
-        //        Debug.Log("Select Card In Field");
-
-        //        //check if in pharse atk or defense --> user can select card in summon field to move this in action file
-        //        if (!isSelected)
-        //        {
-        //            SelectCard();
-        //            isSelected = true;
-        //            isSelectedCard = true;
-        //        }
-        //        else
-        //        {
-        //            UnSelectCard();
-        //            isSelected = false;
-        //            isSelectedCard = true;
-        //        }
-        //    }
-        //}
+ 
         public void EnterCard()
         {
             //turn on effect
@@ -300,7 +256,7 @@ namespace Card
                 this.outlineCard.SetActive(false);
         }
 
-        public void UnSelectCard(CardTarget card)
+        public void UnSelectCard(UICardBase card)
         {
             if (outlineCard != null)
                 this.outlineCard.SetActive(false);

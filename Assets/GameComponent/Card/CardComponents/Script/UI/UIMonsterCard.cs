@@ -26,57 +26,55 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
             set { _hp = value; }
         }
 
-        public override GameObject outlineCard { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-
         public override void OnClickOnCard()
         {
-            //if (_card.cardPoisition == CardPosition.InHand)
-            //{
-            //    if (hand == null) hand = gameObject.GetComponentInParent<Hand>();
+            if (Card.Position == CardPosition.InHand)
+            {
+                if (Hand == null) Hand = gameObject.GetComponentInParent<Hand>();
 
-            //    if (!isSelected)
-            //    {
-            //        List<MonsterCard> listMonsterCard = hand.getMonsterCardsInHand();
-            //        List<CardTarget> listCardTarget = listMonsterCard.Select(a => a.cardTarget).ToList();
+                if (!isSelected)
+                {
+                    List<MonsterCard> listMonsterCard = Hand.getMonsterCardsInHand();
+                    List<UIMonsterCard> listUIMonsterCard = listMonsterCard.Select(a => a.UI).ToList();
 
-            //        //have manay case in select card
-            //        CardTarget cardTarget = listCardTarget.SingleOrDefault(a => a.isSelected);
+                    //have manay case in select card
+                    UIMonsterCard target = listUIMonsterCard.SingleOrDefault(a => a.isSelected);
 
-            //        if (cardTarget != null)
-            //        {
-            //            UnSelectCard(cardTarget);
-            //            cardTarget.isSelected = false;
-            //        }
+                    if (target != null)
+                    {
+                        UnSelectCard(target);
+                        target.isSelected = false;
+                    }
 
-            //        SelectCard();
-            //        isSelected = true;
-            //        isSelectedCard = true;
-            //    }
-            //    else
-            //    {
-            //        UnSelectCard();
-            //        isSelected = false;
-            //        isSelectedCard = true;
-            //    }
-            //}
-            //else if (card.cardPoisition == CardPosition.InSummonField || card.cardPoisition == CardPosition.InFightField)
-            //{
-            //    Debug.Log("Select Card In Field");
+                    SelectCard();
+                    isSelected = true;
+                    isSelectedCard = true;
+                }
+                else
+                {
+                    UnSelectCard();
+                    isSelected = false;
+                    isSelectedCard = true;
+                }
+            }
+            else if (Card.Position == CardPosition.InSummonField || Card.Position == CardPosition.InFightField)
+            {
+                Debug.Log("Select Card In Field");
 
-            //    //check if in pharse atk or defense --> user can select card in summon field to move this in action file
-            //    if (!isSelected)
-            //    {
-            //        SelectCard();
-            //        isSelected = true;
-            //        isSelectedCard = true;
-            //    }
-            //    else
-            //    {
-            //        UnSelectCard();
-            //        isSelected = false;
-            //        isSelectedCard = true;
-            //    }
-            //}
+                //check if in pharse atk or defense --> user can select card in summon field to move this in action file
+                if (!isSelected)
+                {
+                    SelectCard();
+                    isSelected = true;
+                    isSelectedCard = true;
+                }
+                else
+                {
+                    UnSelectCard();
+                    isSelected = false;
+                    isSelectedCard = true;
+                }
+            }
         }
     }
 }
