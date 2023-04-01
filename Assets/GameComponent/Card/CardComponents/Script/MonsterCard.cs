@@ -11,75 +11,50 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public class MonsterCard : CardBase, IMonsterData
+public class MonsterCard : CardBase<MonsterCard>, IMonsterData
 {
     [Header("Reference Display")]
     private MonsterData monsterData;
-    //private TextMeshProUGUI nameText;
-    //private TextMeshProUGUI descriptionText;
-    //private TextMeshProUGUI costText;
-    //private TextMeshProUGUI atkText;
-    //private TextMeshProUGUI hpText;
-    //private MeshRenderer avatarCard;
-
-    //[Space(10)]
-    //[Header("Inforamtion")]
-    //[SerializeField] private string _name;
-    //[SerializeField] private string _description;
 
     [Space(10)]
     [Header("Stats")]
-    [SerializeField] private int _atk;
-    [SerializeField] private int _hp;
-    //[SerializeField] private int _mp;
-
+    private int _attack;
+    private int _hp;
 
     [Space(10)]
     [Header("State Card")]
-    //public CardPosition cardPoisition;
-
-    //public CardTarget cardTarget;
-    [SerializeField] private UIMonsterCard _ui;
 
     public CardPlayer cardPlayer;
     public Hand hand;
     public Deck deck;
-    public void Awake()
+    public override void Awake()
     {
         SetupMonsterCard();
+        UIMonsterCard = this.gameObject.GetComponent<UIMonsterCard>();
     }
 
     #region Get Set
-
-    public UIMonsterCard UI
+    public UIMonsterCard UIMonsterCard
     {
-        get { return _ui; }
-        set {_ui = value; }
+        get { return (UIMonsterCard)UI; }
+        set { UI = value; }
     }
-    //public string Name 
-    //{
-    //    get { return this._name; }
-    //    set { this._name = value; UpdateNameCard(); }
-    //}
-    //public string Description
-    //{
-    //    get { return this._description; }
-    //    set { this._description = value; UpdateDescriptionCard(); }
-
-    //}
-    public int Atk
+    public int Attack
     {
-        get { return this._atk; }
-        set { this._atk = value; UpdateAtkCard(); }
-
+        get { return this._attack; }
+        set
+        {
+            this._attack = value;
+            UIMonsterCard.updateAttack(value);
+        }
     }
     public int Hp
     {
         get { return this._hp; }
-        set 
-        { 
-            this._hp = value; 
-            UpdateHPCard();
+        set
+        {
+            this._hp = value;
+            UIMonsterCard.updateHp(value);
             if (isDead())
             {
                 MoveToGraveyard();
@@ -87,8 +62,8 @@ public class MonsterCard : CardBase, IMonsterData
         }
 
     }
-    
-    
+
+
     public MonsterData MonsterData
     {
         get { return this.monsterData; }
@@ -128,25 +103,17 @@ public class MonsterCard : CardBase, IMonsterData
     #region SetUp Card
     public void loadCardData()
     {
-        UI = gameObject.GetComponent<UIMonsterCard>();
-        GameObject canvas = transform.Find("Canvas_Text").gameObject;
-        UI.Name = canvas.transform.Find("NameCard").GetComponent<TextMeshProUGUI>();
-        UI.Description = canvas.transform.Find("DescriptionCard").GetComponent<TextMeshProUGUI>();
-        UI.Cost = canvas.transform.Find("CostCard").GetComponent<TextMeshProUGUI>();
-        UI.Attack = canvas.transform.Find("AtkCard").GetComponent<TextMeshProUGUI>();
-        UI.Hp = canvas.transform.Find("HPCard").GetComponent<TextMeshProUGUI>();
-        UI.Avatar = transform.Find("AvatarCard").GetComponent<MeshRenderer>();
-
+        print("Start Load Data");
         //load data form monster data
-        Name = monsterData.name;
-        Description = monsterData.description;
-        Cost = monsterData.cost;
-        Atk = monsterData.atk;
-        Hp = monsterData.hp;
-        UI.Avatar.material = monsterData.material;
+        this._name = monsterData.name;
+        this._description = monsterData.description;
+        this._cost = monsterData.cost;
+        this._attack = monsterData.atk;
+        this._hp = monsterData.hp;
 
-        //update in UI
-        
+        UIMonsterCard.Init(this);
+        print("End Load Data");
+
     }
 
     private void SetupMonsterCard()
@@ -170,7 +137,7 @@ public class MonsterCard : CardBase, IMonsterData
 
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
-                this.transform.Rotate(new Vector3(180f,0f,0f));
+                this.transform.Rotate(new Vector3(180f, 0f, 0f));
 
 
 
@@ -189,7 +156,7 @@ public class MonsterCard : CardBase, IMonsterData
 
                 //becom children of deck
                 this.transform.parent = deck.transform;
-                
+
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
                 this.transform.Rotate(new Vector3(180f, 0f, 0f));
@@ -238,42 +205,41 @@ public class MonsterCard : CardBase, IMonsterData
 
             }
         }
-      
+
     }
     #endregion
 
     #region Update Information Card Display
-    private void UpdateNameCard()
-    {
-        UI.Name.text = Name;
-    }
+    //private void UpdateNameCard()
+    //{
+    //    UI.Name.text = Name;
+    //}
 
-    private void UpdateDescriptionCard()
-    {
-        UI.Description.text = Description;
-    }
+    //private void UpdateDescriptionCard()
+    //{
+    //    UI.Description.text = Description;
+    //}
 
-    private void UpdateCostCard()
-    {
-        UI.Cost.text = Cost.ToString();
-    }
+    //private void UpdateCostCard()
+    //{
+    //    UI.Cost.text = Cost.ToString();
+    //}
 
-    private void UpdateHPCard()
-    {
-        UI.Hp.text = Hp.ToString();
-    }
-    private void UpdateAtkCard()
-    {
-        UI.Attack.text = Atk.ToString();
-    }
+    //private void UpdateHPCard()
+    //{
+    //    _ui.Hp.text = Hp.ToString();
+    //}
+    //private void UpdateAtkCard()
+    //{
+    //    _ui.Attack.text = Attack.ToString();
+    //}
     #endregion
 
     #region Ations
 
     public void attack(MonsterCard opponentCard)
     {
-
-        opponentCard.Hp -= this.Atk;
+        opponentCard.Hp -= this.Attack;
         print(Hp);
     }
 
@@ -291,8 +257,8 @@ public class MonsterCard : CardBase, IMonsterData
         RemoveCardFormParentPresent();
         MoveCardIntoNewParent(summonField.transform);
 
-       
-        
+
+
         UI.outlineCard.SetActive(false);
 
         summonField.monsterCard = this;
@@ -376,5 +342,10 @@ public class MonsterCard : CardBase, IMonsterData
 
     public override void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {
+    }
+
+    public override string ToString()
+    {
+        return $"{Name}{{{Cost}}} {Attack}|{Hp}";
     }
 }

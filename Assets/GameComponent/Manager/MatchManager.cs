@@ -807,7 +807,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
                 }
                 else //attack to hp player
                 {
-                    defenseZone.player.hp.decrease(monsterAttack.Atk);
+                    defenseZone.player.hp.decrease(monsterAttack.Attack);
                 }
 
             }

@@ -110,7 +110,7 @@ GameObject:
   - component: {fileID: 8095802111617879810}
   - component: {fileID: 8095802111617879821}
   m_Layer: 5
-  m_Name: AtkCard
+  m_Name: Attack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -246,7 +246,7 @@ GameObject:
   - component: {fileID: 8095802111794056973}
   - component: {fileID: 8095802111794056972}
   m_Layer: 0
-  m_Name: AvatarCard
+  m_Name: Avatar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -343,7 +343,7 @@ GameObject:
   - component: {fileID: 8095802111802910993}
   - component: {fileID: 8095802111802910992}
   m_Layer: 5
-  m_Name: CostCard
+  m_Name: Cost
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -578,7 +578,7 @@ GameObject:
   - component: {fileID: 8095802112001375084}
   - component: {fileID: 8095802112001375087}
   m_Layer: 5
-  m_Name: NameCard
+  m_Name: Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -715,7 +715,7 @@ GameObject:
   - component: {fileID: 8095802112248670523}
   - component: {fileID: 8095802112248670522}
   m_Layer: 5
-  m_Name: DescriptionCard
+  m_Name: Description
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -893,9 +893,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c76e92206e953dd4ab8e93edc035361d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _atk: 0
-  _hp: 0
-  _ui: {fileID: 0}
   cardPlayer: {fileID: 0}
   hand: {fileID: 0}
   deck: {fileID: 0}
@@ -1383,7 +1380,7 @@ GameObject:
   - component: {fileID: 8095802113277589007}
   - component: {fileID: 8095802113277589006}
   m_Layer: 5
-  m_Name: HPCard
+  m_Name: Hp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
