@@ -186,17 +186,20 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     }
     #endregion
 
-    //GetUserData call this after get Data
-    private void SetDataPlayerFindMatch(int elo)
+    private IEnumerator JoinedLobby()
     {
-        Debug.Log("GetDataPlayerFindMatch()");
-        _myPlayerCustomProperties[K_Player.Elo] = elo;
-        _myPlayerCustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Unknow;
-        PhotonNetwork.LocalPlayer.SetCustomProperties(_myPlayerCustomProperties);
-        GameData.instance.elo = elo;
-        UIManager.instance.Elo = elo.ToString();
+        yield return StartCoroutine(PlayFabAuth.instance.GetElo());
+        SetDataPlayerFindMatch();
+        UIManager.instance.UI_WaitingOppenent(false);
     }
 
+    private void SetDataPlayerFindMatch()
+    {
+        Debug.Log("GetDataPlayerFindMatch()");
+        _myPlayerCustomProperties[K_Player.Elo] = PlayerHomeScene.instance.Elo;
+        _myPlayerCustomProperties[K_Player.K_PlayerSide.key] = K_Player.K_PlayerSide.Unknow;
+        PhotonNetwork.LocalPlayer.SetCustomProperties(_myPlayerCustomProperties);
+    }
 
     void CreateRoomMatch(string elo)
     {
@@ -328,8 +331,6 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         }
     }
 
-
-
     void UIConfirmMatch()
     {
         if (PhotonNetwork.InRoom)
@@ -363,7 +364,6 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
             }
         }
     }
-
 
     void ConfirmState()
     {
@@ -655,9 +655,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     public override void OnJoinedLobby()
     {
         Debug.Log("JoinedLobby");
-        //PlayFabAuth.instance.GetUserData("Elo", GetDataPlayerFindMatch);
-        PlayFabAuth.instance.GetElo(SetDataPlayerFindMatch);
-        UIManager.instance.UI_WaitingOppenent(false);
+        StartCoroutine(JoinedLobby());
     }
 
     public override void OnLeftLobby()

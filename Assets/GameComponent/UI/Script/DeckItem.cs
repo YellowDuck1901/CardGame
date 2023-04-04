@@ -61,7 +61,7 @@ public class DeckItem: MonoBehaviour, IPointerClickHandler
     {
         while (true)
         {
-            yield return StartCoroutine(GameData.instance.InitCardInDeckPack(data.ListCardID.ToList()));
+            yield return StartCoroutine(GameData.instance.LoadCardInDeckPack(data.ListCardID.ToList()));
 
             this.PostEvent(EventID.OnChangeDeckName);
             this.PostEvent(EventID.OnChangeNumberCardInDeck, GameData.instance.getNumberCardInDeck());

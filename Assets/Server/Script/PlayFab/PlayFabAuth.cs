@@ -13,6 +13,7 @@ using System.Linq;
 using System.Data;
 using UnityEngine.Rendering.Universal;
 using Assets.GameComponent.UI.CreateDeck.UI.Script;
+using Photon.Pun.Demo.PunBasics;
 
 public class PlayFabAuth : MonoBehaviour
 {
@@ -37,6 +38,7 @@ public class PlayFabAuth : MonoBehaviour
 
     [Space(10f)]
     public MPManager mPManager;
+
     private void Awake()
     {
         DontDestroyOnLoad(gameObject);
@@ -55,6 +57,10 @@ public class PlayFabAuth : MonoBehaviour
         }
 
     }
+
+    #region orther
+ 
+    #endregion
 
     #region Login-Register
     public void Login()
@@ -110,10 +116,9 @@ public class PlayFabAuth : MonoBehaviour
     #endregion
 
     #region Set-Get Player Data (Title)
-    public void SetUserData(string key, string value)
+    public IEnumerator SetUserData(string key, string value)
     {
-        if(GameData.instance!=null)
-        GameData.instance.dataSend = false;
+        bool IsApiExecuting = true;
         PlayFabClientAPI.UpdateUserData(new UpdateUserDataRequest()
         {
             Data = new Dictionary<string, string>() {
@@ -124,20 +129,21 @@ public class PlayFabAuth : MonoBehaviour
         result =>
             {
                 Debug.Log("Successfully updated user data");
-                if (GameData.instance != null)
-                    GameData.instance.dataSend = true;
+                IsApiExecuting = false;
             },
         error =>
         {
             Debug.Log("Got error setting user data Ancestor to Arthur");
             Debug.Log(error.GenerateErrorReport());
         });
+
+        yield return new WaitUntil(() => !IsApiExecuting);
+
     }
 
-    public void GetUserData(string key, Action<string> action)
+    public IEnumerator GetUserData(string key, Action<string> action)
     {
-        if (GameData.instance != null)
-            GameData.instance.dataSend = false;
+        bool IsApiExecuting = true;
         PlayFabClientAPI.GetUserData(new GetUserDataRequest()
         {
         }, result =>
@@ -147,21 +153,22 @@ public class PlayFabAuth : MonoBehaviour
             {
                 Debug.Log("No " + key);
             }
-
             else
             {
                 string data = result.Data[key].Value;
                 Debug.Log(key + ": " + data);
-                
                 action(data);
             }
-            if (GameData.instance != null)
-                GameData.instance.dataSend = true;
+
+            IsApiExecuting = false;
+
         }, (error) =>
         {
             Debug.Log("Got error retrieving user data:");
             Debug.Log(error.GenerateErrorReport());
         });
+
+        yield return new WaitUntil(() => !IsApiExecuting);
 
     }
     #endregion
@@ -169,25 +176,22 @@ public class PlayFabAuth : MonoBehaviour
     #region Set-Get Data In Inventory
     public IEnumerator GetCards()
     {
+        bool IsApiExecuting = true;
 
-        bool flag = false;
         GetUserInventoryRequest request = new GetUserInventoryRequest();
-        //List<ItemInstance> itemList = new List<ItemInstance>();
         List<string> listCard = new List<string>();
         PlayFabClientAPI.GetUserInventory(request, result =>
         {
-                //print("INVENTORY MONEY: " + result.VirtualCurrency["MC"]);
             foreach (var item in result.Inventory)
             {
-                //Debug.Log(item.DisplayName + ":" + item.CatalogVersion);
                 if (item.CatalogVersion == "Card" && item.ItemClass == "Card")
                 {
-                    //itemList.Add(item);
                     int numberCard = (int)item.RemainingUses;
                     listCard.Add(item.ItemId + ":" + numberCard);
                 }
             }
-            flag = true;
+            GameData.instance.listCard = listCard;
+            IsApiExecuting = false;
 
         }, (error) =>
         {
@@ -195,84 +199,45 @@ public class PlayFabAuth : MonoBehaviour
             Debug.Log(error.GenerateErrorReport());
         });
 
-        while (true)
-        {
-            if (flag)
-            {
-                GameData.instance.listCard = listCard;
-                break;
-            }
-            yield return null;
-        }
-
-        yield return null;
+        yield return new WaitUntil(() => !IsApiExecuting);
     }
 
-    public void GetElo(Action<int> action)
+    public IEnumerator GetElo()
     {
+        bool IsApiExecuting = true;
         GetUserInventoryRequest request = new GetUserInventoryRequest() { };
         PlayFabClientAPI.GetUserInventory(request, result =>
         {
             ItemInstance item = result.Inventory.Single(a => a.CatalogVersion == "Reward" && a.ItemClass == "Elo");
             int elo = (int)item.RemainingUses;
-            action(elo);
+            PlayerHomeScene.instance.Elo = elo;
+            IsApiExecuting = false;
         }, (error) =>
         {
             Debug.Log("Got error retrieving user data:");
             Debug.Log(error.GenerateErrorReport());
         });
-    }
 
-
-    public void GetUserInventory(Action<List<ItemInstance>> action)
-    {
-        GetUserInventoryRequest request = new GetUserInventoryRequest();
-        List<ItemInstance> itemList = new List<ItemInstance>();
-        PlayFabClientAPI.GetUserInventory(request, result =>
-        {
-            foreach (var item in result.Inventory)
-            {
-                //Debug.Log(item.DisplayName + ": ITEM INSTANCE ID: " + item.ItemInstanceId);
-                itemList.Add(item);
-            }
-            action(itemList);
-
-        }, (error) =>
-        {
-            Debug.Log("Got error retrieving user data:");
-            Debug.Log(error.GenerateErrorReport());
-        });
+        yield return new WaitUntil(() => !IsApiExecuting);
     }
 
     public IEnumerator GetVirtualCurrency()
     {
-        bool flag = false;
+        bool IsApiExecuting = true;
         GetUserInventoryRequest request = new GetUserInventoryRequest();
         PlayFabClientAPI.GetUserInventory(request, result =>
         {
             print("INVENTORY MONEY: " + result.VirtualCurrency["MC"]);
-            GameData.instance.virtualMoneyData = result.VirtualCurrency["MC"];
-            flag = true;
-
+            PlayerHomeScene.instance.Coin = result.VirtualCurrency["MC"];
+            IsApiExecuting = false;
         }, (error) =>
         {
             Debug.Log("Got error retrieving user data:");
             Debug.Log(error.GenerateErrorReport());
         });
-
-        while (true)
-        {
-            if (flag)
-            {
-                break;
-            }
-            yield return null;
-        }
-
-        yield return null;
+        yield return new WaitUntil(() => !IsApiExecuting);
     }
 
-  
     #endregion
 
     #region Cloud Script
@@ -300,25 +265,12 @@ public class PlayFabAuth : MonoBehaviour
     }
 
     #endregion
-    public void template()
-    {
-        GetStoreItemsRequest request = new GetStoreItemsRequest();
-        
-        PlayFabClientAPI.GetStoreItems(request, result =>
-        {
-                      
-        }, (error) =>
-        {
-            Debug.Log("Got error retrieving user data:");
-            Debug.Log(error.GenerateErrorReport());
-        });
-    }
-
+ 
     public IEnumerator GetStores(string cataLog, string storeId)
     {
+        bool IsApiExecuting = true;
         Debug.Log("START GET STORE");
-        List<PlayFab.ClientModels.StoreItem> storeItems = new();
-        bool flag = false;
+        List<StoreItem> storeItems = new();
         List<Data_Pack> pack = new List<Data_Pack>();
         GetStoreItemsRequest request = new GetStoreItemsRequest()
         {
@@ -332,29 +284,20 @@ public class PlayFabAuth : MonoBehaviour
                 pack.Add(new Data_Pack(i.ItemId));
             });
             GameData.instance.listPackData = pack;
-            flag = true;
+            IsApiExecuting = false;
         }, (error) =>
         {
             Debug.Log("Got error retrieving user data:");
             Debug.Log(error.GenerateErrorReport());
         });
 
+        yield return new WaitUntil(() => !IsApiExecuting);
 
-        while (true)
-        {
-            if (flag)
-            {
-                break;
-            }
-            yield return null;
-        }
-        Debug.Log("END GET STORE");
-        yield return null;
     }
 
     private IEnumerator StartPurchases(string catalog, string storeId, List<ItemPurchaseRequest> itemPurchases, string currency)
     {
-        bool flag = false;
+        bool IsApiExecuting = true;
         string orderID = default;
         string providerName = default;
         var request = new StartPurchaseRequest()
@@ -368,28 +311,20 @@ public class PlayFabAuth : MonoBehaviour
             orderID = result.OrderId;
             providerName = result.PaymentOptions[0].ProviderName;
             Debug.Log("PURCHASE PACK: " + orderID);
-            flag = true;
+            IsApiExecuting = false;
         }, (error) =>
         {
             Debug.Log("Got error retrieving user data:");
             Debug.Log(error.GenerateErrorReport());
         });
-        while (true)
-        {
-            if (flag)
-            {
+        yield return new WaitUntil(() => !IsApiExecuting);
+        yield return StartCoroutine(DefinePayment(orderID, currency, providerName));
 
-                yield return StartCoroutine(DefinePayment(orderID, currency, providerName));
-
-                break;
-            }
-            yield return null;
-        }
     }
 
     private IEnumerator DefinePayment(string orderID, string currency, string providerName)
     {
-        bool flag = false;
+        bool IsApiExecuting = true;
         var request2 = new PayForPurchaseRequest()
         {
             OrderId = orderID,
@@ -399,53 +334,38 @@ public class PlayFabAuth : MonoBehaviour
         PlayFabClientAPI.PayForPurchase(request2, result =>
         {
             Debug.Log("PURCHASE STATUS: " + result.Status);
-            flag = true;
+            IsApiExecuting = false;
         }, (error) =>
         {
             Debug.Log("Got error retrieving user data:");
             Debug.Log(error.GenerateErrorReport());
         });
-        while (true)
-        {
-            if (flag)
-            {
-                yield return StartCoroutine(FinishPurchase(orderID));
-                break;
-            }
-            yield return null;
-        }
-        yield return null;
+
+        yield return new WaitUntil(() => !IsApiExecuting);
+
+        yield return StartCoroutine(FinishPurchase(orderID));
+
     }
 
     private IEnumerator FinishPurchase(string orderID)
     {
-        bool flag = false;
+        bool IsApiExecuting = true;
         var request3 = new ConfirmPurchaseRequest() { OrderId = orderID };
         PlayFabClientAPI.ConfirmPurchase(request3, result =>
         {
             //result.Items.ForEach(x => Debug.Log("NAME PACK: " + x.DisplayName));
             //get pack item id
-            StartCoroutine(GameData.instance.LoadVirtualMoney());
-            flag = true;
+            StartCoroutine(UIManager.instance.LoadVirtualMoney());
+            IsApiExecuting = false;
         }, (error) =>
         {
             Debug.Log("Got error retrieving user data:");
             Debug.Log(error.GenerateErrorReport());
         });
 
-        while(true)
-        {
-            if(flag)
-            {
-                print("FINISH ");
-                yield return new WaitForSeconds(2f);
-                yield return StartCoroutine(GetCards());
-                yield return StartCoroutine(GameData.instance.LoadingCardItemInInventory());
-                break;
-            }
-            yield return null;
-        } 
-        yield return null;
+        yield return new WaitUntil(() => !IsApiExecuting);
+        yield return new WaitForSeconds(2f);
+        yield return StartCoroutine(GameData.instance.LoadCardInInventoryUser());
     }
     public IEnumerator BuyPacks(string catalog, string storeId, List<ItemPurchaseRequest> itemPurchases, string currency)
     {
@@ -453,14 +373,5 @@ public class PlayFabAuth : MonoBehaviour
         yield return null;
 
     }
-
-    //public IEnumerator GetItemBundle()
-    //{
-    //    var request = new GetCatalogItemsRequest(){ CatalogVersion = "Card" };
-    //    PlayFabClientAPI.GetCatalogItems
-
-    //        yield return null;
-    //}
-
 }
 

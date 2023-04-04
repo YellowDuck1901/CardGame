@@ -83,8 +83,6 @@ public class Hand : MonoBehaviourPun
     {
         if (obj.Code == RaiseEvent.DRAW_CARD_EVENT)
         {
-            print(MatchManager.instance.localPlayerSide + "Event Received");
-
             object[] datas = (object[])obj.CustomData;
             int amount = (int)datas[0];
             int photonViewID = (int)datas[1];
@@ -103,9 +101,7 @@ public class Hand : MonoBehaviourPun
     #region Card
     void DrawCard()
     {
-        Debug.Log(MatchManager.instance.localPlayerSide+ " Draw");
         int indexTopCardDeck = deck.monsterCards.Count - 1;
-
         if(indexTopCardDeck >= 0)
         {
             MonsterCard monsterCard = deck.monsterCards[indexTopCardDeck];
