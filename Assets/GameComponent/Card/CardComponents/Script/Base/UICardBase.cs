@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 
 
-public abstract class UICardBase<T> : MonoBehaviour where T: CardBase<T>
+public abstract class UICardBase<T> : MonoBehaviour where T : CardBase<T>
 {
     #region UI
     private TextMeshProUGUI _name;
@@ -84,6 +84,8 @@ public abstract class UICardBase<T> : MonoBehaviour where T: CardBase<T>
     public bool isSelected;
     public bool isEnter;
     public bool isSelectedCard;
+    public bool isForcus;
+
     public GameObject outlineCard;
 
     public Vector3 OriginPostion;
@@ -133,12 +135,7 @@ public abstract class UICardBase<T> : MonoBehaviour where T: CardBase<T>
             }
         }
     }
-
-    private void OnMouseDown()
-    {
-        OnClickOnCard();
-
-    }
+    
     public abstract void OnClickOnCard();
 
     public void EnterCard()
@@ -162,19 +159,52 @@ public abstract class UICardBase<T> : MonoBehaviour where T: CardBase<T>
         _card.gameObject.transform.localRotation = Quaternion.EulerAngles(this.OriginRotation);
     }
 
-    public void SelectCard()
+    public bool FocusCard()
     {
+        print($"FocusCard card {_card.Name}");
+        if (this.outlineCard != null)
+        {
+            this.isForcus = true;
+            //this.isSelected = true;
+            //_card.IsSelected = true;
+            this.outlineCard.SetActive(true);
+        }
+        return this.outlineCard.activeSelf;
+    }
+    public bool UnFocusCard()
+    {
+        print($"UnFocusCard card {_card.Name}");
+        if (this.outlineCard != null)
+        {
+            this.isForcus = false;
+            //this.isSelected = true;
+            //_card.IsSelected = false; // focus se reset isSelected trong truong hop nhieu select
+           if(!_card.IsSelected) this.outlineCard.SetActive(false);
+        }
+        return this.outlineCard.activeSelf;
+    }
+    public bool SelectCard()
+    {
+        print($"select card {_card.Name}");
         if (this.outlineCard != null)
         {
             this.isSelected = true;
+            //_card.IsSelected = true;
             this.outlineCard.SetActive(true);
         }
+        return this.outlineCard.activeSelf;
     }
 
-    public void UnSelectCard()
+    public bool UnSelectCard()
     {
+        print($"unselect card {_card.Name}");
         if (this.outlineCard != null)
+        {
+            this.isSelected = false;
+            //_card.IsSelected = false;
             this.outlineCard.SetActive(false);
+        }
+        return this.outlineCard.activeSelf;
     }
     #endregion
 }

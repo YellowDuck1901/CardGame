@@ -223,8 +223,8 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         yield return new WaitUntil(() => bluePlayer.deck.monsterCards.Count > 0
              && redPlayer.deck.monsterCards.Count > 0);
 
-        yield return new WaitUntil(() => !bluePlayer.deck.monsterCards.Any(a => a.MonsterData == null)
-                && !redPlayer.deck.monsterCards.Any(a => a.MonsterData == null));
+        yield return new WaitUntil(() => !bluePlayer.deck.monsterCards.Any(a => a.BaseMonsterData == null)
+                && !redPlayer.deck.monsterCards.Any(a => a.BaseMonsterData == null));
 
         yield return StartCoroutine(UIMatchManager.instance.flipUI());
 

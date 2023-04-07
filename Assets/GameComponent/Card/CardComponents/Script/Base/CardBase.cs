@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using UnityEngine;
 
 public abstract class CardBase<T> : MonoBehaviourPun, IPunObservable where T : CardBase<T>
 {
@@ -13,76 +14,71 @@ public abstract class CardBase<T> : MonoBehaviourPun, IPunObservable where T : C
     protected string _description;
     protected int _cost;
     protected CardPosition _position;
-    protected UICardBase<T> _ui;
+    protected bool _isSelected;
+    protected Material _avartar;
+    protected bool _forcusable;
+    protected bool _isFocus;
+    // UICardBase<T> _ui;
+    public delegate void OnNameChange(string name);
+    public abstract event OnNameChange onNameChange;
 
-    public string Id
-    {
-        get
-        {
-            return _id;
-        }
-        set
-        {
-            _id = value;
-        }
-    }
-    public string Name
-    {
-        get
-        {
-            return _name;
-        }
-        set
-        {
-            _name = value;
+    public delegate void OnCostChange(int cost);
+    public abstract event OnCostChange onCostChange;
 
-        }
-    }
-    public string Description
-    {
-        get
-        {
-            return _description;
-        }
-        set
-        {
-            _description = value;
-        }
-    }
-    public int Cost
-    {
-        get { return _cost; }
-        set
-        {
-            _cost = value;
-        }
-    }
+    public delegate void OnDescriptionChange(string description);
+    public abstract event OnDescriptionChange onDescriptionChange;
 
-    public abstract void Awake();
+    public delegate void OnPositionChange(CardPosition position);
+    public abstract event OnPositionChange onPositionChange;
 
-    public CardPosition Position
+    public delegate void OnSelectChange(bool value);
+    public abstract event OnSelectChange onSelectChange;
+
+    public delegate void OnAvartarChange(Material material);
+    public abstract event OnAvartarChange onAvartarChange;
+
+    public delegate void OnFocusChange(bool value);
+    public abstract event OnFocusChange onFocusChange;
+
+    public abstract string Id
     {
-        get
-        {
-            return _position;
-        }
-        set
-        {
-            _position = value;
-        }
+        get; set;
+    }
+    public abstract string Name
+    {
+        get; set;
+    }
+    public abstract string Description
+    {
+        get; set;
+    }
+    public abstract int Cost
+    {
+        get; set;
+    }
+    public abstract bool IsSelected
+    {
+        get; set;
+    }
+    public abstract bool Forcusable
+    {
+        get; set;
+    }
+    public abstract bool IsFocus
+    {
+        get; set;
     }
 
-    public virtual UICardBase<T> UI
+    public abstract CardPosition Position
     {
-        get
-        {
-            return _ui;
-        }
-        set
-        {
-            _ui = value;
-        }
+        get; set;
     }
+
+    public abstract Material Avartar { get; set; }
+
+    public abstract void Play();
+
+    public abstract void OnClick();
 
     public abstract void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info);
 
@@ -94,6 +90,11 @@ public abstract class CardBase<T> : MonoBehaviourPun, IPunObservable where T : C
     public override string ToString()
     {
         return $"{Name} ";
+    }
+
+    public void OnMouseDown()
+    {
+        OnClick();
     }
 }
 

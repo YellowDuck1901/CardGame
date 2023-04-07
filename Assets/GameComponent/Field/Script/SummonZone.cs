@@ -83,7 +83,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
             print("is player turn");
 
             //find number in hand
-            MonsterCard monsterCardInHand = player.hand.getMonsterCardsInHand().SingleOrDefault(a => a.UI.isSelected == true);
+            MonsterCard monsterCardInHand = player.hand.getMonsterCardsInHand().SingleOrDefault(a => a.IsSelected == true);
             if (monsterCardInHand != null
                 && monsterCardInHand.Position.Equals(CardPosition.InHand)
                 && !MatchManager.instance.isRightToDefense(player.side))
@@ -105,7 +105,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                         print("3");
                         foreach (FightZone fightZone in fightZones)
                         {
-                            if (fightZone.monsterCard.UI.isSelected)
+                            if (fightZone.monsterCard.IsSelected)
                             {
                                 print("4");
                                 if (fightZone.monsterCard.Position.Equals(CardPosition.InFightField))
@@ -131,7 +131,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                         print("3");
                         foreach (FightZone fightZone in fightZones)
                         {
-                            if (fightZone.monsterCard.UI.isSelected)
+                            if (fightZone.monsterCard.IsSelected)
                             {
                                 print("4");
                                 if (fightZone.monsterCard.Position.Equals(CardPosition.InFightField))

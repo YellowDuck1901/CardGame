@@ -7,6 +7,6 @@ namespace Card
 {
     public interface IMonsterData
     {
-        public MonsterData MonsterData { get; set; }
+        public MonsterData BaseMonsterData { get; set; }
     }
 }

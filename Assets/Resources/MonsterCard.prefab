@@ -911,6 +911,7 @@ MonoBehaviour:
   isSelected: 0
   isEnter: 0
   isSelectedCard: 0
+  isForcus: 0
   outlineCard: {fileID: 6134649663254466838}
   OriginPostion: {x: 0, y: 0, z: 0}
   OriginRotation: {x: 0, y: 0, z: 0}
