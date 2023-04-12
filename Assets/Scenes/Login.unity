@@ -315,7 +315,6 @@ MonoBehaviour:
   sounds:
   - {fileID: 2116397662}
   - {fileID: 709751461}
-  - {fileID: 586254381}
 --- !u!4 &60956073
 Transform:
   m_ObjectHideFlags: 0
@@ -2436,7 +2435,7 @@ MonoBehaviour:
   volume: 1
   pitch: 1
   isLoop: 0
-  hasCooldown: 1
+  hasCooldown: 0
   source: {fileID: 0}
 --- !u!1 &607300378
 GameObject:
@@ -2711,7 +2710,7 @@ MonoBehaviour:
   volume: 1
   pitch: 1
   isLoop: 0
-  hasCooldown: 1
+  hasCooldown: 0
   source: {fileID: 0}
 --- !u!4 &709751462
 Transform:
@@ -4036,7 +4035,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1133784985
 Transform:
   m_ObjectHideFlags: 0
@@ -7885,11 +7884,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a2a30d815f2d95644ac8b8d0e8a92f59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  name: background
+  name: backgroudn
   clip: {fileID: 8300000, guid: f25b1d573fd907b42afd2a5efed244f4, type: 3}
   volume: 1
   pitch: 1
-  isLoop: 1
+  isLoop: 0
   hasCooldown: 0
   source: {fileID: 0}
 --- !u!4 &2116397663

@@ -227,7 +227,7 @@ public class UIManager : MonoBehaviour
                 {
                     if (turn)
                     {
-                        StartCoroutine(GameData.instance.LoadDeckItem(CollectionDeck_PlayScene));
+                        StartCoroutine(GameData.instance.LoadDeckItems(CollectionDeck_PlayScene));
                         GameData.instance.UnLoadCardInDeckPack();
                         TurnOffSceneAlreadyShow();
                     }
@@ -267,7 +267,7 @@ public class UIManager : MonoBehaviour
                 {
                     if (turn)
                     {
-                        StartCoroutine(GameData.instance.LoadDeckItem(CollectionDeck));
+                        StartCoroutine(GameData.instance.LoadDeckItems(CollectionDeck));
                         GameData.instance.UnLoadCardInDeckPack();
                         TurnOffSceneAlreadyShow();
                     }
@@ -312,10 +312,7 @@ public class UIManager : MonoBehaviour
                 {
                     if (turn)
                     {
-                        //StartCoroutine(PlayFabAuth.instance.GetStores(cataLog: "Card", storeId: "BS1"));
                         StartCoroutine(GameData.instance.LoadPack(CollectionPack));
-                        // LOAD MONEY VIRTUAL
-                        StartCoroutine(GameData.instance.LoadVirtualMoney());
                         TurnOffSceneAlreadyShow();
                     }
                     isStore = turn;
@@ -339,10 +336,9 @@ public class UIManager : MonoBehaviour
                     {
                         //reset deck name
                         LoadDeckName();
-                        //
-
                         StartCoroutine(GameData.instance.LoadCardInDeckPack(DeckPack));
-                        StartCoroutine(GameData.instance.LoadCardInInventory(CardInventory));
+
+                        StartCoroutine(GameData.instance.LoadCardInInventoryUser(CardInventory));
                         LoadNumberCardInDeck(GameData.instance.getNumberCardInDeck());
                         TurnOffSceneAlreadyShow();
                     }
@@ -468,8 +464,25 @@ public class UIManager : MonoBehaviour
     }
 
     #endregion
-    
+
     #region LoadDataFunction
+    public IEnumerator LoadVirtualMoney()
+    {
+        print("LOAD MONEY");
+        yield return StartCoroutine(PlayFabAuth.instance.GetVirtualCurrency());
+        VirtualMoneyHome = PlayerHomeScene.instance.Coin.ToString();
+        VirtualMoneyStore = PlayerHomeScene.instance.Coin.ToString();
+        print("END LOAD MONEY");
+        yield return null;
+    }
+
+    public IEnumerator LoadElo()
+    {
+        yield return StartCoroutine(PlayFabAuth.instance.GetElo());
+        Elo = PlayerHomeScene.instance.Elo.ToString();
+        yield return null;
+    }
+
     public void LoadNumberCardInDeck(int amount)
     {
         numberCardInDeck.text = "Deck: "+ amount + "/" + CollectionManager.instance.LimitNumberCardInDeck;
@@ -516,7 +529,7 @@ public class UIManager : MonoBehaviour
         private set { this.deckName.text = value;}
     }
 
-    public string Elo
+    string Elo
     {
         get { return elo.text; }
         set { this.elo.text ="Elo: "+ value; }
@@ -528,13 +541,13 @@ public class UIManager : MonoBehaviour
         private set { this.numberCardInDeck.text = value; }
     }
 
-    public string VirtualMoneyHome
+    string VirtualMoneyHome
     {
         get { return virtualMoneyHome.text;}
          set { this.virtualMoneyHome.text = value;}
     }
 
-    public string VirtualMoneyStore
+     string VirtualMoneyStore
     {
         get { return virtualMoneyStore.text; }
         set { this.virtualMoneyStore.text = value; }

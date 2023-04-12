@@ -88,6 +88,10 @@ public class SoundManager : MonoBehaviour
         sound.source.Play();
     }
 
+    public void PlaySound()
+    {
+        Play("Background");
+    }
     public void Stop(string name)
     {
         Sound sound = Array.Find(sounds, s => s.name == name);

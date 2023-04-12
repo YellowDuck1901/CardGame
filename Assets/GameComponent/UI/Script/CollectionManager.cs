@@ -173,28 +173,9 @@ public class CollectionManager : MonoBehaviour
             listNewDeck.Add(newDeck);
 
             string json = JsonHelper.ToJson(listNewDeck.ToArray()).Replace("Items", "listDeck");
-            PlayFabAuth.instance.SetUserData("Decks", json);
-            while (true)
-            {
-                if (GameData.instance.dataSend)
-                {
-                    PlayFabAuth.instance.GetUserData("Decks", GameData.instance.GetListDeck);
-                    print("GET USER DATA");
-                    while (true)
-                    {
-                        if (GameData.instance.dataSend)
-                        {
-                            yield return StartCoroutine(GameData.instance.InitDeckItem());
-                            UIManager.instance.TurnOnCollectionDeckScene();
-                            print("INIT DECK ITEM");
-                            break;
-                        }
-                        yield return null;
-                    }
-                    break;
-                }
-                yield return null;
-            }
+            yield return StartCoroutine(PlayFabAuth.instance.SetUserData("Decks", json));
+            yield return StartCoroutine(GameData.instance.LoadDeckItems());
+            UIManager.instance.TurnOnCollectionDeckScene();
         }
     }
 
@@ -229,30 +210,14 @@ public class CollectionManager : MonoBehaviour
 
             listDataDeck.Add(newDeck);
             string json = JsonHelper.ToJson(listDataDeck.ToArray()).Replace("Items", "listDeck");
-            PlayFabAuth.instance.SetUserData("Decks", json);
+            yield return StartCoroutine(PlayFabAuth.instance.SetUserData("Decks", json));
             #endregion
 
-            while (true)
-            {
-                if (GameData.instance.dataSend)
-                {
-                    PlayFabAuth.instance.GetUserData("Decks", GameData.instance.GetListDeck);
-                    print("GET USER DATA");
-                    while (true)
-                    {
-                        if (GameData.instance.dataSend)
-                        {
-                            yield return StartCoroutine(GameData.instance.InitDeckItem());
-                            UIManager.instance.TurnOnCollectionDeckScene();
-                            print("INIT DECK ITEM");
-                            break;
-                        }
-                        yield return null;
-                    }
-                    break;
-                }
-                yield return null;
-            }
+            yield return StartCoroutine(GameData.instance.LoadDeckItems());
+
+            UIManager.instance.TurnOnCollectionDeckScene();
+            print("INIT DECK ITEM");
+                     
         }
         //load list deck
     }
@@ -267,28 +232,9 @@ public class CollectionManager : MonoBehaviour
         print(listDataDeck);
 
         string json = JsonHelper.ToJson(listDataDeck.ToArray()).Replace("Items", "listDeck");
-        PlayFabAuth.instance.SetUserData("Decks", json);
-
-        while (true)
-        {
-            if (GameData.instance.dataSend)
-            {
-                PlayFabAuth.instance.GetUserData("Decks", GameData.instance.GetListDeck);
-                print("GET USER DATA");
-                while (true)
-                {
-                    if (GameData.instance.dataSend)
-                    {
-                        yield return StartCoroutine(GameData.instance.InitDeckItem());
-                        UIManager.instance.TurnOnCollectionDeckScene();
-                        print("INIT DECK ITEM");
-                        break;
-                    }
-                    yield return null;
-                }
-                break;
-            }
-            yield return null;
-        }
+        yield return StartCoroutine(PlayFabAuth.instance.SetUserData("Decks", json));
+        yield return StartCoroutine(GameData.instance.LoadDeckItems());
+        UIManager.instance.TurnOnCollectionDeckScene();
+        print("INIT DECK ITEM");
     }
 }

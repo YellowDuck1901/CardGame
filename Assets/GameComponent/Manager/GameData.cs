@@ -21,9 +21,6 @@ public class GameData : MonoBehaviour
     ///list card id of user, get it form playfab
     public List<string> listCard = new List<string>();
 
-    //list deck of user, get in form playfab
-    public List<MonsterData> listMonsterDataUser = new List<MonsterData>();
-
     public ListDeck listDeck;
 
     public List<CardItem> listCardItem = new List<CardItem>(); 
@@ -37,8 +34,6 @@ public class GameData : MonoBehaviour
 
     public DeckItem selectDeck;
 
-    public int virtualMoneyData;
-    public int elo;
     private bool triggerLoadingGameProcess = false;
     public string packName;
 
@@ -49,9 +44,6 @@ public class GameData : MonoBehaviour
     [SerializeField] GameObject CardInInventoryPrefab;
     [SerializeField] GameObject cardInDeckPackPrefab;
     [SerializeField] GameObject packPrefab;
-
-    [Header("State")]
-    [HideInInspector] public bool dataSend = false;
 
     private void Awake()
     {
@@ -72,7 +64,6 @@ public class GameData : MonoBehaviour
     {
     }
 
-
     public IEnumerator LoadingGameProcess()
     {
         print("Loading Game Process");
@@ -80,68 +71,30 @@ public class GameData : MonoBehaviour
 
         UIManager.instance.TurnOnLoadingScene();
 
-        #region Get Data
-        //load list deck 
-        PlayFabAuth.instance.GetUserData("Decks", GetListDeck);
-
-        //load monster card data of game || listMonsterDataInGame
-        yield return StartCoroutine(GetMonsterDatasFormResoure());
-
-        //load list card id of player || listCardId
-        yield return StartCoroutine(PlayFabAuth.instance.GetCards());
-
-        //load user monster data
-        yield return StartCoroutine(GetMonsterDataPlayer());
-
-        //load store
-        yield return StartCoroutine(PlayFabAuth.instance.GetStores(cataLog: "Card", storeId: "BS1"));
-
-        ////order pack
-        //yield return StartCoroutine(PlayFabAuth.instance.BuyPacks(catalog: "Card", storeId: "BS1", new List<ItemPurchaseRequest>()
-        //{
-        //    new ItemPurchaseRequest() {ItemId = "BundleTest", Quantity = 1}
-        //}, currency: "MC"));
-
-
-        #endregion
-
         #region Init GameObject
+        yield return StartCoroutine(LoadCardItemInGame());
 
-        //Init GameObject Deck Item
-        yield return StartCoroutine(InitDeckItem());
+        yield return StartCoroutine(LoadCardInInventoryInGame());
 
+        yield return StartCoroutine(LoadCardInInventoryUser());
 
-        //Init GameObject Card Item
-        yield return StartCoroutine(InitCardItemInGame());
+        yield return StartCoroutine(LoadDeckItems());
 
-
-        //Init GameObject Card In Inventory
-        yield return StartCoroutine(InitCardInventory());
-
-        //INIT PACK
-        yield return StartCoroutine(InitCardInPack(listPackData));
+        yield return StartCoroutine(LoadPack());
         #endregion
 
-        //Load Cards of user to Inventory
-        yield return StartCoroutine(LoadingCardItemInInventory());
+        yield return StartCoroutine(UIManager.instance.LoadVirtualMoney());
 
-        yield return StartCoroutine(LoadVirtualMoney());
-        while (true)
-        {
-            if (PhotonNetwork.InLobby)
-            {
-                UIManager.instance.TurnOnLoadingScene();
-                UIManager.instance.TurnOnHomeScene();
-                break;
-            }
-            yield return null;
-        }
+        yield return StartCoroutine(UIManager.instance.LoadElo());
+
+        UIManager.instance.TurnOnLoadingScene();
+        UIManager.instance.TurnOnHomeScene();
+         
         print("=====================================================================");
-
     }
 
     #region Load Data Function
-    IEnumerator GetMonsterDatasFormResoure()
+    private IEnumerator GetMonsterDatasFormResoure()
     {
         //MonsterData[] MonsterDatas = Resources.FindObjectsOfTypeAll(typeof(MonsterData)) as MonsterData[];
         Debug.Log("LoadMonsterDatas");
@@ -158,21 +111,7 @@ public class GameData : MonoBehaviour
         }
     }
 
-    IEnumerator GetMonsterDataPlayer()
-    {
-        listMonsterDataUser.Clear();
-        foreach (string card in listCard)
-        {
-            print(card);
-            string id = card.Split(':')[0];
-            MonsterData data = listMonsterDataInGame.First(a => a.id.Equals(id));
-            if (data != null) listMonsterDataUser.Add(data);
-        }
-
-        yield return null;
-    }
-
-    public void GetListDeck(string json)
+    private void GetListDeck(string json)
     {
         listDeck = JsonUtility.FromJson<ListDeck>(json);
         print("Number Desk: " + listDeck.listDeck.Length);
@@ -182,7 +121,7 @@ public class GameData : MonoBehaviour
         }
     }
 
-    public IEnumerator LoadingCardItemInInventory()
+    private IEnumerator LoadingCardItemInInventory()
     {
         foreach (string str in listCard)
         {
@@ -215,7 +154,7 @@ public class GameData : MonoBehaviour
     #endregion
 
     #region Inint Function
-    public IEnumerator InitDeckItem()
+    private IEnumerator InitDeckItem()
     {
         print("LoadingGameObjectDeck");
 
@@ -227,15 +166,15 @@ public class GameData : MonoBehaviour
             deckItem.gameObject.SetActive(false);
             deckItem.Data = data;
             listDeckItem.Add(deckItem);
+            print("ININT");
         }
         yield return null;
     }
 
-
-    public IEnumerator InitCardItemInGame()
+    private IEnumerator InitCardItemInGame()
     {
         UnLoadListCardItem();
-        foreach (MonsterData monsterData in GameData.instance.listMonsterDataInGame)
+        foreach (MonsterData monsterData in listMonsterDataInGame)
         {
             CardItem cardItem = GameObject.Instantiate(CardItemPrefab, Vector3.zero, Quaternion.identity).GetComponent<CardItem>();
             cardItem.gameObject.SetActive(false);
@@ -245,7 +184,7 @@ public class GameData : MonoBehaviour
         yield return null;
     }
 
-    public IEnumerator InitCardInventory()
+    private IEnumerator InitCardInInventory()
     {
         UnLoadListCardInventory();
         foreach (CardItem cardItem in listCardItem)
@@ -258,7 +197,7 @@ public class GameData : MonoBehaviour
         yield return null;
     }
 
-    public IEnumerator InitCardInDeckPack(List<string> listCardID)
+    private IEnumerator InitCardInDeckPack(List<string> listCardID)
     {
         foreach (string cardID in listCardID)
         {
@@ -275,11 +214,11 @@ public class GameData : MonoBehaviour
         yield return null;
     }
 
-    public IEnumerator InitCardInPack(List<Data_Pack> packData)
+    private IEnumerator InitPack()
     {
         Debug.Log("START INIT PACK");
         UnLoadListPackItem();
-        foreach (Data_Pack item in packData)
+        foreach (Data_Pack item in listPackData)
         {
             Debug.Log("PACK ITEMS");
             PackItem pack = GameObject.Instantiate(packPrefab, Vector3.zero, Quaternion.identity).GetComponent<PackItem>();
@@ -294,98 +233,12 @@ public class GameData : MonoBehaviour
     }
     #endregion
 
-    #region Load Data to UI
-    public IEnumerator LoadDeckItem(GameObject parent)
-    {
-        print("LoadDeckItem");
-        foreach (DeckItem deckItem in listDeckItem)
-        {
-            deckItem.gameObject.SetActive(true);
-            deckItem.transform.parent = parent.transform;
-            deckItem.transform.localScale = new Vector3(1f, 1f, 1f);
-        }
-        yield return null;
-    }
-
-    public IEnumerator LoadCardInInventory(GameObject parent)
-    {
-        foreach (CardInInventory card in listCardInInventory)
-        {
-            card.gameObject.SetActive(true);
-            card.transform.parent = parent.transform;
-            card.transform.localScale = new Vector3(1f, 1f, 1f);
-
-            //number card
-            CardInDeckPack cardInDeckPack = listCardInDeckPack.SingleOrDefault(a => a.CardItem == card.CardItem);
-            if(cardInDeckPack != null)
-            {
-                card.NumberCard = card.CardItem.amount - cardInDeckPack.NumberCard;
-            }
-            else
-            {
-                card.NumberCard = card.CardItem.amount;
-            }
-
-        }
-        yield return null;
-    }
-
-    public IEnumerator LoadPack(GameObject parent)
-    {
-        Debug.Log("START LOAD PACK");
-        foreach(PackItem item in listPackItem)
-        {
-            item.gameObject.SetActive(true);
-            item.transform.parent = parent.transform;
-            item.transform.localScale = new Vector3(1f, 1f, 1f);
-            print("PACK NAME: " + this.packName.ToString());
-            item.text_packName.text = item.ID.ToString();
-
-        }
-        Debug.Log("END LOAD PACK");
-        yield return null;
-    }
-
-    public IEnumerator LoadCardCollection(GameObject parent)
-    {
-        foreach (CardInInventory card in listCardInInventory)
-        {
-            card.gameObject.SetActive(true);
-            card.transform.parent = parent.transform;
-            card.transform.localScale = new Vector3(1f, 1f, 1f);
-            //numer card
-            card.NumberCard = card.CardItem.amount;
-        }
-        yield return null;
-    }
-
-    public IEnumerator LoadCardInDeckPack(GameObject parent)
-    {
-        foreach (CardInDeckPack card in listCardInDeckPack)
-        {
-            card.gameObject.SetActive(true);
-            card.transform.parent = parent.transform;
-            card.transform.localScale = new Vector3(1f, 1f, 1f);
-        }
-        yield return null;
-    }
-    public IEnumerator LoadVirtualMoney()
-    {
-        print("LOAD MONEY");
-       yield return StartCoroutine(PlayFabAuth.instance.GetVirtualCurrency());
-        UIManager.instance.VirtualMoneyHome = this.virtualMoneyData.ToString();
-        UIManager.instance.VirtualMoneyStore = this.virtualMoneyData.ToString();
-        print("END LOAD MONEY");
-        yield return null;
-    }
-
-    #endregion
-
     #region UnLoad Data 
     public void UnLoadListDeckItem()
     {
         if (listDeckItem.Count > 0)
         {
+            print("UnLoadListDeckItem");
             if (listDeckItem[0] == null)
             {
                 listDeckItem.Clear();
@@ -400,6 +253,7 @@ public class GameData : MonoBehaviour
             }
         }
     }
+
     public void UnLoadListCardInventory()
     {
         if (listCardInInventory.Count > 0)
@@ -471,8 +325,6 @@ public class GameData : MonoBehaviour
             }
         }
     }
-
-
     #endregion
 
     #region Scene Manager
@@ -509,4 +361,126 @@ public class GameData : MonoBehaviour
         }
     }
     #endregion
+    public IEnumerator LoadDeckItems()
+    {
+        yield return StartCoroutine(PlayFabAuth.instance.GetUserData("Decks", GetListDeck));
+        StartCoroutine(InitDeckItem());
+    }
+
+    public IEnumerator LoadDeckItems(GameObject parent)
+    {
+        print("LoadDeckItem");
+        if (listDeckItem[0].transform.parent != parent.transform)
+        {
+            foreach (DeckItem deckItem in listDeckItem)
+            {
+                deckItem.gameObject.SetActive(true);
+                deckItem.transform.parent = parent.transform;
+                deckItem.transform.localScale = new Vector3(1f, 1f, 1f);
+            }
+        }
+        yield return null;
+    }
+
+    public IEnumerator LoadCardInInventoryUser()
+    {
+        yield return StartCoroutine(PlayFabAuth.instance.GetCards());
+        //yield return StartCoroutine(GetMonsterDataPlayer());
+        yield return StartCoroutine(LoadingCardItemInInventory());
+    }
+
+    public IEnumerator LoadCardInInventoryUser(GameObject parent)
+    {
+        if (listCardInInventory[0].transform.parent != parent.transform)
+        {
+            foreach (CardInInventory card in listCardInInventory)
+            {
+                card.gameObject.SetActive(true);
+                card.transform.parent = parent.transform;
+                card.transform.localScale = new Vector3(1f, 1f, 1f);
+
+                //number card
+                CardInDeckPack cardInDeckPack = listCardInDeckPack.SingleOrDefault(a => a.CardItem == card.CardItem);
+                if (cardInDeckPack != null)
+                {
+                    card.NumberCard = card.CardItem.amount - cardInDeckPack.NumberCard;
+                }
+                else
+                {
+                    card.NumberCard = card.CardItem.amount;
+                }
+            }
+        }
+        yield return null;
+    }
+
+    public IEnumerator LoadCardInDeckPack(List<string> listCardID)
+    {
+        yield return StartCoroutine(InitCardInDeckPack(listCardID));
+    }
+
+    public IEnumerator LoadCardInDeckPack(GameObject parent)
+    {
+        if (listCardInDeckPack[0].transform.parent != parent.transform)
+        {
+            foreach (CardInDeckPack card in listCardInDeckPack)
+            {
+                card.gameObject.SetActive(true);
+                card.transform.parent = parent.transform;
+                card.transform.localScale = new Vector3(1f, 1f, 1f);
+            }
+        }
+        yield return null;
+    }
+
+    public IEnumerator LoadCardCollection(GameObject parent)
+    {
+        if (listCardInInventory[0].transform.parent != parent.transform)
+        {
+            foreach (CardInInventory card in listCardInInventory)
+            {
+                card.gameObject.SetActive(true);
+                card.transform.parent = parent.transform;
+                card.transform.localScale = new Vector3(1f, 1f, 1f);
+                //numer card
+                card.NumberCard = card.CardItem.amount;
+            }
+        }
+        yield return null;
+    }
+
+    public IEnumerator LoadPack()
+    {
+        yield return StartCoroutine(PlayFabAuth.instance.GetStores(cataLog: "Card", storeId: "BS1"));
+        yield return StartCoroutine(InitPack());
+    }
+
+    public IEnumerator LoadPack(GameObject parent)
+    {
+        if (listPackItem[0].transform.parent != parent.transform)
+        {
+            Debug.Log("START LOAD PACK");
+            foreach (PackItem item in listPackItem)
+            {
+                item.gameObject.SetActive(true);
+                item.transform.parent = parent.transform;
+                item.transform.localScale = new Vector3(1f, 1f, 1f);
+                print("PACK NAME: " + this.packName.ToString());
+                item.text_packName.text = item.ID.ToString();
+            }
+            Debug.Log("END LOAD PACK");
+        }
+        yield return null;
+    }
+
+    public IEnumerator LoadCardItemInGame()
+    {
+        yield return StartCoroutine(GetMonsterDatasFormResoure());
+        yield return StartCoroutine(InitCardItemInGame());
+    }
+
+    public IEnumerator LoadCardInInventoryInGame()
+    {
+        yield return StartCoroutine(InitCardInInventory());
+    }
 }

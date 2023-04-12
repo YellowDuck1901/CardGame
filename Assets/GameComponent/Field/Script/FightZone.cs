@@ -126,7 +126,7 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                         print("3");
                         foreach(SummonZone monsterZone in summonZones)
                         {
-                            if (monsterZone.monsterCard.UI.isSelected)
+                            if (monsterZone.monsterCard.IsSelected)
                             {
                                 print("4");
                                 monsterCard = monsterZone.monsterCard;
@@ -157,7 +157,7 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                         print("3");
                         foreach (SummonZone monsterZone in summonZones)
                         {
-                            if (monsterZone.monsterCard.UI.isSelected)
+                            if (monsterZone.monsterCard.IsSelected)
                             {
                                 print("4");
                                 monsterCard = monsterZone.monsterCard;

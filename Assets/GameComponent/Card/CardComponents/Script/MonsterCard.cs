@@ -11,70 +11,120 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public class MonsterCard : CardBase, IMonsterData
+public class MonsterCard : CardBase<MonsterCard>, IMonsterData
 {
     [Header("Reference Display")]
-    private MonsterData monsterData;
-    //private TextMeshProUGUI nameText;
-    //private TextMeshProUGUI descriptionText;
-    //private TextMeshProUGUI costText;
-    //private TextMeshProUGUI atkText;
-    //private TextMeshProUGUI hpText;
-    //private MeshRenderer avatarCard;
-
-    //[Space(10)]
-    //[Header("Inforamtion")]
-    //[SerializeField] private string _name;
-    //[SerializeField] private string _description;
+    private MonsterData _baseMonsterData;
 
     [Space(10)]
     [Header("Stats")]
-    [SerializeField] private int _atk;
-    [SerializeField] private int _hp;
-    //[SerializeField] private int _mp;
-
+    private int _attack;
+    private int _hp;
 
     [Space(10)]
     [Header("State Card")]
-    //public CardPosition cardPoisition;
-
-    //public CardTarget cardTarget;
-    [SerializeField] private UIMonsterCard ui;
-
 
     public CardPlayer cardPlayer;
     public Hand hand;
     public Deck deck;
+
     public void Awake()
     {
         SetupMonsterCard();
     }
 
     #region Get Set
-    //public string Name 
+    //public UIMonsterCard UIMonsterCard
     //{
-    //    get { return this._name; }
-    //    set { this._name = value; UpdateNameCard(); }
+    //    get { return (UIMonsterCard)UI; }
+    //    set { UI = value; }
     //}
-    //public string Description
-    //{
-    //    get { return this._description; }
-    //    set { this._description = value; UpdateDescriptionCard(); }
 
-    //}
-    public int Atk
+    public MonsterData BaseMonsterData
     {
-        get { return this._atk; }
-        set { this._atk = value; UpdateAtkCard(); }
-
+        get { return this._baseMonsterData; }
+        set { this._baseMonsterData = value; }
     }
+
+    public override string Id
+    {
+        get => _id;
+        set
+        {
+            if (!string.IsNullOrEmpty(_id))
+                _id = value;
+        }
+    }
+    public override string Name
+    {
+        get => _name; set
+        {
+            _name = value;
+            onNameChange?.Invoke(value);
+        }
+    }
+    public override string Description
+    {
+        get => _description; set
+        {
+            _description = value;
+            onDescriptionChange?.Invoke(value);
+
+        }
+    }
+    public override int Cost
+    {
+        get => _cost; set
+        {
+            _cost = value;
+            onCostChange?.Invoke(value);
+        }
+    }
+    public override bool IsSelected
+    {
+        get => _isSelected; set
+        {
+            _isSelected = value;
+            onSelectChange?.Invoke(value);
+        }
+    }
+    public override CardPosition Position
+    {
+        get => _position; set
+        {
+            _position = value;
+            onPositionChange?.Invoke(value);
+        }
+    }
+
+    public override Material Avartar
+    {
+        get => _avartar; set
+        {
+            _avartar = value;
+            onAvartarChange?.Invoke(value);
+        }
+    }
+
+    public int Attack
+    {
+        get { return this._attack; }
+        set
+        {
+            this._attack = value;
+            //UIMonsterCard.updateAttack(value);
+            onAttackChange?.Invoke(value);
+        }
+    }
+
+
     public int Hp
     {
         get { return this._hp; }
-        set 
-        { 
-            this._hp = value; 
-            UpdateHPCard();
+        set
+        {
+            this._hp = value;
+            onHpChange?.Invoke(value);
             if (isDead())
             {
                 MoveToGraveyard();
@@ -82,20 +132,57 @@ public class MonsterCard : CardBase, IMonsterData
         }
 
     }
-    //public int Cost
-    //{
-    //    get { return this._mp; }
-    //    set { this._mp = value; UpdateCostCard(); }
 
-    //}
-    public MonsterData MonsterData
+    public override bool Forcusable
     {
-        get { return this.monsterData; }
-        set { this.monsterData = value; }
+        get => _forcusable; set
+        {
+            _forcusable = value;
+        }
     }
+
+    public override bool IsFocus
+    {
+        get =>/* _forcusable &&*/ _isFocus; set
+        {
+            _isFocus = value;
+            onFocusChange?.Invoke(value);
+        }
+    }
+
+
     #endregion
 
     #region Raise Event
+    public delegate void OnAttactChange(int value);
+    public event OnAttactChange onAttackChange;
+
+    public delegate void OnPlay();
+    public event OnPlay onPlay;
+
+    public delegate void OnSummon(SummonZone summonField);
+    public event OnSummon onSummon;
+
+    public delegate void OnHpChange(int value);
+    public event OnHpChange onHpChange;
+
+    public delegate void OnMoveToGraveyard();
+    public event OnMoveToGraveyard onMoveToGraveyard;
+
+    public delegate void OnMoveToFightZone(FightZone fightZone);
+    public event OnMoveToFightZone onMoveToFightZone;
+
+    public delegate void OnMoveToSummonZone(FightZone fightZone, SummonZone summonZone);
+    public event OnMoveToSummonZone onMoveToSummonZone;
+
+    public override event OnNameChange onNameChange;
+    public override event OnCostChange onCostChange;
+    public override event OnDescriptionChange onDescriptionChange;
+    public override event OnPositionChange onPositionChange;
+    public override event OnSelectChange onSelectChange;
+    public override event OnAvartarChange onAvartarChange;
+    public override event OnFocusChange onFocusChange;
+
     private void OnEnable()
     {
         PhotonNetwork.NetworkingClient.EventReceived += NetworkingClient_EventReceived;
@@ -115,7 +202,7 @@ public class MonsterCard : CardBase, IMonsterData
             int photonviewID = (int)datas[1];
             if (photonviewID.Equals(photonView.ViewID))
             {
-                MonsterData = GameData.instance.listMonsterDataInGame.First(a => a.id.Equals(cardDataId));
+                BaseMonsterData = GameData.instance.listMonsterDataInGame.First(a => a.id.Equals(cardDataId));
                 loadCardData();
             }
         }
@@ -125,24 +212,22 @@ public class MonsterCard : CardBase, IMonsterData
     #region SetUp Card
     public void loadCardData()
     {
-        GameObject canvas = transform.Find("Canvas_Text").gameObject;
-        ui.Name = canvas.transform.Find("NameCard").GetComponent<TextMeshProUGUI>();
-        ui.Description = canvas.transform.Find("DescriptionCard").GetComponent<TextMeshProUGUI>();
-        ui.Cost = canvas.transform.Find("CostCard").GetComponent<TextMeshProUGUI>();
-        ui.Attack = canvas.transform.Find("AtkCard").GetComponent<TextMeshProUGUI>();
-        ui.Hp = canvas.transform.Find("HPCard").GetComponent<TextMeshProUGUI>();
-        ui.Avatar = transform.Find("AvatarCard").GetComponent<MeshRenderer>();
-
+        print($"Start Load Data for {_baseMonsterData.name}");
         //load data form monster data
-        Name = monsterData.name;
-        Description = monsterData.description;
-        Cost = monsterData.cost;
-        Atk = monsterData.atk;
-        Hp = monsterData.hp;
-        ui.Avatar.material = monsterData.material;
+        this.Id = _baseMonsterData.id;
+        this.Name = _baseMonsterData.name;
+        this.Description = _baseMonsterData.description;
+        this.Cost = _baseMonsterData.cost;
+        this.Attack = _baseMonsterData.atk;
+        this.Hp = _baseMonsterData.hp;
+        this.Avartar = _baseMonsterData.material;
+        print("End Load Data");
+    }
 
-        //update in UI
-        
+    public void ChangeProperties(int attack, int hp)
+    {
+        Attack = attack;
+        Hp = hp;
     }
 
     private void SetupMonsterCard()
@@ -166,7 +251,7 @@ public class MonsterCard : CardBase, IMonsterData
 
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
-                this.transform.Rotate(new Vector3(180f,0f,0f));
+                this.transform.Rotate(new Vector3(180f, 0f, 0f));
 
 
 
@@ -185,7 +270,7 @@ public class MonsterCard : CardBase, IMonsterData
 
                 //becom children of deck
                 this.transform.parent = deck.transform;
-                
+
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
                 this.transform.Rotate(new Vector3(180f, 0f, 0f));
@@ -234,33 +319,7 @@ public class MonsterCard : CardBase, IMonsterData
 
             }
         }
-      
-    }
-    #endregion
 
-    #region Update Information Card Display
-    private void UpdateNameCard()
-    {
-        ui.Name.text = Name;
-    }
-
-    private void UpdateDescriptionCard()
-    {
-        ui.Description.text = Description;
-    }
-
-    private void UpdateCostCard()
-    {
-        ui.Cost.text = Cost.ToString();
-    }
-
-    private void UpdateHPCard()
-    {
-        ui.Hp.text = Hp.ToString();
-    }
-    private void UpdateAtkCard()
-    {
-        ui.Attack.text = Atk.ToString();
     }
     #endregion
 
@@ -268,30 +327,23 @@ public class MonsterCard : CardBase, IMonsterData
 
     public void attack(MonsterCard opponentCard)
     {
-
-        opponentCard.Hp -= this.Atk;
+        opponentCard.Hp -= this.Attack;
         print(Hp);
+    }
+
+    public override void Play()
+    {
+        onPlay?.Invoke();
     }
 
 
     //click --> call funct --> switch cam --> wait click file --> click filed --> summon
     public void Summon(SummonZone summonField)
     {
-        ui.isSelected = false;
-
+        IsSelected = false;
+        onSummon?.Invoke(summonField);
         //change card from hand to summon zone 
-        cardPlayer.hand.RemoveCardFormHand(this);
-        cardPlayer.hand.SortPostionRotationCardInHand();
-        Position = CardPosition.InSummonField;
 
-        RemoveCardFormParentPresent();
-        MoveCardIntoNewParent(summonField.transform);
-
-       
-        
-        ui.outlineCard.SetActive(false);
-
-        summonField.monsterCard = this;
         //pay for cost
         cardPlayer.mana.Number -= Cost;
 
@@ -301,41 +353,19 @@ public class MonsterCard : CardBase, IMonsterData
 
     public void MoveToFightZone(FightZone fightZone)
     {
-        ui.isSelected = false;
-
-        //change card from hand to summon zone 
-        Position = CardPosition.InFightField;
-        RemoveCardFormParentPresent();
-        MoveCardIntoNewParent(fightZone.transform);
-        ui.outlineCard.SetActive(false);
+        IsSelected = false;
+        onMoveToFightZone?.Invoke(fightZone);
     }
 
     public void MoveToSummonZone(FightZone fightZone, SummonZone summonZone)
     {
-        ui.isSelected = false;
-
-        //change card from hand to summon zone 
-        Position = CardPosition.InSummonField;
-        RemoveCardFormParentPresent();
-        MoveCardIntoNewParent(summonZone.transform);
-        ui.outlineCard.SetActive(false);
-
-        fightZone.monsterCard = null;
-        summonZone.monsterCard = this;
-
-        this.PostEvent(EventID.OnMoveCardToSummonZone, MatchManager.instance.localPlayerSide);
-
+        IsSelected = false;
+        onMoveToSummonZone?.Invoke(fightZone, summonZone);
     }
 
     public void MoveToGraveyard()
     {
-        ui.isSelected = false;
-
-        //change card from hand to summon zone 
-        Position = CardPosition.InGraveyard;
-        RemoveCardFormParentPresent();
-        MoveCardIntoNewParent(cardPlayer.graveyard.transform);
-        ui.outlineCard.SetActive(false);
+        onMoveToGraveyard?.Invoke();
     }
 
     public void RemoveCardFormParentPresent()
@@ -354,13 +384,11 @@ public class MonsterCard : CardBase, IMonsterData
     }
     #endregion
 
-
-
     #region Funtional
     public bool isCanSummon(int manaPlayer)
     {
         return manaPlayer >= this.Cost;
-    }
+    } // should check in game manager
 
     public bool isDead()
     {
@@ -372,7 +400,76 @@ public class MonsterCard : CardBase, IMonsterData
     }
     #endregion
 
+    public void SelectCard()
+    {
+        print("OnClickOnCard");
+        if (this.Position == CardPosition.InHand)
+        {
+            print("Card On hand");
+
+            if (hand== null) hand= gameObject.GetComponentInParent<Hand>();
+            print(IsSelected ? $"this {Name} have been selected" : $"this {Name} dosen't have been selected");
+            if (!IsSelected)
+            {
+                print("Card doesn't select yet");
+                var listMonsterCard = hand.getMonsterCardsInHand(); //get all monster card in hand
+                                                                    //var listUIMonsterCard = listSelect(a => (a.UI)).ToList();//Get UI list
+
+                var cardSelected = listMonsterCard.SingleOrDefault(a => a.IsSelected == true);//TODO: select card selected-- this true on select 0ne //get card selected
+
+                if (cardSelected != null) //remove select
+                {
+                    cardSelected.IsSelected = false;
+                    print($"Card {cardSelected.Name} be unselect");
+                }
+                this.IsSelected = true;
+            }
+            //else //bam lai mot lan nua thi no van focus nhung khong select la sai
+            //{
+            //    this.IsSelected = false;
+            //    print($"Card {Name} have been unselected");
+            //}
+        }
+        else if (Position == CardPosition.InSummonField || Position == CardPosition.InFightField)
+        {
+            Debug.Log("Select Card In Field");
+
+            //check if in pharse atk or defense --> user can select card in summon field to move this in action file
+            if (!this.IsSelected)
+            {
+                this.IsSelected = true; //co the select nhieu monstercard trong 2 field nay 
+            }
+            else
+            {
+                this.IsSelected = false;
+            }
+        }
+    }
+    
     public override void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {
+    }
+
+    public override string ToString()
+    {
+        return $"{Name}{{{Cost}}} {Attack}|{Hp}";
+    }
+
+    public override void OnClick()
+    {
+        print("Click card");
+        if (Input.GetKeyDown(KeyCode.Mouse0))
+        {
+            print("left Click card");
+            //select 
+            //IsSelected = true; 
+            SelectCard();
+            //if (Forcusable)
+            IsFocus = true;
+        }
+        else if (Input.GetKeyDown(KeyCode.Mouse1))
+        {
+            print("right Click card");
+        }
     }
 }
