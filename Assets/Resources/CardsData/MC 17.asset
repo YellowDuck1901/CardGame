@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC17
   <name>k__BackingField: The Maze
-  <description>k__BackingField: 1
+  <description>k__BackingField: legend
   <cost>k__BackingField: 1
   hp: 1
   atk: 0
   material: {fileID: 2100000, guid: a6bbec38ffb9bf84a824575d6ccd7b18, type: 2}
+  rarityCard: 2

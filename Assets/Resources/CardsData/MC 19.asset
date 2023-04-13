@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC19
   <name>k__BackingField: The Flower
-  <description>k__BackingField: 1
+  <description>k__BackingField: legend
   <cost>k__BackingField: 2
   hp: 3
   atk: 1
   material: {fileID: 2100000, guid: 6cfbe204462520b478bcca32fd3a67fd, type: 2}
+  rarityCard: 2

@@ -2313,7 +2313,10 @@ namespace PlayFab
             PlayFabHttp.MakeApiCall("/Client/WriteTitleEvent", request, AuthType.LoginSession, resultCallback, errorCallback, customData, extraHeaders, context, callSettings);
         }
 
-
+        public static void GetCatalogItems(GetCatalogItemsRequest getCatalogItemsRequest, Action<GetCatalogItemsResult> value)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
 

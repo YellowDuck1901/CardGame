@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC20
   <name>k__BackingField: The Jump
-  <description>k__BackingField: 1
+  <description>k__BackingField: legend
   <cost>k__BackingField: 4
   hp: 3
   atk: 2
   material: {fileID: 2100000, guid: e94ef1b8ab58db24cacddbba65252582, type: 2}
+  rarityCard: 2

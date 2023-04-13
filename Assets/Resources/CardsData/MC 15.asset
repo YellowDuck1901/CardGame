@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC15
   <name>k__BackingField: The Light
-  <description>k__BackingField: 1
+  <description>k__BackingField: elite
   <cost>k__BackingField: 5
   hp: 4
   atk: 3
   material: {fileID: 2100000, guid: ec0fbb87cff9b5143854286a5cf8de8a, type: 2}
+  rarityCard: 1

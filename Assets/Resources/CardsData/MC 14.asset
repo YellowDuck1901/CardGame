@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC14
   <name>k__BackingField: The Wood
-  <description>k__BackingField: 1
+  <description>k__BackingField: elite
   <cost>k__BackingField: 3
   hp: 2
   atk: 2
   material: {fileID: 2100000, guid: 98b56df6040352b449891c6303233dfc, type: 2}
+  rarityCard: 1

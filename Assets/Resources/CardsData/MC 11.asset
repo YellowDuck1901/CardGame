@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC11
   <name>k__BackingField: The Sword
-  <description>k__BackingField: 1
+  <description>k__BackingField: elite
   <cost>k__BackingField: 4
   hp: 3
   atk: 2
   material: {fileID: 2100000, guid: 142738e6c728aec4b810461495fb6585, type: 2}
+  rarityCard: 1

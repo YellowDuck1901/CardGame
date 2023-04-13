@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC16
   <name>k__BackingField: The Dark
-  <description>k__BackingField: 1
+  <description>k__BackingField: legend
   <cost>k__BackingField: 3
   hp: 4
   atk: 2
   material: {fileID: 2100000, guid: e4043e0da3e0fe94aad0556ecbf0f58d, type: 2}
+  rarityCard: 2

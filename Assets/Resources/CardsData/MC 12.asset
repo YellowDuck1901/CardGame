@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC12
   <name>k__BackingField: The Shield
-  <description>k__BackingField: 1
+  <description>k__BackingField: elite
   <cost>k__BackingField: 2
   hp: 4
   atk: 1
   material: {fileID: 2100000, guid: 353fd3308fbbfcd48950c7051dbfd1f5, type: 2}
+  rarityCard: 1

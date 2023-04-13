@@ -90,6 +90,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b832b571a003551498f011d16b79da3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  popupObject: {fileID: 6579743784945336867, guid: 7e5c3c1463ce3f04d857632c38af144b,
+    type: 3}
   text_packName: {fileID: 1939183637431815109}
 --- !u!1 &1939183637431815163
 GameObject:
