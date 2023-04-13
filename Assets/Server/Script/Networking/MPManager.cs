@@ -22,11 +22,12 @@ public class MPManager : MonoBehaviourPunCallbacks
 
     public Button loginButton;
     public Button registerButton;
-
+    public Button recoverButton;
     private void Start()
     {
         loginButton.onClick.AddListener(() => OnClickLogin());
         registerButton.onClick.AddListener(() => OnClickRegister());
+        recoverButton.onClick.AddListener(()=> OnClickButtonRecover());
 
     }
 
@@ -41,8 +42,13 @@ public class MPManager : MonoBehaviourPunCallbacks
         PlayFabAuth.instance.Register();
         registerButton.interactable = false;
     }
-
-
+    public void OnClickButtonRecover()
+    {
+        Debug.Log("abcds");
+        PlayFabAuth.instance.RecoverUser();
+        recoverButton.interactable = false;
+    }
+    
     public void ConnectToMaster()
     {
         PhotonNetwork.AutomaticallySyncScene = true;

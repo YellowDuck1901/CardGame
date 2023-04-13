@@ -13,12 +13,17 @@ using System.Linq;
 using System.Data;
 using UnityEngine.Rendering.Universal;
 using Assets.GameComponent.UI.CreateDeck.UI.Script;
+using UnityEditor.VersionControl;
+using UnityEngine.SceneManagement;
+using System.Net.Mail;
+using UnityEditor.PackageManager.Requests;
 using Photon.Pun.Demo.PunBasics;
 using PlayFab.ServerModels;
 
 public class PlayFabAuth : MonoBehaviour
 {
     public static PlayFabAuth instance;
+  
 
     [Header("Login")]
     [SerializeField] private TMP_InputField loginUsername;
@@ -33,9 +38,11 @@ public class PlayFabAuth : MonoBehaviour
     [SerializeField] private TMP_InputField RegEmail;
     [SerializeField] private TextMeshProUGUI RegMessage;
 
-
+    [Header("Recover")]
+    [SerializeField] private TMP_InputField RecoverEmail;
     public Button loginButton;
     public Button registerButton;
+    public Button Recovery;
 
     [Space(10f)]
     public MPManager mPManager;
@@ -86,7 +93,10 @@ public class PlayFabAuth : MonoBehaviour
                 LoginMessage.text = error.ErrorMessage;
                 loginButton.interactable = true;
             }, null);
+    
     }
+    
+      
 
     public void Register()
     {
@@ -110,10 +120,33 @@ public class PlayFabAuth : MonoBehaviour
             error =>
             {
                 Debug.Log(error.GenerateErrorReport());
-                registerButton.interactable = true;
+                registerButton.interactable = true; ;
                 RegMessage.text = error.ErrorMessage;
             });
+       
     }
+
+    // new 
+      public void RecoverUser()
+    {
+       SendAccountRecoveryEmailRequest request = new SendAccountRecoveryEmailRequest
+        {
+          Email= RecoverEmail.text,
+          TitleId ="63D1C"
+        };
+        PlayFabClientAPI.SendAccountRecoveryEmail(request,
+            result =>
+            {
+                RegMessage.text = "Send mail success";
+            },
+            error =>
+            {
+                Debug.Log(error.GenerateErrorReport());
+                RegMessage.text = error.ErrorMessage;
+            });
+    }    
+      
+
     #endregion
 
     #region Set-Get Player Data (Title)
