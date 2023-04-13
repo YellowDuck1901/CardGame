@@ -1,17 +1,11 @@
 using Photon.Pun;
 using Photon.Realtime;
-using PlayFab.ClientModels;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
-using UnityEngine.UI;
-using static Cinemachine.CinemachineTriggerAction.ActionSettings;
 using static K_Player;
 using static K_Room;
 
@@ -85,7 +79,6 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     //run after PhotonNetwork.ConnectUsingSettings();
     public override void OnConnectedToMaster()
     {
-
         Debug.Log("OnConnectedToServer");
     }
 
@@ -207,42 +200,10 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
     void CreateRoomMatch(string elo)
     {
-        Debug.Log("CreateRoomMatch() " + gameMode.ToString());
+        Debug.Log("CreateRoomMatch(function) " + gameMode.ToString());
         int eloInt = Int32.Parse(elo);
         int minElo = eloInt - eloRangesuitable / 2;
         int maxElo = eloInt + eloRangesuitable / 2;
-        EnterRoomParams createRoomParams = null;
-        switch (gameMode)
-        {
-            case GameMode.Normal:
-                createRoomParams = new EnterRoomParams()
-                {
-                    RoomName = "",
-                    RoomOptions = new RoomOptions()
-                    {
-                        MaxPlayers = 2,
-                        CustomRoomProperties = new ExitGames.Client.Photon.Hashtable() { { "Elo", elo } },
-                        CustomRoomPropertiesForLobby = new string[] { "Elo" }
-                    },
-                    Lobby = sqlLobby_N
-                };
-
-                break;
-            case GameMode.Rank:
-                createRoomParams = new EnterRoomParams()
-                {
-                    RoomName = "",
-                    RoomOptions = new RoomOptions()
-                    {
-                        MaxPlayers = 2,
-                        CustomRoomProperties = new ExitGames.Client.Photon.Hashtable() { { "Elo", elo } },
-                        CustomRoomPropertiesForLobby = new string[] { "Elo" }
-                    },
-                    Lobby = sqlLobby_N
-                };
-                break;
-        }
-
 
         _myRoomCustomProperties[K_Room.EloRange] = minElo + "|" + maxElo;
         _myRoomCustomProperties[K_RoomState.key] = K_Room.K_RoomState.Waiting;
@@ -304,8 +265,8 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     {
         print("Find room");
         print("Elo befor: " + PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo]);
-        yield return new WaitUntil(() => PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo] != null);
-        yield return new WaitUntil(() => PhotonNetwork.InLobby);
+        yield return new WaitUntil(() => PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo] != null); //wait to get elo score
+        yield return new WaitUntil(() => PhotonNetwork.InLobby);//wait to join room
         print($"Joined Lobby :{PhotonNetwork.CurrentLobby.Name}");
         print("Elo after: " + PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo]);
 
@@ -315,19 +276,56 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
         //if (PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo] != null)
         //{
         string elo = PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo].ToString();
-        RoomInfo room = null;
+        //RoomInfo room = null;
 
         int eloInt = Int32.Parse(elo);
         int minElo = eloInt - eloRangesuitable / 2;
         int maxElo = eloInt + eloRangesuitable / 2;
-        string sqlLobbyFilter = $"{K_Player.Elo} BETWEEN {minElo} AND {maxElo}";
+        //string stringSqlLobbyFilter = $"{K_Room.EloLobbyFilter} > {minElo} AND {K_Room.EloLobbyFilter} < {maxElo}";
+        string stringSqlLobbyFilter = $"{K_Room.EloLobbyFilter} BETWEEN '{minElo}' AND '{maxElo}'";
+        print($"Filter: {stringSqlLobbyFilter}");
+        #region create pro
+        _myRoomCustomProperties[K_Room.EloRange] = minElo + "|" + maxElo;
+        _myRoomCustomProperties[K_RoomState.key] = K_Room.K_RoomState.Waiting;
+        _myRoomCustomProperties[K_PlayerSide.Red] = K_ConfirmState.Waiting;
+        _myRoomCustomProperties[K_PlayerSide.Blue] = K_ConfirmState.Waiting;
+        _myRoomCustomProperties[K_Player.DeckBlue] = "";
+        _myRoomCustomProperties[K_Player.DeckRed] = "";
+        _myRoomCustomProperties["GameMode"] = ((int)gameMode).ToString();
+        _myRoomCustomProperties[K_Room.EloLobbyFilter] = elo;
+        //list properties of room
+        string[] listProperties = {
+            K_Room.EloRange,
+            K_RoomState.key,
+            K_PlayerSide.Red,
+            K_PlayerSide.Blue,
+            K_Player.DeckBlue,
+            K_Player.DeckRed,
+            "GameMode",
+            K_Room.EloLobbyFilter
+        };
+        RoomOptions roomOptions = new RoomOptions
+        {
+            MaxPlayers = 2,
+            IsVisible = true,
+            BroadcastPropsChangeToAll = true,
+            CustomRoomPropertiesForLobby = listProperties,
+            CustomRoomProperties = _myRoomCustomProperties,
+            PlayerTtl = 30, //time player disconnect, can connect again
+            EmptyRoomTtl = 1, //time room empty life
+        };
+
+        print(string.Join(", ", _myRoomCustomProperties.Select(x => x.Key + "=" + x.Value).ToArray()));
+
+        //PhotonNetwork.CreateRoom(CommonFunction.getNewId(), roomOptions, null);
+        #endregion
         switch (gameMode)
         {
             case GameMode.Normal:
-                PhotonNetwork.JoinRandomRoom(null, 0, MatchmakingMode.FillRoom, sqlLobby_N, null);
+                PhotonNetwork.JoinRandomOrCreateRoom(null, 0, MatchmakingMode.FillRoom, sqlLobby_N, null, null, roomOptions: roomOptions);
                 break;
             case GameMode.Rank:
-                PhotonNetwork.JoinRandomRoom(null, 0, MatchmakingMode.FillRoom, sqlLobby_R, sqlLobbyFilter);
+                PhotonNetwork.JoinRandomOrCreateRoom(null, 0, MatchmakingMode.FillRoom, sqlLobby_R, sqlLobbyFilter: stringSqlLobbyFilter, null, roomOptions);
                 break;
         }
         yield return null;
@@ -340,7 +338,6 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
             {
                 //sysn to current room,because _myroomCustomProperties is local variable
                 _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
-
                 _myRoomCustomProperties[K_Room.K_RoomState.key] = K_Room.K_RoomState.Ready;
                 PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
                 Debug.Log("Player Join Room -> Ready");
@@ -497,7 +494,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
                 }
             }
             else if (!ConfirmStateBlue && !ConfirmStateRed)
-            {       
+            {
                 Debug.Log("Cancel Match Red, blue");
                 if (PhotonNetwork.LocalPlayer.CustomProperties[K_PlayerSide.key].ToString().Equals(K_PlayerSide.Blue))
                 {
@@ -654,16 +651,16 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
     public override void OnCreatedRoom()
     {
-        Debug.Log("OnCreatedRoom()");
+        Debug.Log($"Lobby {PhotonNetwork.CurrentLobby.Name}, OnCreatedRoom() {PhotonNetwork.CurrentRoom.Name} Number Player({PhotonNetwork.CurrentRoom.PlayerCount})");
         UIManager.instance.UI_WaitingOppenent(true);
     }
 
     public override void OnJoinedRoom()
     {
         //UI_roomID.text = PhotonNetwork.CurrentRoom.Name;
-        if(PhotonNetwork.CurrentRoom.PlayerCount == 2)
-        StartCoroutine(PlayerOrtherJoinRoom());
-        Debug.Log("JoinRoom");
+        if (PhotonNetwork.CurrentRoom.PlayerCount == 2)
+            StartCoroutine(PlayerOrtherJoinRoom());
+        Debug.Log($"Lobby {PhotonNetwork.CurrentLobby.Name}, JoinRoom {PhotonNetwork.CurrentRoom.Name} Number Player({PhotonNetwork.CurrentRoom.PlayerCount})");
     }
 
 
@@ -672,7 +669,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     {
         Debug.Log("OnJoinRoomFailed");
         string elo = PhotonNetwork.LocalPlayer.CustomProperties[K_Player.Elo].ToString();
-            CreateRoomMatch(elo);
+        CreateRoomMatch(elo);
     }
 
     public override void OnJoinRandomFailed(short returnCode, string message)
@@ -721,6 +718,8 @@ public static class K_Room
 {
     public static readonly string Key = "ROOM";
     public static readonly string EloRange = "EloRange";
+    public static readonly string EloLobbyFilter = "C0";
+
     public static class K_RoomState
     {
         public static readonly string key = "ROOMSTATE";
