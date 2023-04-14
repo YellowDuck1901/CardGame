@@ -9,9 +9,9 @@ using UnityEngine;
 
 public class Deck : MonoBehaviourPun, IPunObservable
 {
-    
+
     //list data get by id cards 
-     public List<MonsterData> monsterDatas = new List<MonsterData>();
+    public List<MonsterData> monsterDatas = new List<MonsterData>();
 
     //list monsters card in deck
     [SerializeField]
@@ -31,7 +31,7 @@ public class Deck : MonoBehaviourPun, IPunObservable
 
     public Vector3 offsetInstantiate;
 
-     Vector3 positionTopDeck;
+    Vector3 positionTopDeck;
     private void Start()
     {
         finishCardDataLoad = true;
@@ -47,12 +47,18 @@ public class Deck : MonoBehaviourPun, IPunObservable
         List<MonsterData> listMonsterDataInGame = GameData.instance.listMonsterDataInGame;
 
         //list id card in deck
-        print("DeckCode : "+deckCode);
-        List<string> listCardID  = deckCode.Split('_').ToList();
+        print("DeckCode : " + deckCode);
+        List<string> listCardID = deckCode.Split('_').ToList();
+        print("Desk before: \n" + string.Join(",", listCardID.ToArray()));
+        if (listCardID != null)
+        {
+            listCardID.Shuffle();
+        }
+        print("Desk after: \n" + string.Join(",", listCardID.ToArray()));
 
         foreach (string str in listCardID)
         {
-            if (str != "")
+            if (!string.IsNullOrEmpty(str))
             {
                 string[] arr = str.Split(':');
                 string id = arr[0];
@@ -138,9 +144,9 @@ public class Deck : MonoBehaviourPun, IPunObservable
 
     }
 
-    public  Vector3 PositionInitialCardInDeck
+    public Vector3 PositionInitialCardInDeck
     {
-         private set
+        private set
         {
             positionTopDeck = value;
         }

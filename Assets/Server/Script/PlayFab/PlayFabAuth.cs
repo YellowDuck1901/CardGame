@@ -5,19 +5,8 @@ using PlayFab;
 using PlayFab.ClientModels;
 using UnityEngine.UI;
 using TMPro;
-using Photon.Pun;
 using System;
-using PlayFab.EconomyModels;
-using Unity.VisualScripting;
 using System.Linq;
-using System.Data;
-using UnityEngine.Rendering.Universal;
-using Assets.GameComponent.UI.CreateDeck.UI.Script;
-using UnityEditor.VersionControl;
-using UnityEngine.SceneManagement;
-using System.Net.Mail;
-using UnityEditor.PackageManager.Requests;
-using Photon.Pun.Demo.PunBasics;
 using PlayFab.ServerModels;
 
 public class PlayFabAuth : MonoBehaviour

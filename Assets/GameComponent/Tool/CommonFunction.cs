@@ -75,3 +75,22 @@ public static class CommonFunction
         return closest;
     }
 }
+public static class ListExtensions
+{
+    // Shuffle the list using Fisher-Yates algorithm
+    public static void Shuffle<T>(this List<T> list)
+    {
+        // Get a random number generator
+        System.Random random = new System.Random();
+        // Loop from the last element to the second one
+        for (int i = list.Count - 1; i > 0; i--)
+        {
+            // Pick a random index from 0 to i
+            int j = random.Next(i + 1);
+            // Swap the elements at i and j
+            T temp = list[i];
+            list[i] = list[j];
+            list[j] = temp;
+        }
+    }
+}
