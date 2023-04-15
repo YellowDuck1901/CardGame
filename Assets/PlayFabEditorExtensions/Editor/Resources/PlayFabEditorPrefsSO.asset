@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d0199c11aa6f514784c5c69cd8378d8, type: 3}
   m_Name: PlayFabEditorPrefsSO
   m_EditorClassIdentifier: 
-  DevAccountEmail: nguyenvanphu80727@gmail.com
-  DevAccountToken: qz9gsin38gi9xpwj55qeb8cdte16kfeqh6naei49x6hd65m5zx15ikyk5c7bbpb69is1iwyk7sddxfbcbzx4ctjnt7kgjhdod5ir6jxi379steagecofbceupdud96jrjc49d6x9h8fucqyf35zpgizqskphp5uk8c7e9i8j58mwh9gk6h78hdzxf49wbodqj79oqirj
+  DevAccountEmail: 
+  DevAccountToken: 
   AadAuthorization: 
   SelectedStudio: 
-  SdkPath: Assets/PlayFabSDK
+  SdkPath: 
   EdExPath: 
   LocalCloudScriptPath: 
   PanelIsShown: 0

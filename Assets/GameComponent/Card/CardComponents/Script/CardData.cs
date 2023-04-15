@@ -4,7 +4,7 @@ using UnityEngine;
 
 public enum CardPosition
 {
-    InDeck, InHand, InFightField, InSummonField, InGraveyard, InPanel
+    InDeck, InHand, InFightField, InSummonField, InGraveyard,
 }
 
 public interface  CardData

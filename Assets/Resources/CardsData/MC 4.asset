@@ -19,7 +19,3 @@ MonoBehaviour:
   hp: 4
   atk: 5
   material: {fileID: 2100000, guid: 10d65a113659ac948b19762a3548af1e, type: 2}
-  Logic:
-  - Condition:
-    - {fileID: 0}
-    Result: []

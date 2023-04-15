@@ -6,9 +6,15 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class FightZone : ZoneBase
+public class FightZone : MonoBehaviourPun, IPunObservable
 {
-  
+    public enum FieldType
+    {
+        Attack, Defense
+    }
+
+    [HideInInspector] public FieldType type;
+
     public Renderer Icon;
     public Material AttackIconMaterial;
     public Material DefenseIconMaterial;
@@ -22,18 +28,6 @@ public class FightZone : ZoneBase
 
     [HideInInspector] public MatchManager matchManager;
 
-    public override ZoneType Type 
-    {
-        get { return _type; }
-        set { _type = value; }
-    }
-
-    public override Side Side
-    {
-        get { return _side; }
-        set { _side = value; }
-    }
-
     private void Start()
     {
         setIconField();
@@ -41,7 +35,7 @@ public class FightZone : ZoneBase
 
     public void setIconField()
     {
-        if (Type == ZoneType.Attack)
+        if (type == FieldType.Attack)
         {
             Icon.material = AttackIconMaterial;
         }
@@ -51,9 +45,9 @@ public class FightZone : ZoneBase
         }
     }
 
-    public void SwitchActionField(ZoneType type)
+    public void SwitchActionField(FieldType type)
     {
-        this.Type = type;
+        this.type = type;
         setIconField();
     }
 
@@ -104,95 +98,95 @@ public class FightZone : ZoneBase
     }
     #endregion
 
-    //private void OnMouseDown()
-    //{
-    //    Debug.Log("Select Fight Field");
+    private void OnMouseDown()
+    {
+        Debug.Log("Select Fight Field");
 
-    //    //True if it's the player turn
-    //    print("PlayerSide: " + player.side+ "Attack: "+ MatchManager.instance.isRightToAttack(player.side));
+        //True if it's the player turn
+        print("PlayerSide: " + player.side+ "Attack: "+ MatchManager.instance.isRightToAttack(player.side));
 
-    //    if (MatchManager.instance.isRightToAttack(player.side) || MatchManager.instance.isRightToDefense(player.side))
-    //    {
-    //        print("is Right To Attack");
-    //        MonsterCard monsterCard = null;
-    //        SummonZone summonZoneSelected = null;
-    //        List<SummonZone> summonZones = new List<SummonZone>();
+        if (MatchManager.instance.isRightToAttack(player.side) || MatchManager.instance.isRightToDefense(player.side))
+        {
+            print("is Right To Attack");
+            MonsterCard monsterCard = null;
+            SummonZone summonZoneSelected = null;
+            List<SummonZone> summonZones = new List<SummonZone>();
 
-    //        //get single monster card is select by hand
-    //        if (player.side.Equals(K_Player.K_PlayerSide.Blue))
-    //        {
-    //            if(matchManager.summonZonesBlue.Any(a => a.monsterCard != null))
-    //            {
-    //                print("1");
-    //                summonZones = matchManager.summonZonesBlue.FindAll(a => a.monsterCard != null);
-    //                print("2");
+            //get single monster card is select by hand
+            if (player.side.Equals(K_Player.K_PlayerSide.Blue))
+            {
+                if(matchManager.summonZonesBlue.Any(a => a.monsterCard != null))
+                {
+                    print("1");
+                    summonZones = matchManager.summonZonesBlue.FindAll(a => a.monsterCard != null);
+                    print("2");
 
-    //                if (summonZones.Count > 0)
-    //                {
-    //                    print("3");
-    //                    foreach(SummonZone monsterZone in summonZones)
-    //                    {
-    //                        if (monsterZone.monsterCard.IsSelected)
-    //                        {
-    //                            print("4");
-    //                            monsterCard = monsterZone.monsterCard;
-    //                            summonZoneSelected = monsterZone;
-    //                            break;
-    //                        }
-    //                    }
+                    if (summonZones.Count > 0)
+                    {
+                        print("3");
+                        foreach(SummonZone monsterZone in summonZones)
+                        {
+                            if (monsterZone.monsterCard.IsSelected)
+                            {
+                                print("4");
+                                monsterCard = monsterZone.monsterCard;
+                                summonZoneSelected = monsterZone;
+                                break;
+                            }
+                        }
                        
                     
-    //                }
-    //            }
-    //            else
-    //            {
-    //                print("No exist any monster in fightzone");
-    //            }
+                    }
+                }
+                else
+                {
+                    print("No exist any monster in fightzone");
+                }
 
-    //        }
-    //        else if (player.side.Equals(K_Player.K_PlayerSide.Red))
-    //        {
-    //            if (matchManager.summonZonesRed.Any(a => a.monsterCard != null))
-    //            {
-    //                print("1");
-    //                summonZones = matchManager.summonZonesRed.FindAll(a => a.monsterCard != null);
-    //                print("2");
+            }
+            else if (player.side.Equals(K_Player.K_PlayerSide.Red))
+            {
+                if (matchManager.summonZonesRed.Any(a => a.monsterCard != null))
+                {
+                    print("1");
+                    summonZones = matchManager.summonZonesRed.FindAll(a => a.monsterCard != null);
+                    print("2");
 
-    //                if (summonZones.Count > 0)
-    //                {
-    //                    print("3");
-    //                    foreach (SummonZone monsterZone in summonZones)
-    //                    {
-    //                        if (monsterZone.monsterCard.IsSelected)
-    //                        {
-    //                            print("4");
-    //                            monsterCard = monsterZone.monsterCard;
-    //                            summonZoneSelected = monsterZone;
-    //                            break;
-    //                        }
-    //                    }
-    //                }
-    //            }
-    //            else
-    //            {
-    //                print("No exist any monster in fightzone");
-    //            }
-    //        }
+                    if (summonZones.Count > 0)
+                    {
+                        print("3");
+                        foreach (SummonZone monsterZone in summonZones)
+                        {
+                            if (monsterZone.monsterCard.IsSelected)
+                            {
+                                print("4");
+                                monsterCard = monsterZone.monsterCard;
+                                summonZoneSelected = monsterZone;
+                                break;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    print("No exist any monster in fightzone");
+                }
+            }
 
-    //        if (monsterCard != null && summonZoneSelected != null)
-    //        {
-    //            print("RaiseEvent.MOVE_FIGHTZONE");
-    //            // ID zone, ID cardTarget
-    //            object[] datas = new object[] { photonView.ViewID, summonZoneSelected.photonView.ViewID, monsterCard.photonView.ViewID, player.side };
-    //            RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
-    //            PhotonNetwork.RaiseEvent(RaiseEvent.MOVE_FIGHTZONE, datas, raiseEventOptions, SendOptions.SendUnreliable);
-    //        }
-    //    }
-    //}
+            if (monsterCard != null && summonZoneSelected != null)
+            {
+                print("RaiseEvent.MOVE_FIGHTZONE");
+                // ID zone, ID cardTarget
+                object[] datas = new object[] { photonView.ViewID, summonZoneSelected.photonView.ViewID, monsterCard.photonView.ViewID, player.side };
+                RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
+                PhotonNetwork.RaiseEvent(RaiseEvent.MOVE_FIGHTZONE, datas, raiseEventOptions, SendOptions.SendUnreliable);
+            }
+        }
+    }
 
-    public override void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
+
+    public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {
-       
     }
     // Start is called before the first frame update
 }

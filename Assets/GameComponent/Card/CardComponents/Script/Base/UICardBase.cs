@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 
 
-public abstract class UICardBase<T> : MonoBehaviour where T : CardBase
+public abstract class UICardBase<T> : MonoBehaviour where T : CardBase<T>
 {
     #region UI
     private TextMeshProUGUI _name;

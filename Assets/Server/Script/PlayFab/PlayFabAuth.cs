@@ -295,13 +295,11 @@ public class PlayFabAuth : MonoBehaviour
 
     }
 
-
     private IEnumerator StartPurchases(string catalog, string storeId, List<ItemPurchaseRequest> itemPurchases, string currency)
     {
         bool IsApiExecuting = true;
         string orderID = default;
         string providerName = default;
-
         var request = new StartPurchaseRequest()
         {
             CatalogVersion = catalog,
