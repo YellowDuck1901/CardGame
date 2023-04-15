@@ -475,13 +475,13 @@ public class PlayFabAuth : MonoBehaviour
     }
 
     
-    public IEnumerator GetDropTable()
+    public IEnumerator GetDropTable(List<string> listTableId)
     {
         GameData.instance.dropTableInforList.Clear();
         bool IsApiExecuting = true;
         var request = new GetRandomResultTablesRequest
         {
-            TableIDs = new List<string>() { "Common", "Elite", "Legend", "Savior"}
+            TableIDs = listTableId.Distinct().ToList()
         };
 
         // Call the method asynchronously and handle the result or error
@@ -494,7 +494,6 @@ public class PlayFabAuth : MonoBehaviour
                 Console.WriteLine($"Table nodes: {table.Value.Nodes.Count}"); // node = item
                 var id = table.Key;
                 var items = table.Value.Nodes.ToDictionary(item => item.ResultItem, item => item.Weight);
-
 
                 GameData.instance.dropTableInforList.Add(new DropTableInfor()
                 {

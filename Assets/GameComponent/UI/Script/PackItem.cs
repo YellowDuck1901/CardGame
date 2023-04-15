@@ -36,11 +36,17 @@ namespace Assets.GameComponent.UI.CreateDeck.UI.Script
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            UIManager.instance.ShowPopupPackDetailed(this);
+            //truyen droptableid of data -> getdroptable()
+           StartCoroutine(LoadDataDropTable());
             print("onpointerclick");
         }
 
-        
+        public IEnumerator LoadDataDropTable()
+        {
+            yield return StartCoroutine(PlayFabAuth.instance.GetDropTable(data.dropTableId));
+            UIManager.instance.ShowPopupPackDetailed(this);
+
+        }
     }
 }
 //=====//

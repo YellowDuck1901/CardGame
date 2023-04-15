@@ -458,7 +458,7 @@ public class GameData : MonoBehaviour
     {
         yield return StartCoroutine(PlayFabAuth.instance.GetStores(cataLog: "Card", storeId: "BS1"));
         yield return StartCoroutine(InitPack());
-        yield return StartCoroutine(PlayFabAuth.instance.GetDropTable());
+        //yield return StartCoroutine(PlayFabAuth.instance.GetDropTable());
 
         
     }
