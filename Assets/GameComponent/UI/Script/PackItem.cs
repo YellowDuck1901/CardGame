@@ -30,29 +30,39 @@ namespace Assets.GameComponent.UI.CreateDeck.UI.Script
             {
                 this.data = value;
                 text_packName.text = id;
-               
+
             }
         }
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            print("CLICK BUY PACK");
-           StartCoroutine(PlayFabAuth.instance.BuyPacks(catalog: "Card", storeId: "BS1", new List<ItemPurchaseRequest>()
-            {
-                new ItemPurchaseRequest() {ItemId = this.id, Quantity = 1}
-            }, currency: "MC"));
-            print("END CLICK BUY PACK");
+            UIManager.instance.ShowPopupPackDetailed(this);
+            print("onpointerclick");
         }
+
+        
     }
 }
-    //=====//
-    [Serializable]
-    public class Data_Pack
-    {
+//=====//
+[Serializable]
+public class Data_Pack
+{
     public string id;
+    public List<string> cardItemsId = new List<string>();
+    public List<string> dropTableId = new List<string>();
 
-        public Data_Pack(string id)
-        {
-            this.id = id;
-        }
+    public Data_Pack(string id)
+    {
+        this.id = id;
     }
+
+}
+public class DropTableInfor
+{
+    public string id;
+    public Dictionary<string, int> items;
+    public string ItemsToString()
+    {
+        return string.Join(", ", items.Keys);
+    }
+}

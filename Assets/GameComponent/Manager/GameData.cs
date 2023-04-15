@@ -1,5 +1,6 @@
 using Assets.GameComponent.UI.CreateDeck.UI.Script;
 using Photon.Pun;
+using PlayFab.ClientModels;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -9,6 +10,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using WebSocketSharp;
+using static Data_Pack;
 
 public class GameData : MonoBehaviour
 {
@@ -27,6 +29,8 @@ public class GameData : MonoBehaviour
     public List<DeckItem> listDeckItem = new List<DeckItem>();
     public List<PackItem> listPackItem= new List<PackItem>(); //list object
     public List<Data_Pack> listPackData = new List<Data_Pack>(); //list instance
+    public List<ItemPurchaseRequest> itemPurchaseRequests= new List<ItemPurchaseRequest>();
+    public List<DropTableInfor> dropTableInforList = new List<DropTableInfor>();
 
 
     public List<CardInInventory> listCardInInventory = new List<CardInInventory>();
@@ -223,6 +227,7 @@ public class GameData : MonoBehaviour
             Debug.Log("PACK ITEMS");
             PackItem pack = GameObject.Instantiate(packPrefab, Vector3.zero, Quaternion.identity).GetComponent<PackItem>();
             pack.ID = item.id;
+            pack.Data = item;
             pack.gameObject.SetActive(false);
             listPackItem.Add(pack);
             Debug.Log("END PACK ITEMS");
@@ -453,6 +458,9 @@ public class GameData : MonoBehaviour
     {
         yield return StartCoroutine(PlayFabAuth.instance.GetStores(cataLog: "Card", storeId: "BS1"));
         yield return StartCoroutine(InitPack());
+        yield return StartCoroutine(PlayFabAuth.instance.GetDropTable());
+
+        
     }
 
     public IEnumerator LoadPack(GameObject parent)
@@ -465,7 +473,6 @@ public class GameData : MonoBehaviour
                 item.gameObject.SetActive(true);
                 item.transform.parent = parent.transform;
                 item.transform.localScale = new Vector3(1f, 1f, 1f);
-                print("PACK NAME: " + this.packName.ToString());
                 item.text_packName.text = item.ID.ToString();
             }
             Debug.Log("END LOAD PACK");

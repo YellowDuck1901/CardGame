@@ -1,7 +1,11 @@
+using Assets.GameComponent.UI.CreateDeck.UI.Script;
+using ExitGames.Client.Photon.StructWrapping;
+using PlayFab.ClientModels;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data.SqlTypes;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -48,6 +52,8 @@ public class UIManager : MonoBehaviour
     //Play scene
     [SerializeField] GameObject CollectionDeck_PlayScene;
     [SerializeField] GameObject SelectFrame;
+
+    [SerializeField] GameObject PopupPackDetailed;
     [Space(10)]
 
     /// <summary>
@@ -84,6 +90,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] Button ACT_RankedMode;
     [SerializeField] Button ACT_Play;
     [SerializeField] Button ACT_Buy;
+    [SerializeField] Button ACT_Cancel;
 
     [SerializeField] Button ACT_FindMatch;
     [SerializeField] Button ACT_AcceptMatch;
@@ -94,6 +101,7 @@ public class UIManager : MonoBehaviour
     [Space(10)]
     [Header("Scene State")]
     [Space(5)]
+
     /// <summary>
     /// Store state which scene is active
     /// </summary>
@@ -154,6 +162,13 @@ public class UIManager : MonoBehaviour
             createDeck.onClick.AddListener(() => TurnOnCreateDeckScene());
             back.onClick.AddListener(() => TurnOnBackScene());
             ACT_DeleteDeck.onClick.AddListener(() => StartCoroutine(CollectionManager.instance.DeleteDeck()));
+            ACT_Buy.onClick.AddListener(() =>
+            {
+                print("click to buy");
+                StartCoroutine(PlayFabAuth.instance.BuyPacks("Card", "BS1", GameData.instance.itemPurchaseRequests, "MC"));
+                PopupPackDetailed.SetActive(false);
+            });
+            ACT_Cancel.onClick.AddListener(() => PopupPackDetailed.SetActive(false));
 
 
             //ACT_NormalMode.onClick.AddListener(() => OnClickNormalMode());
@@ -318,7 +333,10 @@ public class UIManager : MonoBehaviour
                     isStore = turn;
                     foreach (GameObject obj in StoreScene)
                     {
-                        obj.SetActive(turn);
+                        if(obj.name != "Popup_PackDetail")
+                        {
+                            obj.SetActive(turn);
+                        }
                     }
                 }
          
@@ -408,6 +426,43 @@ public class UIManager : MonoBehaviour
         {
             TurnOn(SceneType.CollectionDecks, false);
         }
+    }
+
+    public void ShowPopupPackDetailed(PackItem item)
+    {
+        GameData.instance.itemPurchaseRequests.Clear();
+        GameData.instance.itemPurchaseRequests.Add(new PlayFab.ClientModels.ItemPurchaseRequest()
+        {
+            ItemId = item.ID, Quantity = 1
+        });
+        var popup = PopupPackDetailed.GetComponent<popupDetail>();
+        PopupPackDetailed.SetActive(true);
+        print("show popup");
+        print("GameData.instance.listPackData: " + GameData.instance.listPackData.Count);
+        var packData = GameData.instance.listPackData.Find(i => i.id == item.ID);
+        Dictionary<string, int> dic = new Dictionary<string, int>();
+        foreach(var key in packData.dropTableId)
+        {
+            if (dic.ContainsKey(key))
+            {
+                dic[key]++;
+            }
+            else
+            {
+                dic.Add(key, 1);
+            }
+        }
+
+        print($"popup dic count: {dic.Count}");
+        popup.descriptionPack.text = string.Join("\n", dic.Select(x => $"{x.Key} : {x.Value}x"));
+        popup.descriptionPack.text += "\n";
+
+        print("droptableinfor count: " + GameData.instance.dropTableInforList.Count);
+        var matchingItems = GameData.instance.dropTableInforList.Where(x => dic.ContainsKey(x.id)); // get the items from the list that have the same id as the keys in dic
+        popup.descriptionPack.text += string.Join("\n", matchingItems.Select(item=> $"{item.id}: {item.ItemsToString()}" )); // append the items to the text
+        print("pack data items" + packData.cardItemsId.Count);
+
+        print("pack data items" + packData.cardItemsId.Count);
     }
 
     #region Switch Scene Function
@@ -656,5 +711,6 @@ public class UIManager : MonoBehaviour
         ///////////
     }
     #endregion
+
 
 }

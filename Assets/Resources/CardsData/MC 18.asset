@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC18
   <name>k__BackingField: The Mirror
-  <description>k__BackingField: 1
+  <description>k__BackingField: legend
   <cost>k__BackingField: 3
   hp: 3
   atk: 3
   material: {fileID: 2100000, guid: d39e6dafb4899214c8fedb545ed5c69b, type: 2}
+  rarityCard: 2

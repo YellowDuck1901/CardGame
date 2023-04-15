@@ -21,5 +21,6 @@ public class MonsterData : ScriptableObject, CardData
     public Material material;
 
     public static int idCounter;
+    public Rarity rarityCard;
  
 }

@@ -7,6 +7,13 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
+public enum Rarity
+{
+    Normal,
+    Elite,
+    Legendary,
+    Savior
+};
 public abstract class CardBase<T> : MonoBehaviourPun, IPunObservable where T : CardBase<T>
 {
     protected string _id;

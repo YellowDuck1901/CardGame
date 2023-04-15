@@ -5,19 +5,14 @@ using PlayFab;
 using PlayFab.ClientModels;
 using UnityEngine.UI;
 using TMPro;
-using Photon.Pun;
 using System;
-using PlayFab.EconomyModels;
-using Unity.VisualScripting;
 using System.Linq;
-using System.Data;
-using UnityEngine.Rendering.Universal;
-using Assets.GameComponent.UI.CreateDeck.UI.Script;
-using Photon.Pun.Demo.PunBasics;
+using PlayFab.ServerModels;
 
 public class PlayFabAuth : MonoBehaviour
 {
     public static PlayFabAuth instance;
+  
 
     [Header("Login")]
     [SerializeField] private TMP_InputField loginUsername;
@@ -32,9 +27,11 @@ public class PlayFabAuth : MonoBehaviour
     [SerializeField] private TMP_InputField RegEmail;
     [SerializeField] private TextMeshProUGUI RegMessage;
 
-
+    [Header("Recover")]
+    [SerializeField] private TMP_InputField RecoverEmail;
     public Button loginButton;
     public Button registerButton;
+    public Button Recovery;
 
     [Space(10f)]
     public MPManager mPManager;
@@ -59,7 +56,7 @@ public class PlayFabAuth : MonoBehaviour
     }
 
     #region orther
- 
+
     #endregion
 
     #region Login-Register
@@ -85,7 +82,10 @@ public class PlayFabAuth : MonoBehaviour
                 LoginMessage.text = error.ErrorMessage;
                 loginButton.interactable = true;
             }, null);
+    
     }
+    
+      
 
     public void Register()
     {
@@ -109,22 +109,45 @@ public class PlayFabAuth : MonoBehaviour
             error =>
             {
                 Debug.Log(error.GenerateErrorReport());
-                registerButton.interactable = true;
+                registerButton.interactable = true; ;
                 RegMessage.text = error.ErrorMessage;
             });
+       
     }
+
+    // new 
+      public void RecoverUser()
+    {
+       SendAccountRecoveryEmailRequest request = new SendAccountRecoveryEmailRequest
+        {
+          Email= RecoverEmail.text,
+          TitleId ="63D1C"
+        };
+        PlayFabClientAPI.SendAccountRecoveryEmail(request,
+            result =>
+            {
+                RegMessage.text = "Send mail success";
+            },
+            error =>
+            {
+                Debug.Log(error.GenerateErrorReport());
+                RegMessage.text = error.ErrorMessage;
+            });
+    }    
+      
+
     #endregion
 
     #region Set-Get Player Data (Title)
     public IEnumerator SetUserData(string key, string value)
     {
         bool IsApiExecuting = true;
-        PlayFabClientAPI.UpdateUserData(new UpdateUserDataRequest()
+        PlayFabClientAPI.UpdateUserData(new PlayFab.ClientModels.UpdateUserDataRequest()
         {
             Data = new Dictionary<string, string>() {
             {key, value},
         },
-            Permission = UserDataPermission.Public
+            Permission = PlayFab.ClientModels.UserDataPermission.Public
         },
         result =>
             {
@@ -144,7 +167,7 @@ public class PlayFabAuth : MonoBehaviour
     public IEnumerator GetUserData(string key, Action<string> action)
     {
         bool IsApiExecuting = true;
-        PlayFabClientAPI.GetUserData(new GetUserDataRequest()
+        PlayFabClientAPI.GetUserData(new PlayFab.ClientModels.GetUserDataRequest()
         {
         }, result =>
         {
@@ -178,7 +201,7 @@ public class PlayFabAuth : MonoBehaviour
     {
         bool IsApiExecuting = true;
 
-        GetUserInventoryRequest request = new GetUserInventoryRequest();
+        PlayFab.ClientModels.GetUserInventoryRequest request = new PlayFab.ClientModels.GetUserInventoryRequest();
         List<string> listCard = new List<string>();
         PlayFabClientAPI.GetUserInventory(request, result =>
         {
@@ -205,10 +228,10 @@ public class PlayFabAuth : MonoBehaviour
     public IEnumerator GetElo()
     {
         bool IsApiExecuting = true;
-        GetUserInventoryRequest request = new GetUserInventoryRequest() { };
+        PlayFab.ClientModels.GetUserInventoryRequest request = new PlayFab.ClientModels.GetUserInventoryRequest() { };
         PlayFabClientAPI.GetUserInventory(request, result =>
         {
-            ItemInstance item = result.Inventory.Single(a => a.CatalogVersion == "Reward" && a.ItemClass == "Elo");
+            PlayFab.ClientModels.ItemInstance item = result.Inventory.Single(a => a.CatalogVersion == "Reward" && a.ItemClass == "Elo");
             int elo = (int)item.RemainingUses;
             PlayerHomeScene.instance.Elo = elo;
             IsApiExecuting = false;
@@ -224,7 +247,7 @@ public class PlayFabAuth : MonoBehaviour
     public IEnumerator GetVirtualCurrency()
     {
         bool IsApiExecuting = true;
-        GetUserInventoryRequest request = new GetUserInventoryRequest();
+        PlayFab.ClientModels.GetUserInventoryRequest request = new PlayFab.ClientModels.GetUserInventoryRequest();
         PlayFabClientAPI.GetUserInventory(request, result =>
         {
             print("INVENTORY MONEY: " + result.VirtualCurrency["MC"]);
@@ -254,7 +277,7 @@ public class PlayFabAuth : MonoBehaviour
         PlayFabClientAPI.ExecuteCloudScript(request, OnExecuteSuccess, OnError);
     }
 
-    void OnExecuteSuccess(ExecuteCloudScriptResult result)
+    void OnExecuteSuccess(PlayFab.ClientModels.ExecuteCloudScriptResult result)
     {
         string str = result.FunctionResult.ToString();
     }
@@ -265,25 +288,72 @@ public class PlayFabAuth : MonoBehaviour
     }
 
     #endregion
- 
+
     public IEnumerator GetStores(string cataLog, string storeId)
     {
         bool IsApiExecuting = true;
         Debug.Log("START GET STORE");
-        List<StoreItem> storeItems = new();
-        List<Data_Pack> pack = new List<Data_Pack>();
-        GetStoreItemsRequest request = new GetStoreItemsRequest()
+        List<PlayFab.ClientModels.StoreItem> storeItems = new();
+        List<Data_Pack> packs = new List<Data_Pack>();
+
+        List<(string id, string name)> cards = new List<(string id, string name)>();
+
+        //GetStoreItemsRequest request = new GetStoreItemsRequest()
+        // {
+        //    CatalogVersion = "Card",
+        //    StoreId = "BS1"
+        //};
+        //test
+        PlayFabClientAPI.GetCatalogItems(new PlayFab.ClientModels.GetCatalogItemsRequest() { CatalogVersion = "Card" }, result =>
         {
-            CatalogVersion = "Card",
-            StoreId = "BS1"
-        };
-        PlayFabClientAPI.GetStoreItems(request, result =>
-        {
-            result.Store.ForEach(i =>
+            var catalogItem = result.Catalog;
+            foreach (var item in catalogItem)
             {
-                pack.Add(new Data_Pack(i.ItemId));
-            });
-            GameData.instance.listPackData = pack;
+
+                if (item.ItemClass == "Card")
+                {
+                    cards.Add((item.ItemId, item.DisplayName));
+                }
+                else if (item.ItemClass == "Bundle")
+                {
+                    //debug
+                    //if (item.Bundle != null)
+                    //{
+                    //    print(string.Join("=", new string[30]));
+                    //    item.Bundle.BundledItems.ForEach((x) => print($"BundledItems({item.Bundle.BundledItems.IndexOf(x)}): {x}"));
+                    //    item.Bundle.BundledResultTables.ForEach((x) => print($"BundledResultTables({item.Bundle.BundledResultTables.IndexOf(x)}): {x}"));
+                    //    print(string.Join("=", new string[30]));
+                    //}
+
+                    var pack = new Data_Pack(item.ItemId);
+                    //bundles.Add(new Data_Pack(item.ItemId));
+                    if (item.Bundle != null)
+                    {
+                        print($"Bundle name: {item.DisplayName}");
+                        //sell pack (random card) -> droptables
+                        if (item.Bundle.BundledResultTables != null)
+                        {
+                            foreach (var x in item.Bundle.BundledResultTables)
+                            {
+                                pack.dropTableId.Add(x);
+                                var dropTable = result.Catalog.FirstOrDefault(item => item.ItemId == x);
+                                //catalogItem.ForEach((x) => print($"catalogItem({catalogItem.IndexOf(x)}): {x.DisplayName ?? "null"}, id: {x.ItemId ?? "null"}, {x.Container.ItemContents.Count}"));
+                                print("bundle result table data: " + x);
+                            }
+                        }
+                        // sell card item
+                        foreach (var x in item.Bundle.BundledItems)
+                        {
+                            pack.cardItemsId.Add(x);
+                            print($"bundle({item.DisplayName}) add item data id : " + x);
+                        }
+                    }
+                    packs.Add(pack);
+                }
+                // Check if the item is a bundle
+            }
+            print("number List<Data_Pack>:" + packs.Count);
+            GameData.instance.listPackData = packs;
             IsApiExecuting = false;
         }, (error) =>
         {
@@ -291,12 +361,27 @@ public class PlayFabAuth : MonoBehaviour
             Debug.Log(error.GenerateErrorReport());
         });
 
+        //PlayFabClientAPI.GetStoreItems(request, result =>
+        //{
+        //    result.Store.ForEach(i =>
+        //    {
+        //        pack.Add(new Data_Pack(i.ItemId));
+        //    });
+        //    GameData.instance.listPackData = pack;
+        //    IsApiExecuting = false;
+        //}, (error) =>
+        //{
+        //    Debug.Log("Got error retrieving user data:");
+        //    Debug.Log(error.GenerateErrorReport());
+        //});
+
         yield return new WaitUntil(() => !IsApiExecuting);
 
     }
 
     private IEnumerator StartPurchases(string catalog, string storeId, List<ItemPurchaseRequest> itemPurchases, string currency)
     {
+        print("start purchase");
         bool IsApiExecuting = true;
         string orderID = default;
         string providerName = default;
@@ -324,6 +409,7 @@ public class PlayFabAuth : MonoBehaviour
 
     private IEnumerator DefinePayment(string orderID, string currency, string providerName)
     {
+        print("start define");
         bool IsApiExecuting = true;
         var request2 = new PayForPurchaseRequest()
         {
@@ -349,12 +435,14 @@ public class PlayFabAuth : MonoBehaviour
 
     private IEnumerator FinishPurchase(string orderID)
     {
+        print("start finish");
         bool IsApiExecuting = true;
         var request3 = new ConfirmPurchaseRequest() { OrderId = orderID };
         PlayFabClientAPI.ConfirmPurchase(request3, result =>
         {
-            //result.Items.ForEach(x => Debug.Log("NAME PACK: " + x.DisplayName));
+            result.Items.ForEach(x => Debug.Log("item name:  " + x.DisplayName));
             //get pack item id
+
             StartCoroutine(UIManager.instance.LoadVirtualMoney());
             IsApiExecuting = false;
         }, (error) =>
@@ -369,9 +457,50 @@ public class PlayFabAuth : MonoBehaviour
     }
     public IEnumerator BuyPacks(string catalog, string storeId, List<ItemPurchaseRequest> itemPurchases, string currency)
     {
+        print("start buy pack");
         yield return StartPurchases(catalog, storeId, itemPurchases, currency);
         yield return null;
 
+    }
+
+    
+    public IEnumerator GetDropTable()
+    {
+        GameData.instance.dropTableInforList.Clear();
+        bool IsApiExecuting = true;
+        var request = new GetRandomResultTablesRequest
+        {
+            TableIDs = new List<string>() { "Common", "Elite", "Legend", "Savior"}
+        };
+
+        // Call the method asynchronously and handle the result or error
+        PlayFabServerAPI.GetRandomResultTables(request, result =>
+        {
+            var tables = result.Tables;
+            foreach (var table in tables)
+            {
+                Console.WriteLine($"Table name: {table.Key}");
+                Console.WriteLine($"Table nodes: {table.Value.Nodes.Count}"); // node = item
+                var id = table.Key;
+                var items = table.Value.Nodes.ToDictionary(item => item.ResultItem, item => item.Weight);
+
+
+                GameData.instance.dropTableInforList.Add(new DropTableInfor()
+                {
+                    id = id,
+                    items = items
+                });
+            }
+            IsApiExecuting = false;
+            print("GameData.instance.dropTableInforList: " + GameData.instance.dropTableInforList.Count);
+            print("GetRandomResultTables Finished");
+        }, (error) =>
+        {
+            Debug.Log("Got error retrieving user data:");
+            Debug.Log(error.GenerateErrorReport());
+        });
+        print("End GetDropTable()");
+        yield return new WaitUntil(() => !IsApiExecuting);
     }
 }
 
