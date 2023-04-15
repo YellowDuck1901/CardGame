@@ -6,8 +6,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using UnityEngine;
+using static MatchManager.LogicManager;
 
-public abstract class CardBase<T> : MonoBehaviourPun, IPunObservable where T : CardBase<T>
+public abstract class CardBase : MonoBehaviourPun, IPunObservable 
 {
     protected string _id;
     protected string _name;
@@ -18,6 +19,10 @@ public abstract class CardBase<T> : MonoBehaviourPun, IPunObservable where T : C
     protected Material _avartar;
     protected bool _forcusable;
     protected bool _isFocus;
+    protected Side _side;
+    protected List<Logic> _listLogic;
+
+
     // UICardBase<T> _ui;
     public delegate void OnNameChange(string name);
     public abstract event OnNameChange onNameChange;
@@ -70,6 +75,16 @@ public abstract class CardBase<T> : MonoBehaviourPun, IPunObservable where T : C
     }
 
     public abstract CardPosition Position
+    {
+        get; set;
+    }
+
+    public abstract Side Side
+    {
+        get; set;
+    }
+
+    public abstract List<Logic> ListLogic
     {
         get; set;
     }

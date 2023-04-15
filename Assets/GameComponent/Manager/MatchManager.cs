@@ -11,11 +11,14 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Runtime.ConstrainedExecution;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.SocialPlatforms;
 using UnityEngine.UI;
+using UnityEngine.UIElements;
 using static Cinemachine.CinemachineTriggerAction.ActionSettings;
 using static K_Player;
 using static MatchManager;
@@ -25,9 +28,14 @@ public enum WinCondition
     None, EnemyLoseAllHp
 }
 
+public enum Side
+{
+    You, Opposite
+}
 
 
-public class MatchManager  : MonoBehaviourPunCallbacks
+
+public class MatchManager : MonoBehaviourPunCallbacks
 {
     public static MatchManager instance;
 
@@ -75,13 +83,13 @@ public class MatchManager  : MonoBehaviourPunCallbacks
     [SerializeField] int initialHP = 20;
 
     [Header("Red Side")]
-    public FightZone.FieldType typeActionRed;
+    public ZoneType typeActionRed;
     public List<FightZone> fightZonesRed;
     public List<SummonZone> summonZonesRed;
 
     [Space(20f)]
     [Header("Blue Side")]
-    public FightZone.FieldType typeActionBlue;
+    public ZoneType typeActionBlue;
     public List<FightZone> fightZonesBlue;
     public List<SummonZone> summonZonesBlue;
     #endregion
@@ -89,10 +97,12 @@ public class MatchManager  : MonoBehaviourPunCallbacks
     //use for find game object side in editor
     public string blueSideGameObjectName;
     public string redSideGameObjectName;
-    
-    //defind what side of local client side
-    public  string localPlayerSide;
 
+    //defind what side of local client side
+    public string localPlayerSide;
+    public string oppositePlayerSide;
+
+    public SelectManager select = new SelectManager();
     private void Awake()
     {
         //DontDestroyOnLoad(gameObject);
@@ -114,8 +124,8 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         redSideGameObjectName = redSide.name;
 
         //Register Function ObserverPattern
-        this.RegisterListener(EventID.OnMoveCardToSummonZone, param => OnMoveCardToSummonZone((string) param))   ;
-        this.RegisterListener(EventID.OnMoveCardToFightZone, param => OnMoveCardToFightZone((string) param));
+        this.RegisterListener(EventID.OnMoveCardToSummonZone, param => OnMoveCardToSummonZone((string)param));
+        this.RegisterListener(EventID.OnMoveCardToFightZone, param => OnMoveCardToFightZone((string)param));
 
 
         StartCoroutine(InitalGameProcess());
@@ -127,7 +137,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
 
     public void OnclickSwitchScene()
     {
-        
+
     }
 
     IEnumerator InitalGameProcess()
@@ -136,7 +146,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         yield return StartCoroutine(MiddleMatch());
         yield return StartCoroutine(EndMatch());
 
-     
+
     }
 
     #region Set Up Match Function
@@ -151,10 +161,13 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         if (localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
         {
             PhotonNetwork.Instantiate("CardPlayer", positionBlue, Quaternion.Euler(rotationBlue)).GetComponent<CardPlayer>();
+            oppositePlayerSide = K_Player.K_PlayerSide.Red;
         }
         else if (localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
         {
             PhotonNetwork.Instantiate("CardPlayer", positionRed, Quaternion.Euler(rotationRed)).GetComponent<CardPlayer>();
+            oppositePlayerSide = K_Player.K_PlayerSide.Blue;
+
         }
         yield return null;
     }
@@ -162,7 +175,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
     void SetUpField()
     {
         print("SetUpField");
-        
+
         foreach (SummonZone summonZone in summonZonesBlue)
         {
             summonZone.player = bluePlayer;
@@ -174,7 +187,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
             fightZone.player = bluePlayer;
             fightZone.matchManager = this;
         }
-        
+
         foreach (SummonZone summonZone in summonZonesRed)
         {
             summonZone.player = redPlayer;
@@ -229,7 +242,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         yield return StartCoroutine(UIMatchManager.instance.flipUI());
 
         //provide initial resource
-        yield return StartCoroutine(ProvideHP(initialHP,bluePlayer));
+        yield return StartCoroutine(ProvideHP(initialHP, bluePlayer));
         yield return StartCoroutine(ProvideHP(initialHP, redPlayer));
         yield return StartCoroutine(ProvideMP(initialMana, bluePlayer));
         yield return StartCoroutine(ProvideMP(initialMana, redPlayer));
@@ -245,7 +258,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
             yield return StartCoroutine(DrawPhase(5, redPlayer));
         }
         yield return new WaitForSeconds(3);
-       UIMatchManager.instance.TurnLoadingScene(false);
+        UIMatchManager.instance.TurnLoadingScene(false);
     }
 
     IEnumerator MiddleMatch()
@@ -301,8 +314,8 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         }
 
         //provide Mana
-        yield return StartCoroutine(ProvideMP( 1, bluePlayer));
-        yield return StartCoroutine(ProvideMP( 1, redPlayer));
+        yield return StartCoroutine(ProvideMP(1, bluePlayer));
+        yield return StartCoroutine(ProvideMP(1, redPlayer));
     }
 
     IEnumerator MiddleRound()
@@ -318,7 +331,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
     IEnumerator EndRound()
     {
         print("EndRound");
-     
+
         yield return null;
     }
     #endregion
@@ -353,7 +366,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
     /// <returns></returns>
     IEnumerator DrawPhase(int amount, CardPlayer player)
     {
-        object[] datas = new object[] {amount, player.photonView.ViewID};
+        object[] datas = new object[] { amount, player.photonView.ViewID };
         RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
         PhotonNetwork.RaiseEvent(RaiseEvent.DRAW_CARD_EVENT, datas, raiseEventOptions, SendOptions.SendUnreliable);
         yield return null;
@@ -369,7 +382,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
             rightAttackBlueSide = false;
             AttackZoneOpposite(fightZonesBlue, fightZonesRed);
 
-        }else if (redTriggerAttack)
+        } else if (redTriggerAttack)
         {
             redTriggerAttack = false;
             rightAttackRedSide = false;
@@ -419,7 +432,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
     {
         object[] datas = null;
         string playerSide = "";
-        switch (obj.Code){
+        switch (obj.Code) {
             case RaiseEvent.SKIP_ROUND:
                 {
                     print("Raise Event: SKIP_ROUND");
@@ -581,14 +594,14 @@ public class MatchManager  : MonoBehaviourPunCallbacks
             }
             else if (localPlayerSide.Equals(K_PlayerSide.Red))
             {
-               
+
             }
         }
         else if (isRedWin)
         {
             if (localPlayerSide.Equals(K_PlayerSide.Blue))
             {
-               
+
             }
             else if (localPlayerSide.Equals(K_PlayerSide.Red))
             {
@@ -604,7 +617,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
             }
         }
 
-        if(rewardID != "")
+        if (rewardID != "")
         {
             StartCoroutine(PlayFabAuth.instance.BuyPacks(catalog: "Reward", storeId: "BS1", new List<ItemPurchaseRequest>()
             {
@@ -615,11 +628,11 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         //set UI
         if (localPlayerSide.Equals(K_PlayerSide.Blue))
         {
-            yield return StartCoroutine(UIMatchManager.instance.setResultMatch(isBlueWin,isRanked,2));
+            yield return StartCoroutine(UIMatchManager.instance.setResultMatch(isBlueWin, isRanked, 2));
         }
         else if (localPlayerSide.Equals(K_PlayerSide.Red))
         {
-            yield return StartCoroutine(UIMatchManager.instance.setResultMatch(isRedWin, isRanked,2));
+            yield return StartCoroutine(UIMatchManager.instance.setResultMatch(isRedWin, isRanked, 2));
         }
 
         yield return null;
@@ -633,7 +646,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
             switch (winCondition)
             {
                 case WinCondition.EnemyLoseAllHp:
-                    if(redPlayer.hp.Number <= 0)
+                    if (redPlayer.hp.Number <= 0)
                     {
                         isBlueWin = true;
                         isRedWin = false;
@@ -647,13 +660,13 @@ public class MatchManager  : MonoBehaviourPunCallbacks
             }
         }
     }
-    void ChangeActionField(List<FightZone> actionFields, FightZone.FieldType fieldType)
+    void ChangeActionField(List<FightZone> actionFields, ZoneType fieldType)
     {
-        if (fightZonesRed[0].type != fieldType)
+        if (fightZonesRed[0].Type != fieldType)
         {
             foreach (FightZone actionField in actionFields)
             {
-                actionField.type = fieldType;
+                actionField.Type = fieldType;
             }
         }
     }
@@ -688,7 +701,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         }
 
         //set text turn 
-        if (localPlayerSide.Equals(turnPresent)){
+        if (localPlayerSide.Equals(turnPresent)) {
             UIMatchManager.instance.Turn = "Your Turn";
             UIMatchManager.instance.GetACT_SkipTurn.interactable = true;
         }
@@ -763,7 +776,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
                     int indexFightZone = fightZonesBlue.IndexOf(fightZone);
                     int indexSummonZone = indexFightZone;
                     SummonZone summonZone = summonZonesBlue.ElementAt(indexSummonZone);
-                    summonZone.RaiseMoveCardFromAttackFieldToSummonField(fightZone,fightZone.monsterCard);
+                    summonZone.RaiseMoveCardFromAttackFieldToSummonField(fightZone, fightZone.monsterCard);
 
                     //fightZone.monsterCard.MoveToSummonZone(fightZone,summonZonesBlue.ElementAt(indexSummonZone));
                 }
@@ -771,7 +784,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         }
         else if (playerSide.Equals(K_PlayerSide.Red))
         {
-            foreach(FightZone fightZone in fightZonesRed)
+            foreach (FightZone fightZone in fightZonesRed)
             {
                 if (fightZone.monsterCard != null && !fightZone.monsterCard.Position.Equals(CardPosition.InGraveyard))
                 {
@@ -786,9 +799,9 @@ public class MatchManager  : MonoBehaviourPunCallbacks
 
     void AttackZoneOpposite(List<FightZone> attackZones, List<FightZone> defenseZones)
     {
-        foreach(FightZone attackZone in attackZones)
+        foreach (FightZone attackZone in attackZones)
         {
-            if(attackZone.monsterCard != null)
+            if (attackZone.monsterCard != null)
             {
                 int indexAttackZone = attackZones.IndexOf(attackZone);
                 print("Monster Attack: " + indexAttackZone);
@@ -801,7 +814,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
                 if (monsterDefense != null)
                 {
                     print("Monster Defense: " + indexAttackZone);
-                   
+
                     monsterAttack.attack(monsterDefense);
                     monsterDefense.attack(monsterAttack);
                 }
@@ -813,7 +826,7 @@ public class MatchManager  : MonoBehaviourPunCallbacks
             }
         }
     }
-    
+
     void SetSkipAction()
     {
         UIMatchManager.instance.GetACT_SkipTurn.onClick.RemoveAllListeners();
@@ -903,4 +916,176 @@ public class MatchManager  : MonoBehaviourPunCallbacks
         print("OnConnectedToServer");
     }
     #endregion
+
+    
+
+    public class SelectManager
+    {
+        List<Logic> LogicPresent = new List<Logic>();
+
+        Logic DefaultSelectLogic = new CardTarget(Side.You,CardPosition.InHand);
+
+        public SelectManager()
+        {
+            LogicPresent.Add(DefaultSelectLogic);
+        }
+
+        public void Select(System.Object obj)
+        {
+            switch (obj) {
+                case CardBase card:
+                    ///Kiem tra logic present có cho nó click cái card ?ó k 
+                    break;
+                case ZoneBase zone:
+
+                    break;
+            }
+        }
+
+        public abstract class Logic
+        {
+
+        }
+
+        public abstract class Target : Logic
+        {
+            public abstract bool IsValid(System.Object target);
+            public abstract void Set(System.Object target);
+            public abstract void Delete(System.Object target);
+            public abstract void Replace(System.Object target);
+        }
+
+        public class CardTarget : Target
+        {
+            private CardBase _card;
+            private Side _selectSide;
+            private CardPosition _selectPosition;
+
+
+            #region Get Set
+            public CardBase Card 
+            { 
+                get { return _card; } 
+                set { _card = value; }
+            }
+
+            public Side SelectSide
+            {
+                get { return _selectSide; }
+                set { _selectSide = value; }
+            }
+
+            public CardPosition SelectPosition
+            {
+                get { return _selectPosition; }
+                set { _selectPosition = value; }
+            }
+
+
+            #endregion
+
+
+            public CardTarget(Side selectSide, CardPosition selectPosition)
+            {
+                _selectSide = selectSide;
+                _selectPosition = selectPosition;
+            }
+
+            public override bool IsValid(object target)
+            {
+                CardBase card = (CardBase)target;
+
+                if (card.Position.Equals(SelectPosition) && card.Side.Equals(SelectSide)) return true;
+                else return false;
+            }
+
+            public override void Set(object target)
+            {
+                CardBase card = (CardBase)target;
+                if (IsValid(card) && this.Card == null)
+                {
+                    this.Card = card;
+
+                }
+            }
+
+            public override void Delete(object target)
+            {
+                CardBase card = (CardBase)target;
+                if (this.Card != null) this.Card = null;
+            }
+
+            public override void Replace(object target)
+            {
+                CardBase card = (CardBase)target;
+                if (IsValid(card)) this.Card = card;
+            }
+
+        }
+
+        public class ZoneTarget: Target
+        {
+            private ZoneBase _zone;
+            private Side _selectSide;
+            private ZoneType _selectZone;
+
+            #region GET SET
+            public ZoneBase Zone
+            {
+                get { return _zone; }
+                set { _zone = value; }
+            }
+
+            public Side SelectSide
+            {
+                get { return _selectSide; }
+                set { _selectSide = value; }
+            }
+
+            public ZoneType SelectZone
+            {
+                get { return _selectZone; }
+                set { _selectZone = value; }
+            }
+
+
+            #endregion
+
+
+            public ZoneTarget(Side selectSide, ZoneType selectZone)
+            {
+                _selectSide = selectSide;
+                _selectZone = selectZone;
+            }
+
+            public override bool IsValid(object target)
+            {
+                ZoneBase zone = (ZoneBase)target;
+
+                if (zone.Type.Equals(SelectZone) && zone.Side.Equals(SelectSide)) return true;
+                else return false;
+            }
+
+            public override void Set(object target)
+            {
+                ZoneBase zone = (ZoneBase)target;
+
+                if (IsValid(zone) && this.Zone == null) this.Zone = zone;
+            }
+
+            public override void Delete(object target)
+            {
+                ZoneBase zone = (ZoneBase)target;
+
+                if (this.Zone != null) this.Zone = null;
+            }
+
+            public override void Replace(object target)
+            {
+                ZoneBase zone = (ZoneBase)target;
+                if (IsValid(zone)) this.Zone = zone;
+            }
+        }
+    }
+
 }

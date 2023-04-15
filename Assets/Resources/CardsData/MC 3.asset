@@ -19,3 +19,13 @@ MonoBehaviour:
   hp: 1
   atk: 0
   material: {fileID: 2100000, guid: 86b4247ef8224214e869afe1436ee3c9, type: 2}
+  Logic:
+  - Condition:
+    - {fileID: 0}
+    Result:
+    - type: 0
+      summon: 0
+  - Condition: []
+    Result: []
+  - Condition: []
+    Result: []
