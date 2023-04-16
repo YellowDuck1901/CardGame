@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using UnityEngine;
+using static EventGameHandler;
 
 public enum Rarity
 {
@@ -14,7 +15,7 @@ public enum Rarity
     Legendary,
     Savior
 };
-public abstract class CardBase<T> : MonoBehaviourPun, IPunObservable where T : CardBase<T>
+public abstract class CardBase : MonoBehaviourPun, IPunObservable
 {
     protected string _id;
     protected string _name;
@@ -26,25 +27,13 @@ public abstract class CardBase<T> : MonoBehaviourPun, IPunObservable where T : C
     protected bool _forcusable;
     protected bool _isFocus;
     // UICardBase<T> _ui;
-    public delegate void OnNameChange(string name);
+    
     public abstract event OnNameChange onNameChange;
-
-    public delegate void OnCostChange(int cost);
     public abstract event OnCostChange onCostChange;
-
-    public delegate void OnDescriptionChange(string description);
     public abstract event OnDescriptionChange onDescriptionChange;
-
-    public delegate void OnPositionChange(CardPosition position);
     public abstract event OnPositionChange onPositionChange;
-
-    public delegate void OnSelectChange(bool value);
     public abstract event OnSelectChange onSelectChange;
-
-    public delegate void OnAvartarChange(Material material);
     public abstract event OnAvartarChange onAvartarChange;
-
-    public delegate void OnFocusChange(bool value);
     public abstract event OnFocusChange onFocusChange;
 
     public abstract string Id
@@ -83,7 +72,7 @@ public abstract class CardBase<T> : MonoBehaviourPun, IPunObservable where T : C
 
     public abstract Material Avartar { get; set; }
 
-    public abstract void Play();
+    public abstract void Play(MatchManager matchManager);
 
     public abstract void OnClick();
 

@@ -37,7 +37,7 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
             MonsterCard.onAvartarChange += updateAvatar;
             MonsterCard.onAttackChange += updateAttack;
             MonsterCard.onHpChange += updateHp;
-            MonsterCard.onSummon += summon;
+            //MonsterCard.onSummon += summon;
             MonsterCard.onMoveToFightZone += MoveToFightZone;
             MonsterCard.onMoveToSummonZone += MoveToSummonZone;
             MonsterCard.onMoveToGraveyard += MoveToGraveyard;

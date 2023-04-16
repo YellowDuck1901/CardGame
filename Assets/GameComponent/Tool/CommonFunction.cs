@@ -1,9 +1,13 @@
+using ExitGames.Client.Photon;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Data.SqlTypes;
+using Unity.VisualScripting;
 using UnityEngine;
+using static EventGameHandler;
 
-public static class CommonFunction 
+public static class CommonFunction
 {
     public static string getNewId()
     {
@@ -91,6 +95,68 @@ public static class ListExtensions
             T temp = list[i];
             list[i] = list[j];
             list[j] = temp;
+        }
+    }
+
+    public static dynamic GetData(this EventData obj)
+    {
+        object[] datas = (object[])obj.CustomData;
+        int zoneID;
+        int cardID;
+        string playerSide;
+        int fightZoneID;
+        int summonZoneID;
+        switch (obj.Code)
+        {
+            case RaiseEvent.DRAW_CARD_EVENT:
+                Console.WriteLine("Draw a card");
+                return new { };
+            case RaiseEvent.SET_DATA_MONSTER_EVENT:
+                Console.WriteLine("Set data monster");
+                return new { };
+
+            case RaiseEvent.SUMMON_MONSTER:
+                Console.WriteLine("Summon monster");
+                zoneID = (int)datas[0];
+                cardID = (int)datas[1];
+                playerSide = (string)datas[2];
+                return new { zoneID, cardID, playerSide };
+            case RaiseEvent.SKIP_ROUND:
+                Console.WriteLine("Skip round");
+                playerSide = (string)datas[0];
+
+                return new { playerSide };
+
+            case RaiseEvent.SWITCH_TURN:
+                Console.WriteLine("Switch turn");
+                return new { };
+
+            case RaiseEvent.MOVE_FIGHTZONE:
+                Console.WriteLine("Move fight zone");
+                return new { };
+
+            case RaiseEvent.MOVE_SUMMONZONE:
+                fightZoneID = (int)datas[0];
+                summonZoneID = (int)datas[1];
+                cardID = (int)datas[2];
+                playerSide = (string)datas[3];
+                Console.WriteLine("Move summon zone");
+                return new { fightZoneID, summonZoneID, cardID, playerSide };
+
+            case RaiseEvent.ATTACK:
+                Console.WriteLine("Attack");
+                playerSide = (string)datas[0];
+                return new { playerSide };
+
+            case RaiseEvent.DEFENSE:
+                Console.WriteLine("Defense");
+                playerSide = (string)datas[0];
+                return new { playerSide };
+
+            default:
+                Console.WriteLine("Invalid event");
+                return new { };
+
         }
     }
 }

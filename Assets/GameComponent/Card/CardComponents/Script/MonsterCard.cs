@@ -10,8 +10,9 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static EventGameHandler;
 
-public class MonsterCard : CardBase<MonsterCard>, IMonsterData
+public class MonsterCard : CardBase, IMonsterData
 {
     [Header("Reference Display")]
     private MonsterData _baseMonsterData;
@@ -154,27 +155,6 @@ public class MonsterCard : CardBase<MonsterCard>, IMonsterData
     #endregion
 
     #region Raise Event
-    public delegate void OnAttactChange(int value);
-    public event OnAttactChange onAttackChange;
-
-    public delegate void OnPlay();
-    public event OnPlay onPlay;
-
-    public delegate void OnSummon(SummonZone summonField);
-    public event OnSummon onSummon;
-
-    public delegate void OnHpChange(int value);
-    public event OnHpChange onHpChange;
-
-    public delegate void OnMoveToGraveyard();
-    public event OnMoveToGraveyard onMoveToGraveyard;
-
-    public delegate void OnMoveToFightZone(FightZone fightZone);
-    public event OnMoveToFightZone onMoveToFightZone;
-
-    public delegate void OnMoveToSummonZone(FightZone fightZone, SummonZone summonZone);
-    public event OnMoveToSummonZone onMoveToSummonZone;
-
     public override event OnNameChange onNameChange;
     public override event OnCostChange onCostChange;
     public override event OnDescriptionChange onDescriptionChange;
@@ -182,6 +162,16 @@ public class MonsterCard : CardBase<MonsterCard>, IMonsterData
     public override event OnSelectChange onSelectChange;
     public override event OnAvartarChange onAvartarChange;
     public override event OnFocusChange onFocusChange;
+    public event OnAttactChange onAttackChange;
+    public event OnPlay onPlay;
+    public event OnSummon onSummon;
+    public event OnHpChange onHpChange;
+    public event OnMoveToGraveyard onMoveToGraveyard;
+    public event OnMoveToFightZone onMoveToFightZone;
+    public event OnMoveToSummonZone onMoveToSummonZone;
+    public event OnSummonCard onSummonCard;
+
+    
 
     private void OnEnable()
     {
@@ -331,7 +321,7 @@ public class MonsterCard : CardBase<MonsterCard>, IMonsterData
         print(Hp);
     }
 
-    public override void Play()
+    public override void Play(MatchManager matchManager)
     {
         onPlay?.Invoke();
     }
@@ -341,7 +331,8 @@ public class MonsterCard : CardBase<MonsterCard>, IMonsterData
     public void Summon(SummonZone summonField)
     {
         IsSelected = false;
-        onSummon?.Invoke(summonField);
+        //onSummon?.Invoke(summonField);
+        
         //change card from hand to summon zone 
 
         //pay for cost
@@ -407,7 +398,7 @@ public class MonsterCard : CardBase<MonsterCard>, IMonsterData
         {
             print("Card On hand");
 
-            if (hand== null) hand= gameObject.GetComponentInParent<Hand>();
+            if (hand == null) hand = gameObject.GetComponentInParent<Hand>();
             print(IsSelected ? $"this {Name} have been selected" : $"this {Name} dosen't have been selected");
             if (!IsSelected)
             {
@@ -445,7 +436,7 @@ public class MonsterCard : CardBase<MonsterCard>, IMonsterData
             }
         }
     }
-    
+
     public override void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {
     }
