@@ -66,6 +66,7 @@ public class GameData : MonoBehaviour
 
     void Start()
     {
+   
     }
 
     public IEnumerator LoadingGameProcess()
