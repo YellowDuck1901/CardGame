@@ -1,5 +1,4 @@
 ﻿using JetBrains.Annotations;
-using Newtonsoft.Json;
 using Photon.Pun;
 using System;
 using System.Collections.Generic;
