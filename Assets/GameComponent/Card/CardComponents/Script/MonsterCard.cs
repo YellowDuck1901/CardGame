@@ -150,6 +150,19 @@ public class MonsterCard : CardBase<MonsterCard>, IMonsterData
         }
     }
 
+    public override CardOwner CardOwner
+    {
+        get { return _owner; }
+        set { _owner = value; }
+    }
+
+
+    public override CardType CardType
+    {
+        get { return _type; }
+        set { _type = value; }
+    }
+
 
     #endregion
 

@@ -2,11 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum CardPosition
-{
-    InDeck, InHand, InFightField, InSummonField, InGraveyard,
-}
-
 public interface  CardData
 {
     string id { get; set; }

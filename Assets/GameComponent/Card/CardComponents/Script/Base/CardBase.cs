@@ -13,17 +13,36 @@ public enum Rarity
     Legendary,
     Savior
 };
+
+public enum CardPosition
+{
+    InDeck, InHand, InFightField, InSummonField, InGraveyard,
+}
+
+public enum CardOwner
+{
+    You, Opponent
+}
+
+public enum CardType
+{
+    Monster, Spell
+}
+
 public abstract class CardBase<T> : MonoBehaviourPun, IPunObservable where T : CardBase<T>
 {
     protected string _id;
     protected string _name;
     protected string _description;
     protected int _cost;
-    protected CardPosition _position;
     protected bool _isSelected;
     protected Material _avartar;
     protected bool _forcusable;
     protected bool _isFocus;
+    protected CardPosition _position;
+    protected CardOwner _owner;
+    protected CardType _type;
+
     // UICardBase<T> _ui;
     public delegate void OnNameChange(string name);
     public abstract event OnNameChange onNameChange;
@@ -79,6 +98,10 @@ public abstract class CardBase<T> : MonoBehaviourPun, IPunObservable where T : C
     {
         get; set;
     }
+
+    public abstract CardOwner CardOwner { get; set; }
+
+    public abstract CardType CardType { get; set; }
 
     public abstract Material Avartar { get; set; }
 
