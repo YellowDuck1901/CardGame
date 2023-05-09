@@ -53,7 +53,6 @@ public class MPManager : MonoBehaviourPunCallbacks
     {
         PhotonNetwork.AutomaticallySyncScene = true;
         PhotonNetwork.GameVersion = gameVersion;
-
         PhotonNetwork.ConnectUsingSettings();
     }
 
