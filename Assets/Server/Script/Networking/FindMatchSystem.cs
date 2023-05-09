@@ -720,6 +720,7 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     public override void OnDisconnected(DisconnectCause cause)
     {
         Debug.Log("Player logged out: " + cause.ToString());
+        StartCoroutine(PlayFabAuth.instance.SetUserData("DeviceUniqueIdentifier", "Notyet"));
         // Th?c hi?n các tác v? khác t?i ?ây
     }
     #endregion
