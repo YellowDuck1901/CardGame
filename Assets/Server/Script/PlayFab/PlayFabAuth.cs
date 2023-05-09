@@ -535,9 +535,10 @@ public class PlayFabAuth : MonoBehaviour
             else
             {
                 string data = result.Data["DeviceUniqueIdentifier"].Value;
-                if(data.Equals(ID))
+                if(data.Equals("Notyet") ||data.Equals(ID))
                 {
                     //true
+                    StartCoroutine(SetUserData("DeviceUniqueIdentifier", DeviceUniqueIdentifier));
 
                     //account found 
                     isAuthenticated = true;

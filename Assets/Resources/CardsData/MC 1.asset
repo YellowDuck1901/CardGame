@@ -21,18 +21,16 @@ MonoBehaviour:
   material: {fileID: 2100000, guid: 4fd113887b2378b428799dc93a5c6575, type: 2}
   rarityCard: 0
   LogicCard:
-  - rid: 52090899005177856
+  - rid: 1838654047273091073
   references:
     version: 2
     RefIds:
-    - rid: 52090899005177856
-      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 1838654047273091073
+      type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Do:
-        - rid: 52090899005177857
-    - rid: 52090899005177857
-      type: {class: TriggerWithSpecificCondition, ns: Assets.GameComponent.Card.Logic.ConditionTrigger.Orther,
-        asm: Assembly-CSharp}
-      data:
-        Do: []
+        - rid: -2
+        - rid: -2
