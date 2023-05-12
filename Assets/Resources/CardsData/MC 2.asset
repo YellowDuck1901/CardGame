@@ -19,3 +19,29 @@ MonoBehaviour:
   hp: 3
   atk: 4
   material: {fileID: 2100000, guid: 2aeba01b80d53af4f8ce0c36f47a188d, type: 2}
+  rarityCard: 0
+  LogicCard:
+  - rid: 52091056060104704
+  references:
+    version: 2
+    RefIds:
+    - rid: 52091056060104704
+      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Do:
+        - rid: 52091056060104705
+    - rid: 52091056060104705
+      type: {class: SelectCard, ns: Assets.GameComponent.Card.LogicCard.ListLogic.PlayerAction,
+        asm: Assembly-CSharp}
+      data:
+        owner: 0
+        cardPosition: 1
+        cardType: 0
+        Logic:
+        - rid: 52091056060104706
+    - rid: 52091056060104706
+      type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
+        asm: Assembly-CSharp}
+      data:
+        number: -34

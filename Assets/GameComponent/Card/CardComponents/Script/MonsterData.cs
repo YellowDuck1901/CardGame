@@ -1,4 +1,5 @@
 
+using Assets.GameComponent.Card.LogicCard;
 using UnityEngine;
 
 [System.Serializable]
@@ -21,6 +22,10 @@ public class MonsterData : ScriptableObject, CardData
     public Material material;
 
     public static int idCounter;
+
     public Rarity rarityCard;
- 
+
+    [SerializeReference]
+    [SRLogicCard(typeof(AbstractCondition))]
+    public AbstractCondition[] LogicCard;
 }

@@ -152,7 +152,19 @@ public class MonsterCard : CardBase, IMonsterData
         }
     }
 
-    public override bool IsSelectAble { get => _isSelectable; set => _isSelectable = value; }
+    public override CardOwner CardOwner
+    {
+        get { return _owner; }
+        set { _owner = value; }
+    }
+
+
+    public override CardType CardType
+    {
+        get { return _type; }
+        set { _type = value; }
+    }
+
 
 
     #endregion

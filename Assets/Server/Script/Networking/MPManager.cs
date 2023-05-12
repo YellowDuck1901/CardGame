@@ -14,8 +14,6 @@ public class MPManager : MonoBehaviourPunCallbacks
 
     public TextMeshProUGUI connectionState;
 
-    public PlayFabAuth auth;
-
     public GameObject[] disableOnConnected;
     public GameObject[] enableOnConnected;
     public GameObject[] disableOnJoinRoom;
@@ -53,7 +51,6 @@ public class MPManager : MonoBehaviourPunCallbacks
     {
         PhotonNetwork.AutomaticallySyncScene = true;
         PhotonNetwork.GameVersion = gameVersion;
-
         PhotonNetwork.ConnectUsingSettings();
     }
 

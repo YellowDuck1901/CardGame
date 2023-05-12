@@ -8,6 +8,8 @@ using TMPro;
 using System;
 using System.Linq;
 using PlayFab.ServerModels;
+using static UnityEngine.Rendering.DebugUI;
+using System.Runtime.Remoting.Metadata.W3cXsd2001;
 
 public class PlayFabAuth : MonoBehaviour
 {
@@ -29,9 +31,9 @@ public class PlayFabAuth : MonoBehaviour
 
     [Header("Recover")]
     [SerializeField] private TMP_InputField RecoverEmail;
-    public Button loginButton;
-    public Button registerButton;
-    public Button Recovery;
+    //public Button loginButton;
+    //public Button registerButton;
+    //public Button Recovery;
 
     [Space(10f)]
     public MPManager mPManager;
@@ -69,18 +71,17 @@ public class PlayFabAuth : MonoBehaviour
         PlayFabClientAPI.LoginWithPlayFab(loginRequest,
             result =>
             {
-                //account found 
-                isAuthenticated = true;
+                StartCoroutine(CheckIfSessionIsStillValid(DeviceUniqueIdentifier));
 
-                //connect
-                mPManager.ConnectToMaster();
+
+          
             },
             error =>
             {
                 Debug.Log(error.GenerateErrorReport());
                 isAuthenticated = false;
                 LoginMessage.text = error.ErrorMessage;
-                loginButton.interactable = true;
+             //   loginButton.interactable = true;
             }, null);
     
     }
@@ -109,7 +110,7 @@ public class PlayFabAuth : MonoBehaviour
             error =>
             {
                 Debug.Log(error.GenerateErrorReport());
-                registerButton.interactable = true; ;
+              //  registerButton.interactable = true; ;
                 RegMessage.text = error.ErrorMessage;
             });
        
@@ -501,5 +502,68 @@ public class PlayFabAuth : MonoBehaviour
         print("End GetDropTable()");
         yield return new WaitUntil(() => !IsApiExecuting);
     }
+
+    public static string DeviceUniqueIdentifier
+    {
+        get
+        {
+            var deviceId = "";
+            deviceId = SystemInfo.deviceUniqueIdentifier;
+            return deviceId;
+        }
+        
+    }
+    IEnumerator CheckIfSessionIsStillValid(string ID)
+    {
+        bool IsApiExecuting = true;
+        PlayFabClientAPI.GetUserData(new PlayFab.ClientModels.GetUserDataRequest()
+        {
+        }, result =>
+        {
+            Debug.Log("Got user data:");
+            if (result.Data == null || !result.Data.ContainsKey("DeviceUniqueIdentifier"))
+            {
+                //true
+                StartCoroutine(SetUserData("DeviceUniqueIdentifier", DeviceUniqueIdentifier));
+
+                //account found 
+                isAuthenticated = true;
+
+                //connect
+                mPManager.ConnectToMaster();
+            }
+            else
+            {
+                string data = result.Data["DeviceUniqueIdentifier"].Value;
+                if(data.Equals("Notyet") ||data.Equals(ID))
+                {
+                    //true
+                    StartCoroutine(SetUserData("DeviceUniqueIdentifier", DeviceUniqueIdentifier));
+
+                    //account found 
+                    isAuthenticated = true;
+
+                    //connect
+                    mPManager.ConnectToMaster();
+                }
+                else
+                {
+                    //false
+                }
+            }
+
+            IsApiExecuting = false;
+
+        }, (error) =>
+        {
+            Debug.Log("Got error retrieving user data:");
+            Debug.Log(error.GenerateErrorReport());
+        });
+
+        yield return new WaitUntil(() => !IsApiExecuting);
+
+    }
+
+
 }
 

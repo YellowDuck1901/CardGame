@@ -711,9 +711,20 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
     {
         Debug.Log("OnPlayerPropertiesUpdate()");
     }
+
+    public void OnClickLogoutButton()
+    {
+        PhotonNetwork.Disconnect();
+    }
+
+    public override void OnDisconnected(DisconnectCause cause)
+    {
+        Debug.Log("Player logged out: " + cause.ToString());
+        StartCoroutine(PlayFabAuth.instance.SetUserData("DeviceUniqueIdentifier", "Notyet"));
+        // Th?c hi?n các tác v? khác t?i ?ây
+    }
     #endregion
 }
-
 public static class K_Room
 {
     public static readonly string Key = "ROOM";
@@ -758,4 +769,5 @@ public static class K_Player
         public static readonly string DeclineMatch = "DECLINE";
     }
 
+   
 }
