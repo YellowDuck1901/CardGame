@@ -1,4 +1,6 @@
 ﻿using Assets.GameComponent.Card.Logic;
+using Assets.GameComponent.Card.Logic.TargetObject;
+using Assets.GameComponent.Card.LogicCard.ListLogic.PlayerAction;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -13,8 +15,8 @@ namespace Assets.GameComponent.Card.LogicCard
     public abstract class AbstractCondition : AbstractData
     {
         [SerializeReference]
-        [SRLogicCard(typeof(AbstractData))]
-        public List<AbstractData> Do;
+        [SRLogicCard(typeof(AbstractTargetObject))]
+        public List<AbstractData> Target;
 
     }
 }

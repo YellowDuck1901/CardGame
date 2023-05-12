@@ -8,31 +8,31 @@ using UnityEngine;
 
 namespace Assets.GameComponent.Card.LogicCard.ListLogic.PlayerAction
 {
-    [SRName("Logic/PlayerAction/Select")]
-    public class SelectCard : AbstractAction
-    {
+    //[SRName("Logic/PlayerAction/Select")]
+    //public class SelectCard : AbstractAction
+    //{
         
-        public List<SelectObject> Select;
+    //    public List<SelectObject> Select;
 
         
-        //[Space(10)]
-        //[SerializeReference]
-        //[SRLogicCard(typeof(AbstractEffect))]
-        //public List<AbstractEffect> Logic;
+    //    //[Space(10)]
+    //    //[SerializeReference]
+    //    //[SRLogicCard(typeof(AbstractEffect))]
+    //    //public List<AbstractEffect> Logic;
 
-    }
+    //}
 
-    [Serializable]
-    public class SelectObject
-    {
-        public CardOwner owner;
+    //[Serializable]
+    //public class SelectObject
+    //{
+    //    public CardOwner owner;
 
-        public CardPosition cardPosition;
+    //    public CardPosition cardPosition;
 
-        public CardType cardType;
+    //    public CardType cardType;
 
-        [SerializeReference]
-        [SRLogicCard(typeof(AbstractEffect))]
-        public List<AbstractEffect> Logic;
-    }
+    //    [SerializeReference]
+    //    [SRLogicCard(typeof(AbstractEffect))]
+    //    public List<AbstractEffect> Logic;
+    //}
 }

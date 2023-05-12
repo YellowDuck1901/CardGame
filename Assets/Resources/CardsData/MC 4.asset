@@ -19,3 +19,20 @@ MonoBehaviour:
   hp: 4
   atk: 5
   material: {fileID: 2100000, guid: 10d65a113659ac948b19762a3548af1e, type: 2}
+  rarityCard: 0
+  LogicCard:
+  - rid: 1838654194350292995
+  references:
+    version: 2
+    RefIds:
+    - rid: 1838654194350292995
+      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Target:
+        - rid: 1838654194350292997
+    - rid: 1838654194350292997
+      type: {class: AllMonsterCardInField, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        Logic: []

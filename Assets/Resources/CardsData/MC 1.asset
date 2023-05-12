@@ -21,26 +21,18 @@ MonoBehaviour:
   material: {fileID: 2100000, guid: 4fd113887b2378b428799dc93a5c6575, type: 2}
   rarityCard: 0
   LogicCard:
-  - rid: 1838654047273091073
+  - rid: 1838654194350292993
   references:
     version: 2
     RefIds:
-    - rid: 1838654047273091073
-      type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+    - rid: 1838654194350292993
+      type: {class: OpponentTurn, ns: Assets.GameComponent.Card.Logic.ConditionTrigger.Turn,
         asm: Assembly-CSharp}
       data:
-        Do:
-        - rid: 1838654194350292992
-    - rid: 1838654194350292992
-      type: {class: SelectCard, ns: Assets.GameComponent.Card.LogicCard.ListLogic.PlayerAction,
+        Target:
+        - rid: 1838654194350292994
+    - rid: 1838654194350292994
+      type: {class: SelectCard, ns: Assets.GameComponent.Card.Logic.TargetObject,
         asm: Assembly-CSharp}
       data:
-        Select:
-        - owner: 0
-          cardPosition: 0
-          cardType: 0
-          Logic: []
-        - owner: 0
-          cardPosition: 0
-          cardType: 0
-          Logic: []
+        Select: []
