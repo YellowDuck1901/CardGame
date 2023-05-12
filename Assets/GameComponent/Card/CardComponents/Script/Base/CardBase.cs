@@ -31,7 +31,7 @@ public enum CardType
     Monster, Spell
 }
 
-public abstract class CardBase<T> : MonoBehaviourPun, IPunObservable where T : CardBase<T>
+public abstract class CardBase : MonoBehaviourPun, IPunObservable
 {
     protected string _id;
     protected string _name;

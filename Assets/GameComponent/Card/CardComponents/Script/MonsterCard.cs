@@ -165,6 +165,18 @@ public class MonsterCard : CardBase, IMonsterData
         set { _type = value; }
     }
 
+    public override bool IsSelectAble
+    {
+        get
+        {
+            return _isSelectable;
+        }
+        set
+        {
+            _isSelectable = value;
+        }
+    }
+
 
 
     #endregion

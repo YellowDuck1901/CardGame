@@ -11,20 +11,26 @@ namespace Assets.GameComponent.Card.LogicCard.ListLogic.PlayerAction
     [SRName("Logic/PlayerAction/Select")]
     public class SelectCard : AbstractAction
     {
+        [Serializable]
+        class SelectObject
+        {
+            public CardOwner owner;
 
-        public CardOwner owner;
+            public CardPosition cardPosition;
 
-        public CardPosition cardPosition;
+            public CardType cardType;
 
-        public CardType cardType;
+            [SerializeReference]
+            [SRLogicCard(typeof(AbstractEffect))]
+            public List<AbstractEffect> Logic;
+        }
+        [SerializeReference]
+        List<SelectObject> Select;
 
         //[Space(10)]
         //[SerializeReference]
         //[SRLogicCard(typeof(AbstractEffect))]
         //public List<AbstractEffect> Logic;
 
-        [SerializeReference]
-        [SRLogicCard(typeof(AbstractEffect))]
-        public List<AbstractEffect> Logic;
     }
 }
