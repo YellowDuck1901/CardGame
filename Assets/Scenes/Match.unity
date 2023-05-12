@@ -106,7 +106,7 @@ NavMeshSettings:
   serializedVersion: 2
   m_ObjectHideFlags: 0
   m_BuildSettings:
-    serializedVersion: 2
+    serializedVersion: 3
     agentTypeID: 0
     agentRadius: 0.5
     agentHeight: 2
@@ -119,7 +119,7 @@ NavMeshSettings:
     cellSize: 0.16666667
     manualTileSize: 0
     tileSize: 256
-    accuratePlacement: 0
+    buildHeightMesh: 0
     maxJobWorkers: 0
     preserveTilesOutsideBounds: 0
     debug:
@@ -170,14 +170,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Version: 1
+  m_Version: 3
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
   m_LightLayerMask: 1
+  m_RenderingLayers: 1
   m_CustomShadowLayers: 0
   m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 1
 --- !u!108 &27979210
 Light:
   m_ObjectHideFlags: 0
@@ -245,6 +248,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 1270255232}
     m_Modifications:
     - target: {fileID: 4423850430039188731, guid: 45d398424904f054b81d51a65faa96ad,
@@ -318,6 +322,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 45d398424904f054b81d51a65faa96ad, type: 3}
 --- !u!4 &29744075 stripped
 Transform:
@@ -417,6 +424,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 195264035}
     m_Modifications:
     - target: {fileID: 4423850430039188731, guid: 45d398424904f054b81d51a65faa96ad,
@@ -500,6 +508,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 45d398424904f054b81d51a65faa96ad, type: 3}
 --- !u!114 &116876374 stripped
 MonoBehaviour:
@@ -518,6 +529,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 1452903288}
     m_Modifications:
     - target: {fileID: 5837604855671319748, guid: e8786cb628c95c643a6820954d950b43,
@@ -586,6 +598,9 @@ PrefabInstance:
       value: FightZone_2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e8786cb628c95c643a6820954d950b43, type: 3}
 --- !u!4 &192900758 stripped
 Transform:
@@ -683,6 +698,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 1452903288}
     m_Modifications:
     - target: {fileID: 5837604855671319748, guid: e8786cb628c95c643a6820954d950b43,
@@ -751,6 +767,9 @@ PrefabInstance:
       value: FightZone_4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e8786cb628c95c643a6820954d950b43, type: 3}
 --- !u!1 &287151548
 GameObject:
@@ -822,6 +841,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 95774742}
     m_Modifications:
     - target: {fileID: 4845444955522162688, guid: e8786cb628c95c643a6820954d950b43,
@@ -895,6 +915,9 @@ PrefabInstance:
       value: FightZone_3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e8786cb628c95c643a6820954d950b43, type: 3}
 --- !u!114 &315718451 stripped
 MonoBehaviour:
@@ -983,6 +1006,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 1452903288}
     m_Modifications:
     - target: {fileID: 5837604855671319748, guid: e8786cb628c95c643a6820954d950b43,
@@ -1051,6 +1075,9 @@ PrefabInstance:
       value: FightZone_3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e8786cb628c95c643a6820954d950b43, type: 3}
 --- !u!1 &520393012
 GameObject:
@@ -1278,6 +1305,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -9204847116604271908, guid: 5b70d807b0247d44ca57d89d054e4924,
@@ -1571,6 +1599,13 @@ PrefabInstance:
       value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5b70d807b0247d44ca57d89d054e4924,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 702355333}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5b70d807b0247d44ca57d89d054e4924, type: 3}
 --- !u!4 &566650904 stripped
 Transform:
@@ -1583,6 +1618,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 195264035}
     m_Modifications:
     - target: {fileID: 4423850430039188731, guid: 45d398424904f054b81d51a65faa96ad,
@@ -1656,6 +1692,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 45d398424904f054b81d51a65faa96ad, type: 3}
 --- !u!114 &605991912 stripped
 MonoBehaviour:
@@ -1686,6 +1725,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 95774742}
     m_Modifications:
     - target: {fileID: 4845444955522162688, guid: e8786cb628c95c643a6820954d950b43,
@@ -1759,12 +1799,16 @@ PrefabInstance:
       value: FightZone_1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e8786cb628c95c643a6820954d950b43, type: 3}
 --- !u!1001 &685505986
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 1270255232}
     m_Modifications:
     - target: {fileID: 4423850430039188731, guid: 45d398424904f054b81d51a65faa96ad,
@@ -1848,6 +1892,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 45d398424904f054b81d51a65faa96ad, type: 3}
 --- !u!4 &685505987 stripped
 Transform:
@@ -1961,6 +2008,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 95774742}
     m_Modifications:
     - target: {fileID: 4845444955522162688, guid: e8786cb628c95c643a6820954d950b43,
@@ -2034,12 +2082,16 @@ PrefabInstance:
       value: FightZone_5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e8786cb628c95c643a6820954d950b43, type: 3}
 --- !u!1001 &718962029
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 1270255232}
     m_Modifications:
     - target: {fileID: 4423850430039188731, guid: 45d398424904f054b81d51a65faa96ad,
@@ -2113,6 +2165,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 45d398424904f054b81d51a65faa96ad, type: 3}
 --- !u!4 &718962030 stripped
 Transform:
@@ -2305,14 +2360,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Version: 1
+  m_Version: 3
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
   m_LightLayerMask: 1
+  m_RenderingLayers: 1
   m_CustomShadowLayers: 0
   m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 1
 --- !u!108 &783619111
 Light:
   m_ObjectHideFlags: 0
@@ -2413,6 +2471,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 1270255232}
     m_Modifications:
     - target: {fileID: 4423850430039188731, guid: 45d398424904f054b81d51a65faa96ad,
@@ -2486,6 +2545,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 45d398424904f054b81d51a65faa96ad, type: 3}
 --- !u!114 &847162441 stripped
 MonoBehaviour:
@@ -2534,6 +2596,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 195264035}
     m_Modifications:
     - target: {fileID: 4423850430039188731, guid: 45d398424904f054b81d51a65faa96ad,
@@ -2607,6 +2670,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 45d398424904f054b81d51a65faa96ad, type: 3}
 --- !u!114 &1098203343 stripped
 MonoBehaviour:
@@ -2631,6 +2697,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 1270255232}
     m_Modifications:
     - target: {fileID: 4423850430039188731, guid: 45d398424904f054b81d51a65faa96ad,
@@ -2704,6 +2771,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 45d398424904f054b81d51a65faa96ad, type: 3}
 --- !u!4 &1161592001 stripped
 Transform:
@@ -2994,14 +3064,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Version: 1
+  m_Version: 3
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
   m_LightLayerMask: 1
+  m_RenderingLayers: 1
   m_CustomShadowLayers: 0
   m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 1
 --- !u!108 &1269730585
 Light:
   m_ObjectHideFlags: 0
@@ -3148,6 +3221,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   redPlayer: {fileID: 0}
   bluePlayer: {fileID: 0}
+  currentPlayer: {fileID: 0}
   positionBlue: {x: 8, y: 40, z: -130}
   rotationBlue: {x: 0, y: 0, z: 0}
   positionRed: {x: 8, y: 40, z: 120}
@@ -3196,7 +3270,7 @@ MonoBehaviour:
   - {fileID: 1656526886}
   - {fileID: 881137527}
   summonZonesBlue:
-  - {fileID: 2082293461}
+  - {fileID: 29744076}
   - {fileID: 1951356874}
   - {fileID: 605991912}
   - {fileID: 116876374}
@@ -3381,6 +3455,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 95774742}
     m_Modifications:
     - target: {fileID: 4845444955522162688, guid: e8786cb628c95c643a6820954d950b43,
@@ -3454,7 +3529,54 @@ PrefabInstance:
       value: FightZone_4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e8786cb628c95c643a6820954d950b43, type: 3}
+--- !u!1 &1429927250
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1429927252}
+  - component: {fileID: 1429927251}
+  m_Layer: 0
+  m_Name: SelectManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1429927251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1429927250}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58a0f172d6069e646af5c28a1420d586, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!4 &1429927252
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1429927250}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 12.113739, y: -2.5404706, z: -5.1354027}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 12
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1448008273
 GameObject:
   m_ObjectHideFlags: 0
@@ -3572,14 +3694,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Version: 1
+  m_Version: 3
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
   m_LightLayerMask: 1
+  m_RenderingLayers: 1
   m_CustomShadowLayers: 0
   m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 1
 --- !u!108 &1480300208
 Light:
   m_ObjectHideFlags: 0
@@ -3738,9 +3863,19 @@ MonoBehaviour:
   m_Dithering: 0
   m_ClearDepth: 1
   m_AllowXRRendering: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
   m_RequiresDepthTexture: 0
   m_RequiresColorTexture: 0
   m_Version: 2
+  m_TaaSettings:
+    quality: 3
+    frameInfluence: 0.1
+    jitterScale: 1
+    mipBias: 0
+    varianceClampScale: 0.9
+    contrastAdaptiveSharpening: 0
 --- !u!81 &1486339707
 AudioListener:
   m_ObjectHideFlags: 0
@@ -3763,9 +3898,17 @@ Camera:
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
   m_SensorSize: {x: 36, y: 24}
   m_LensShift: {x: 0, y: 0}
-  m_FocalLength: 50
   m_NormalizedViewPortRect:
     serializedVersion: 2
     x: 0
@@ -3812,6 +3955,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 1452903288}
     m_Modifications:
     - target: {fileID: 5837604855671319748, guid: e8786cb628c95c643a6820954d950b43,
@@ -3880,6 +4024,9 @@ PrefabInstance:
       value: FightZone_5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e8786cb628c95c643a6820954d950b43, type: 3}
 --- !u!1 &1628692604
 GameObject:
@@ -4039,6 +4186,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 1452903288}
     m_Modifications:
     - target: {fileID: 5837604855671319748, guid: e8786cb628c95c643a6820954d950b43,
@@ -4107,6 +4255,9 @@ PrefabInstance:
       value: FightZone_1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e8786cb628c95c643a6820954d950b43, type: 3}
 --- !u!1 &1696569419
 GameObject:
@@ -4248,6 +4399,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 95774742}
     m_Modifications:
     - target: {fileID: 4845444955522162688, guid: e8786cb628c95c643a6820954d950b43,
@@ -4321,6 +4473,9 @@ PrefabInstance:
       value: FightZone_2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e8786cb628c95c643a6820954d950b43, type: 3}
 --- !u!1 &1718774861
 GameObject:
@@ -4521,6 +4676,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 195264035}
     m_Modifications:
     - target: {fileID: 4423850430039188731, guid: 45d398424904f054b81d51a65faa96ad,
@@ -4594,6 +4750,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 45d398424904f054b81d51a65faa96ad, type: 3}
 --- !u!114 &1951356874 stripped
 MonoBehaviour:
@@ -4695,7 +4854,9 @@ Canvas:
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
   m_AdditionalShaderChannelsFlag: 25
+  m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
@@ -4806,6 +4967,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 195264035}
     m_Modifications:
     - target: {fileID: 4423850430039188731, guid: 45d398424904f054b81d51a65faa96ad,
@@ -4879,19 +5041,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 45d398424904f054b81d51a65faa96ad, type: 3}
---- !u!114 &2082293461 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5839574457634228435, guid: 45d398424904f054b81d51a65faa96ad,
-    type: 3}
-  m_PrefabInstance: {fileID: 2082293460}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7667ee55ad663374098f90bfe120bac0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!4 &2118221085 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6261378033536986251, guid: 45d398424904f054b81d51a65faa96ad,

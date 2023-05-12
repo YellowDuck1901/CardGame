@@ -2,6 +2,7 @@
 using Photon.Pun;
 using System;
 using System.Collections.Generic;
+using System.Drawing.Printing;
 using System.Linq;
 using System.Text;
 using UnityEngine;
@@ -21,12 +22,13 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable
     protected string _description;
     protected int _cost;
     protected CardPosition _position;
+    protected bool _isSelectable;
     protected bool _isSelected;
     protected Material _avartar;
     protected bool _forcusable;
     protected bool _isFocus;
     // UICardBase<T> _ui;
-    
+
     public abstract event OnNameChange onNameChange;
     public abstract event OnCostChange onCostChange;
     public abstract event OnDescriptionChange onDescriptionChange;
@@ -48,6 +50,11 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable
         get; set;
     }
     public abstract int Cost
+    {
+        get; set;
+    }
+
+    public abstract bool IsSelectAble
     {
         get; set;
     }

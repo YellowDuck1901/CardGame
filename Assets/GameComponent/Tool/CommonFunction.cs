@@ -97,10 +97,10 @@ public static class ListExtensions
             list[j] = temp;
         }
     }
-
+    //c# extension
     public static dynamic GetData(this EventData obj)
     {
-        object[] datas = (object[])obj.CustomData;
+        object[] datas = obj.CustomData as object[];
         int zoneID;
         int cardID;
         string playerSide;

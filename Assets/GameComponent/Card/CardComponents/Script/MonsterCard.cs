@@ -1,3 +1,4 @@
+
 using Assets.GameComponent.Card.CardComponents.Script.UI;
 using Card;
 using ExitGames.Client.Photon;
@@ -151,6 +152,8 @@ public class MonsterCard : CardBase, IMonsterData
         }
     }
 
+    public override bool IsSelectAble { get => _isSelectable; set => _isSelectable = value; }
+
 
     #endregion
 
@@ -171,7 +174,7 @@ public class MonsterCard : CardBase, IMonsterData
     public event OnMoveToSummonZone onMoveToSummonZone;
     public event OnSummonCard onSummonCard;
 
-    
+
 
     private void OnEnable()
     {
@@ -331,12 +334,12 @@ public class MonsterCard : CardBase, IMonsterData
     public void Summon(SummonZone summonField)
     {
         IsSelected = false;
-        //onSummon?.Invoke(summonField);
-        
+        //onSummon?.Invoke(summonField, new ); // process in MatchManager
+
         //change card from hand to summon zone 
 
         //pay for cost
-        cardPlayer.mana.Number -= Cost;
+        //cardPlayer.mana.Number -= Cost; // process in MatchManager
 
         //reset skip turn
         MatchManager.instance.ResetSkipTurn();
@@ -394,47 +397,53 @@ public class MonsterCard : CardBase, IMonsterData
     public void SelectCard()
     {
         print("OnClickOnCard");
-        if (this.Position == CardPosition.InHand)
+        if (_isSelectable)
         {
-            print("Card On hand");
 
-            if (hand == null) hand = gameObject.GetComponentInParent<Hand>();
-            print(IsSelected ? $"this {Name} have been selected" : $"this {Name} dosen't have been selected");
-            if (!IsSelected)
+            if (this.Position == CardPosition.InHand)
             {
-                print("Card doesn't select yet");
-                var listMonsterCard = hand.getMonsterCardsInHand(); //get all monster card in hand
-                                                                    //var listUIMonsterCard = listSelect(a => (a.UI)).ToList();//Get UI list
+                print("Card On hand");
 
-                var cardSelected = listMonsterCard.SingleOrDefault(a => a.IsSelected == true);//TODO: select card selected-- this true on select 0ne //get card selected
-
-                if (cardSelected != null) //remove select
+                if (hand == null) hand = gameObject.GetComponentInParent<Hand>();
+                print(IsSelected ? $"this {Name} have been selected" : $"this {Name} dosen't have been selected");
+                if (!IsSelected)
                 {
-                    cardSelected.IsSelected = false;
-                    print($"Card {cardSelected.Name} be unselect");
-                }
-                this.IsSelected = true;
-            }
-            //else //bam lai mot lan nua thi no van focus nhung khong select la sai
-            //{
-            //    this.IsSelected = false;
-            //    print($"Card {Name} have been unselected");
-            //}
-        }
-        else if (Position == CardPosition.InSummonField || Position == CardPosition.InFightField)
-        {
-            Debug.Log("Select Card In Field");
+                    print("Card doesn't select yet");
+                    var listMonsterCard = hand.getMonsterCardsInHand(); //get all monster card in hand
+                                                                        //var listUIMonsterCard = listSelect(a => (a.UI)).ToList();//Get UI list
 
-            //check if in pharse atk or defense --> user can select card in summon field to move this in action file
-            if (!this.IsSelected)
-            {
-                this.IsSelected = true; //co the select nhieu monstercard trong 2 field nay 
+                    var cardSelected = listMonsterCard.SingleOrDefault(a => a.IsSelected == true);//TODO: select card selected-- this true on select 0ne //get card selected
+
+                    if (cardSelected != null) //remove select
+                    {
+                        cardSelected.IsSelected = false;
+                        print($"Card {cardSelected.Name} be unselect");
+                    }
+                    this.IsSelected = true;
+                }
+                //else //bam lai mot lan nua thi no van focus nhung khong select la sai
+                //{
+                //    this.IsSelected = false;
+                //    print($"Card {Name} have been unselected");
+                //}
             }
-            else
+            else if (Position == CardPosition.InSummonField || Position == CardPosition.InFightField)
             {
-                this.IsSelected = false;
+                Debug.Log("Select Card In Field");
+
+                //check if in pharse atk or defense --> user can select card in summon field to move this in action file
+                if (!this.IsSelected)
+                {
+                    this.IsSelected = true; //co the select nhieu monstercard trong 2 field nay 
+                }
+                else
+                {
+                    this.IsSelected = false;
+                }
             }
+            return;
         }
+        print($"{this.name} card can't be select");
     }
 
     public override void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)

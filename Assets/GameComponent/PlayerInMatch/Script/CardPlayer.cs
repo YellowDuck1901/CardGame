@@ -14,7 +14,7 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
     public HP hp;
     public Mana mana;
     public string side;
-    MatchManager matchManager;
+    public MatchManager matchManager;
 
     private void Awake()
     {

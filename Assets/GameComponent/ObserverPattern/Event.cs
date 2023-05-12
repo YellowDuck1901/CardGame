@@ -12,6 +12,7 @@ public enum EventID
     OnChangeNumberCardInDeck = 5,
     OnMoveCardToFightZone = 7,
     OnMoveCardToSummonZone = 8,
+    OnStartTurn = 9
     ////Match 
     //OnBeginMatch = 1,
     //OnMiddleMatch = 2,

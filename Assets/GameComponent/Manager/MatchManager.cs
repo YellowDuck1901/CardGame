@@ -1,3 +1,4 @@
+using Assets.GameComponent.Manager;
 using ExitGames.Client.Photon;
 using JetBrains.Annotations;
 using Photon.Pun;
@@ -35,6 +36,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
     public CardPlayer redPlayer;
     public CardPlayer bluePlayer;
+    public CardPlayer currentPlayer;
 
     public Vector3 positionBlue;
     public Vector3 rotationBlue;
@@ -119,7 +121,6 @@ public class MatchManager : MonoBehaviourPunCallbacks
         this.RegisterListener(EventID.OnMoveCardToSummonZone, param => OnMoveCardToSummonZone((string)param));
         this.RegisterListener(EventID.OnMoveCardToFightZone, param => OnMoveCardToFightZone((string)param));
 
-
         StartCoroutine(InitalGameProcess());
     }
 
@@ -180,6 +181,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
         {
             summonZone.player = redPlayer;
             summonZone.matchManager = this;
+            summonZone.OnSummonEvent += OnSummonCard;
         }
 
         foreach (FightZone fightZone in fightZonesRed)
@@ -343,6 +345,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
                 isRedSkip = false;
                 break;
             }
+
             yield return 0;
         }
     }
@@ -422,7 +425,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
     public bool OnSummonCard(SummonZone zone, SummonArgs args)
     {
         //player select card -> player select summon field -> invoke summon even
-        //[]TODO: check condition summon
+        //TODO: check condition summon
         //TODO: summon
         //TODO: raise even for oppoence player to update UI
         if (args.card == null && args.summonZone.isFill)
@@ -443,7 +446,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
         //move card from hand to summon fied
         OnClickSwitchTurn(); //switch turn 
         // ID zone, ID cardTarget
-        object[] datas = new object[] { photonView.ViewID, args.card.photonView.ViewID, zone.player.side };
+        object[] datas = new object[] { args.summonZone.photonView.ViewID, args.card.photonView.ViewID, zone.player.side };
+        print("MatchManager:450 >> args.summonZone.photonView.ViewID>>" + args.summonZone.photonView.ViewID);
         RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
         PhotonNetwork.RaiseEvent(RaiseEvent.SUMMON_MONSTER, datas, raiseEventOptions, SendOptions.SendUnreliable);
         return true;
@@ -516,15 +520,53 @@ public class MatchManager : MonoBehaviourPunCallbacks
                     break;
                 }
             case RaiseEvent.SUMMON_MONSTER:
-                //if (args.zoneID.Equals(photonView.ViewID))
-                //{
-                //    MonsterCard card = player.hand.getMonsterCardsInHand().Find(a => a.photonView.ViewID.Equals(args.cardID));
-                //    if (card != null)
-                //    {
-                //        card.Summon();
-                //    }
-                //}
-                break;
+                print("Raise Event: SUMMON_MONSTER");
+                {
+                    //debug
+                    print("turn present>>" + turnPresent);
+                    print("summon to args.zoneID>>" + args.zoneID);
+                    if (turnPresent.Equals(K_PlayerSide.Red))
+                    {
+                        summonZonesBlue.ForEach(item => print($"{summonZonesBlue.IndexOf(item)}: " + item.photonView.ViewID));
+                    }
+                    else
+                    {
+                        summonZonesRed.ForEach(item => print($"{summonZonesRed.IndexOf(item)}: " + item.photonView.ViewID));
+                    }
+                    //todo: bi nguoc
+                    var zoneRequest = turnPresent == K_PlayerSide.Red ? summonZonesBlue.Find(a => a.photonView.ViewID.Equals(args.zoneID)) : summonZonesRed.Find(a => a.photonView.ViewID.Equals(args.zoneID));
+
+                    if (zoneRequest != null)
+                    {
+                        MonsterCard card = zoneRequest.player.hand.getMonsterCardsInHand().Find(a => a.photonView.ViewID.Equals(args.cardID));
+
+                        if (card != null)
+                        {
+                            card.IsSelected = false;
+                            //change card from hand to summon zone 
+                            card.cardPlayer.hand.RemoveCardFormHand(card);
+                            card.cardPlayer.hand.SortPostionRotationCardInHand();
+                            card.Position = CardPosition.InSummonField;
+
+                            card.RemoveCardFormParentPresent();
+                            card.MoveCardIntoNewParent(zoneRequest.transform);
+
+                            zoneRequest.monsterCard = card;
+                            //reset skip turn
+                            ResetSkipTurn();
+                        }
+                        else
+                        {
+                            print("MathManager >> zoneRequest >> card >> null");
+                        }
+
+                    }
+                    else
+                    {
+                        print("MathManager >> zoneRequest >> null");
+                    }
+                    break;
+                }
         }
     }
     #endregion
@@ -716,10 +758,13 @@ public class MatchManager : MonoBehaviourPunCallbacks
             if (round % 2 == 0)
             {
                 turnPresent = K_PlayerSide.Red;
+                this.PostEvent(EventID.OnStartTurn, redPlayer);
             }
             else
             {
                 turnPresent = K_PlayerSide.Blue;
+                this.PostEvent(EventID.OnStartTurn, bluePlayer);
+
             }
         }
         else
@@ -728,13 +773,15 @@ public class MatchManager : MonoBehaviourPunCallbacks
             {
                 print("Switch Blue Turn");
                 turnPresent = K_PlayerSide.Blue;
-
+                this.PostEvent(EventID.OnStartTurn, bluePlayer);
             }
             else if (turnPresent.Equals(K_PlayerSide.Blue))
             {
                 print("Switch Red Turn");
                 turnPresent = K_PlayerSide.Red;
+                this.PostEvent(EventID.OnStartTurn, redPlayer);
             }
+            print($"switch turn to ({turnPresent})" + string.Join(">", new int[20]));
         }
 
         //set text turn 
@@ -816,7 +863,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
                     SummonZone summonZone = summonZonesBlue.ElementAt(indexSummonZone);
                     summonZone.RaiseMoveCardFromAttackFieldToSummonField(fightZone, fightZone.monsterCard);
 
-                    //fightZone.monsterCard.MoveToSummonZone(fightZone,summonZonesBlue.ElementAt(indexSummonZone));
+                    fightZone.monsterCard.MoveToSummonZone(fightZone, summonZonesBlue.ElementAt(indexSummonZone));
                 }
             }
         }
@@ -931,6 +978,12 @@ public class MatchManager : MonoBehaviourPunCallbacks
         {
             SetAttackAction();
         }
+    }
+    public CardPlayer getCurrenPlayer()
+    {
+        if (turnPresent == K_PlayerSide.Red) return redPlayer;
+
+        return bluePlayer;
     }
 
     public override void OnLeftRoom()

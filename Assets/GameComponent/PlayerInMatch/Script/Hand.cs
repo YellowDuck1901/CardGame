@@ -16,7 +16,7 @@ public class Hand : MonoBehaviourPun
     private int MaxholdNumber;
 
     [SerializeField]
-    private List<MonsterCard> monsterCardsInHand;
+    public List<MonsterCard> monsterCardsInHand;
 
     [SerializeField]
     private Deck deck;
