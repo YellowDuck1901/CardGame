@@ -24,8 +24,6 @@ namespace Assets.GameComponent.Card.Logic.TargetObject
 
         public CardType cardType;
 
-        [SerializeReference]
-        [SRLogicCard(typeof(AbstractEffect))]
-        public List<AbstractEffect> Logic;
+
     }
 }

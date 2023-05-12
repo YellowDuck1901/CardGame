@@ -35,4 +35,8 @@ MonoBehaviour:
       type: {class: SelectCard, ns: Assets.GameComponent.Card.Logic.TargetObject,
         asm: Assembly-CSharp}
       data:
-        Select: []
+        Logic: []
+        Select:
+        - owner: 0
+          cardPosition: 0
+          cardType: 0

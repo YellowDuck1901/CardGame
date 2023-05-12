@@ -11,6 +11,8 @@ namespace Assets.GameComponent.Card.Logic.TargetObject
     [Serializable]
     public abstract class AbstractTargetObject : AbstractData
     {
-       
+        [SerializeReference]
+        [SRLogicCard(typeof(AbstractEffect))]
+        public List<AbstractEffect> Logic;
     }
 }
