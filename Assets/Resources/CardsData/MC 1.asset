@@ -25,12 +25,22 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 1838654047273091073
       type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Do:
-        - rid: -2
-        - rid: -2
+        - rid: 1838654194350292992
+    - rid: 1838654194350292992
+      type: {class: SelectCard, ns: Assets.GameComponent.Card.LogicCard.ListLogic.PlayerAction,
+        asm: Assembly-CSharp}
+      data:
+        Select:
+        - owner: 0
+          cardPosition: 0
+          cardType: 0
+          Logic: []
+        - owner: 0
+          cardPosition: 0
+          cardType: 0
+          Logic: []

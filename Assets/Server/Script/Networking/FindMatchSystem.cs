@@ -768,6 +768,4 @@ public static class K_Player
         public static readonly string AcceptMatch = "ACCEPT";
         public static readonly string DeclineMatch = "DECLINE";
     }
-
-   
 }
