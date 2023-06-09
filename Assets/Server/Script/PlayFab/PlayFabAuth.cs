@@ -511,7 +511,7 @@ public class PlayFabAuth : MonoBehaviour
             deviceId = SystemInfo.deviceUniqueIdentifier;
             return deviceId;
         }
-        
+     
     }
     IEnumerator CheckIfSessionIsStillValid(string ID)
     {
@@ -565,5 +565,8 @@ public class PlayFabAuth : MonoBehaviour
     }
 
 
+
+    
 }
+
 
