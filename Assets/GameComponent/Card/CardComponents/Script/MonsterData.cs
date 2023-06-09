@@ -1,6 +1,10 @@
 
 using Assets.GameComponent.Card.LogicCard;
+using System;
+using System.Collections;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.Events;
 
 [System.Serializable]
 [CreateAssetMenu(fileName = "MC", menuName = "Scriptable Objects/MonsterCard", order = 1)]
@@ -27,5 +31,5 @@ public class MonsterData : ScriptableObject, CardData
 
     [SerializeReference]
     [SRLogicCard(typeof(AbstractCondition))]
-    public AbstractCondition[] LogicCard;
+    public AbstractCondition[] CardEffect;
 }

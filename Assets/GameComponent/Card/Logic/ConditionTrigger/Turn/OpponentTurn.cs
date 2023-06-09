@@ -9,7 +9,5 @@ using System.Threading.Tasks;
 namespace Assets.GameComponent.Card.Logic.ConditionTrigger.Turn
 {
     [SRName("Logic/ConditionTrigger/Turn/OpponentTurn")]
-    public class OpponentTurn : AbstractCondition
-    {
-    }
+    public class OpponentTurn : AbstractCondition { }
 }

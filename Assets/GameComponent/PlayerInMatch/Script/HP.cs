@@ -24,7 +24,7 @@ public class HP : MonoBehaviour
         {
             number = value;
             textMeshPro.text = "HP: " + number.ToString();
-            if(number <= 0)
+            if (number <= 0)
             {
                 MatchManager.instance.ResultMatch(WinCondition.EnemyLoseAllHp);
             }

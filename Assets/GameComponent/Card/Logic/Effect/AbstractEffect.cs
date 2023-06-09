@@ -12,6 +12,7 @@ namespace Assets.GameComponent.Card.LogicCard
     [Serializable]
     public abstract class AbstractEffect : AbstractData
     {
-        
+        public abstract void RevokeEffect(object register, MatchManager match);
+        public abstract void GainEffect(object register, EffectManager match);
     }
 }

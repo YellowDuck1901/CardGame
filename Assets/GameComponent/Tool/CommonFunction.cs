@@ -1,10 +1,20 @@
+using Assets.GameComponent.Card.Logic.TargetObject.Select;
+using Assets.GameComponent.Card.LogicCard;
+using Assets.GameComponent.Card.LogicCard.ListLogic.Effect;
 using ExitGames.Client.Photon;
+using Photon.Pun;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data.SqlTypes;
+using System.Diagnostics;
+using System.Linq;
+using System.Reflection;
+using System.Text;
 using Unity.VisualScripting;
 using UnityEngine;
+//using static Assets.GameComponent.Card.Logic.TargetObject.SelectTargetObject;
+using static EffectManager;
 using static EventGameHandler;
 
 public static class CommonFunction
@@ -106,33 +116,40 @@ public static class ListExtensions
         string playerSide;
         int fightZoneID;
         int summonZoneID;
-        switch (obj.Code)
+        string cardDataId;
+        int photonviewID;
+        switch ((RaiseEvent)obj.Code)
         {
             case RaiseEvent.DRAW_CARD_EVENT:
                 Console.WriteLine("Draw a card");
                 return new { };
             case RaiseEvent.SET_DATA_MONSTER_EVENT:
+                datas = (object[])obj.CustomData;
+                cardDataId = (string)datas[0];
+                photonviewID = (int)datas[1];
                 Console.WriteLine("Set data monster");
-                return new { };
-
+                return new { cardDataId, photonviewID };
+            case RaiseEvent.UPDATE_DATA_MONSTER_EVENT:
+                datas = (object[])obj.CustomData;
+                MonsterCard card = datas[0] as MonsterCard;
+                photonviewID = (int)datas[1];
+                Console.WriteLine("Set data monster");
+                return new { card, photonviewID };
             case RaiseEvent.SUMMON_MONSTER:
                 Console.WriteLine("Summon monster");
                 zoneID = (int)datas[0];
                 cardID = (int)datas[1];
                 playerSide = (string)datas[2];
                 return new { zoneID, cardID, playerSide };
-            case RaiseEvent.SKIP_ROUND:
-                Console.WriteLine("Skip round");
+            case RaiseEvent.SKIP_TURN:
                 playerSide = (string)datas[0];
 
                 return new { playerSide };
 
             case RaiseEvent.SWITCH_TURN:
-                Console.WriteLine("Switch turn");
                 return new { };
 
             case RaiseEvent.MOVE_FIGHTZONE:
-                Console.WriteLine("Move fight zone");
                 return new { };
 
             case RaiseEvent.MOVE_SUMMONZONE:
@@ -140,23 +157,96 @@ public static class ListExtensions
                 summonZoneID = (int)datas[1];
                 cardID = (int)datas[2];
                 playerSide = (string)datas[3];
-                Console.WriteLine("Move summon zone");
                 return new { fightZoneID, summonZoneID, cardID, playerSide };
 
             case RaiseEvent.ATTACK:
-                Console.WriteLine("Attack");
                 playerSide = (string)datas[0];
                 return new { playerSide };
 
             case RaiseEvent.DEFENSE:
-                Console.WriteLine("Defense");
                 playerSide = (string)datas[0];
                 return new { playerSide };
+            case RaiseEvent.EFFECT_EXCUTE:
 
+                Type typeEffect = null;
+                Type typeSelect = null;
+                var senderPlayerSide = datas[0] as string;
+
+                var typeAsString = datas[1] as string; //type effect
+                var json = datas[2] as string;// json string
+
+                var targetType = datas[3] as string;//target type
+                var targetID = (int)datas[4]; //target photon id
+
+                var selectType = datas[5] as string; //select type
+                var selectJson = datas[6] as string; //select json
+                switch (typeAsString)
+                {
+                    case "BuffStats":
+                        typeEffect = typeof(BuffStats);
+                        break;
+                    case "Dame":
+                        typeEffect = typeof(Dame);
+                        break;
+                }
+
+                switch (selectType)
+                {
+                    case "SelectTargetPlayer":
+                        typeSelect = typeof(SelectTargetPlayer);
+                        break;
+                    case "SelectTargetCard":
+                        typeSelect = typeof(SelectTargetCard);
+                        break;
+                }
+
+                if (typeEffect != null && typeSelect != null)
+                {
+                    var abstractEffect = JsonUtility.FromJson(json as string, typeEffect); //effect data
+                    var selectTarget = JsonUtility.FromJson(selectJson as string, typeSelect); //select data
+                    return new { senderPlayerSide, abstractEffect, selectTarget, targetType, targetID };
+                }
+                else
+                {
+                    UnityEngine.Debug.Log("can not get type of effect");
+                }
+                return null;
+            case RaiseEvent.EFFECT_UPDATE_STATUS:
+                EffectStatus status = (EffectStatus)datas[0];
+                return new { status };
             default:
-                Console.WriteLine("Invalid event");
                 return new { };
-
         }
+    }
+}
+public static class DebugHelper
+{
+    public static string debug(this object args, string des = null, params object[] valuesToDisplay)
+    {
+        StringBuilder stringBuilder = new StringBuilder();
+        string className = args.GetType().Name;
+        var track = new System.Diagnostics.StackTrace(true);
+        string methodName = track.GetFrame(1).GetMethod().Name;
+        int line = track.GetFrame(1).GetFileLineNumber();
+        string time = DateTime.Now.ToString("HH:mm:ss");
+        string v1 = string.Format("{0}|{1}>>{2}::{3} {4}", time, className, methodName, line, string.IsNullOrEmpty(des) ? "" : $">>{des}");
+        stringBuilder.Append(v1);
+        if (valuesToDisplay != null && valuesToDisplay.Length != 0)
+        {
+            for (int i = 0; i < valuesToDisplay.Length; i++)
+            {
+                if (valuesToDisplay[i] != null)
+                {
+                    Type type = valuesToDisplay[i].GetType();
+                    var properties = type.GetProperties();
+                    foreach (var property in properties)
+                    {
+                        var value = property.GetValue(valuesToDisplay[i]);
+                        stringBuilder.Append(string.Format("\n${0}: {1}", property.Name, (value ?? "null").ToString()));
+                    }
+                }
+            }
+        }
+        return stringBuilder.ToString();
     }
 }

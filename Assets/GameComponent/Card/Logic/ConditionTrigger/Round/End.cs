@@ -10,7 +10,5 @@ namespace Assets.GameComponent.Card.Logic.ConditionTrigger.Round
 {
     [SRName("Logic/ConditionTrigger/Round/End")]
 
-    public class End : AbstractCondition
-    {
-    }
+    public class End : AbstractCondition { }
 }

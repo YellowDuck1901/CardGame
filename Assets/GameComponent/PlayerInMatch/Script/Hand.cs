@@ -81,7 +81,7 @@ public class Hand : MonoBehaviourPun
 
     private void NetworkingClient_EventReceived(EventData obj)
     {
-        if (obj.Code == RaiseEvent.DRAW_CARD_EVENT)
+        if ((RaiseEvent)obj.Code == RaiseEvent.DRAW_CARD_EVENT)
         {
             object[] datas = (object[])obj.CustomData;
             int amount = (int)datas[0];

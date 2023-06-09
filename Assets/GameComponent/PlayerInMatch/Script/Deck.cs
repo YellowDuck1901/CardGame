@@ -5,6 +5,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class Deck : MonoBehaviourPun, IPunObservable
@@ -40,7 +41,11 @@ public class Deck : MonoBehaviourPun, IPunObservable
         positionTopDeck = transform.position; //postion will instantite
 
     }
-
+    /// <summary>
+    /// Initial for Desk in match
+    /// </summary>
+    /// <param name="deckCode"> a string type with Serialize a desk from player's collection</param>
+    /// <returns></returns>
     public IEnumerator getCardDataInDeck(string deckCode)
     {
         //get all monster data in game
@@ -73,18 +78,24 @@ public class Deck : MonoBehaviourPun, IPunObservable
         }
         yield return null;
     }
-
+    /// <summary>
+    /// Create 3d monster model card and raise photon event for 2 player set up for each card
+    /// </summary>
+    /// <returns></returns>
     public IEnumerator CreateMonsterCardsInDeck()
     {
 
         foreach (MonsterData monsterData in monsterDatas)
         {
-            MonsterCard monsterCard = PhotonNetwork.Instantiate("MonsterCard", Vector3.zero, Quaternion.identity).GetComponent<MonsterCard>();
 
-            //raise event
+            MonsterCard monsterCard = PhotonNetwork.Instantiate("MonsterCard", Vector3.zero, Quaternion.identity).GetComponent<MonsterCard>(); //create a monster without data
+
+            /*
+             * Raise Event for 2 player create same data for card
+             */
             object[] datas = new object[] { monsterData.id, monsterCard.photonView.ViewID };
             RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
-            PhotonNetwork.RaiseEvent(RaiseEvent.SET_DATA_MONSTER_EVENT, datas, raiseEventOptions, SendOptions.SendUnreliable);
+            PhotonNetwork.RaiseEvent((byte)RaiseEvent.SET_DATA_MONSTER_EVENT, datas, raiseEventOptions, SendOptions.SendUnreliable);
         }
 
         yield return null;

@@ -22,6 +22,7 @@ public class EventGameHandler
     public delegate void OnAttactChange(int value);
     public delegate void OnPlay();
     public delegate bool OnSummon(SummonZone summonField, SummonArgs args);//check
+    public delegate void OnSummoned();
     public delegate void OnHpChange(int value);
     public delegate void OnMoveToGraveyard();
     public delegate void OnMoveToFightZone(FightZone fightZone);

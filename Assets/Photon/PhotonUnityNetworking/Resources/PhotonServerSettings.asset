@@ -47,6 +47,7 @@ MonoBehaviour:
   - RPC_setDataMonster
   - test
   - RPC_DrawCard
+  - BuffStats
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1

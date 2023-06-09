@@ -2,17 +2,18 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public static class RaiseEvent
+public enum RaiseEvent : byte
 {
-    public const byte DRAW_CARD_EVENT = 0;
-    public const byte SET_DATA_MONSTER_EVENT = 1;
-    public const byte SUMMON_MONSTER = 2;
-    public const byte SKIP_ROUND = 3;
-    public const byte SWITCH_TURN = 4;
-    public const byte MOVE_FIGHTZONE = 5;
-    public const byte MOVE_SUMMONZONE = 6;
-    public const byte ATTACK = 7;
-    public const byte DEFENSE = 8;
-
-
+    DRAW_CARD_EVENT,
+    SET_DATA_MONSTER_EVENT,
+    SUMMON_MONSTER,
+    SKIP_TURN,
+    SWITCH_TURN,
+    MOVE_FIGHTZONE,
+    MOVE_SUMMONZONE,
+    ATTACK,
+    DEFENSE,
+    UPDATE_DATA_MONSTER_EVENT,
+    EFFECT_EXCUTE,
+    EFFECT_UPDATE_STATUS
 }

@@ -70,7 +70,7 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
             //change card from hand to summon zone 
             MonsterCard.Position = CardPosition.InGraveyard;
             MonsterCard.RemoveCardFormParentPresent();
-            MonsterCard.MoveCardIntoNewParent(MonsterCard.cardPlayer.graveyard.transform);
+            MonsterCard.MoveCardIntoNewParent(MonsterCard.CardPlayer.graveyard.transform);
             this.outlineCard.SetActive(false);
         }
 
@@ -85,6 +85,7 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
             this.outlineCard.SetActive(false);
 
             fightZone.monsterCard = null;
+            print("UIMonsterCard>>MoveToSummonZone");
             summonZone.monsterCard = MonsterCard;
 
             this.PostEvent(EventID.OnMoveCardToSummonZone, MatchManager.instance.localPlayerSide);
@@ -92,23 +93,23 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
 
         private void summon(SummonZone summonField)
         {
-            this.isSelected = MonsterCard.IsSelected;
+            //this.isSelected = MonsterCard.IsSelected;
 
-            //change card from hand to summon zone 
-            MonsterCard.cardPlayer.hand.RemoveCardFormHand(MonsterCard);
-            MonsterCard.cardPlayer.hand.SortPostionRotationCardInHand();
-            MonsterCard.Position = CardPosition.InSummonField;
+            ////change card from hand to summon zone 
+            //MonsterCard.cardPlayer.hand.RemoveCardFormHand(MonsterCard);
+            //MonsterCard.cardPlayer.hand.SortPostionRotationCardInHand();
+            //MonsterCard.Position = CardPosition.InSummonField;
 
-            MonsterCard.RemoveCardFormParentPresent();
-            MonsterCard.MoveCardIntoNewParent(summonField.transform);
+            //MonsterCard.RemoveCardFormParentPresent();
+            //MonsterCard.MoveCardIntoNewParent(summonField.transform);
 
-            this.outlineCard.SetActive(false);
+            //this.outlineCard.SetActive(false);
 
-            summonField.monsterCard = MonsterCard;
+            //summonField.monsterCard = MonsterCard;
 
 
-            //reset skip turn
-            MatchManager.instance.ResetSkipTurn();
+            ////reset skip turn
+            //MatchManager.instance.ResetSkipTurn();
         }
 
         public void MoveToFightZone(FightZone fightZone)

@@ -19,3 +19,8 @@ MonoBehaviour:
   hp: 2
   atk: 4
   material: {fileID: 2100000, guid: 02d8efe6e9974fe47a99724b1fce36cd, type: 2}
+  rarityCard: 0
+  CardEffect: []
+  references:
+    version: 2
+    RefIds: []

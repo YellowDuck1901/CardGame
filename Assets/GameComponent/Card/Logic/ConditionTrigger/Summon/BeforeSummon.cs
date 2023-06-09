@@ -8,9 +8,5 @@ using System.Threading.Tasks;
 namespace Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon
 {
     [SRName("Logic/ConditionTrigger/Summon/BeforeSummon")]
-    public class BeforeSummon : AbstractCondition
-    {
-      
-       
-    }
+    public class BeforeSummon : AbstractCondition { }
 }
