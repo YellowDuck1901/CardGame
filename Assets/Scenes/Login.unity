@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.18028378, g: 0.22571412, b: 0.30692285, a: 1}
+  m_IndirectSpecularColor: {r: 0.18028334, g: 0.22571328, b: 0.3069217, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -1719,14 +1719,14 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
-  m_LocalRotation: {x: 0.2164396, y: 0, z: 0, w: 0.97629607}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 10.5, y: 85, z: -158}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_RootOrder: 7
-  m_LocalEulerAnglesHint: {x: 49.634, y: -0.461, z: -0.181}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &330585547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4203,7 +4203,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1302007194
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6359,7 +6359,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gameVersion: 0.1
   connectionState: {fileID: 1302007195}
-  auth: {fileID: 0}
   disableOnConnected:
   - {fileID: 1467444733}
   - {fileID: 262669398}
@@ -6423,9 +6422,6 @@ MonoBehaviour:
   RegEmail: {fileID: 245881767}
   RegMessage: {fileID: 248197144}
   RecoverEmail: {fileID: 1639270596}
-  loginButton: {fileID: 2070828858}
-  registerButton: {fileID: 1904194820}
-  Recovery: {fileID: 51898533}
   mPManager: {fileID: 1732342245}
 --- !u!4 &1799985330
 Transform:
@@ -7204,19 +7200,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 70bcf8d90bf2c2642b9bd6be1e8af7c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DataSingle:
-    rid: 52090875069857793
+  LogicCard: []
   references:
     version: 2
-    RefIds:
-    - rid: 52090875069857793
-      type: {class: Select, ns: Assets.GameComponent.Card.LogicCard.Logic, asm: Assembly-CSharp}
-      data:
-        DataName: Select
-        number: 0
-        owner: 0
-        cardPosition: 0
-        cardType: 0
+    RefIds: []
 --- !u!4 &1995149895
 Transform:
   m_ObjectHideFlags: 0
