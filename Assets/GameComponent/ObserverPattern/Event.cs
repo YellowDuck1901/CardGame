@@ -4,23 +4,33 @@ using UnityEngine;
 
 public enum EventID
 {
-    None = 0,
-    OnDragCardToPackDeck = 1,
-    OnPutCardInDeck = 2,
-    OnRemoveCardInDeck = 3,
-    OnChangeDeckName = 4,
-    OnChangeNumberCardInDeck = 5,
-    OnMoveCardToFightZone = 7,
-    OnMoveCardToSummonZone = 8,
-    OnStartTurn = 9
+    None,
+    OnDragCardToPackDeck,
+    OnPutCardInDeck,
+    OnRemoveCardInDeck,
+    OnChangeDeckName,
+    OnChangeNumberCardInDeck,
+    OnMoveCardToFightZone,
+    OnMoveCardToSummonZone,
+    OnStartTurn,
     ////Match 
-    //OnBeginMatch = 1,
-    //OnMiddleMatch = 2,
-    //OnEndMatch = 3,
+    //OnBeginMatch,
+    //OnMiddleMatch,
+    //OnEndMatch,
 
     ////Round
-    //OnBeginRound = 4,
-    //OnMiddleRound = 5,
-    //OnEndRound = 6,
+    //OnBeginRound,
+    //OnMiddleRound,
+    //OnEndRound,
 
+    /// <summary>
+    /// card
+    /// </summary>
+    OnSummonMonster,
+    AfterSummon,
+    OnCardSelected,
+    EndMatch,
+    EndAttackAndDefensePhase,
+    OnEndTurn,
+    OnEndRound,
 }

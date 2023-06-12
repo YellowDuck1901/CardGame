@@ -1,4 +1,5 @@
-﻿using SerializeReferenceEditor;
+﻿using Assets.GameComponent.Card.LogicCard;
+using SerializeReferenceEditor;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,6 +11,5 @@ namespace Assets.GameComponent.Card.Logic.TargetObject
     [SRName("Logic/TargetObject/Multi/AllMonsterCardInOpponentField")]
     public class AllMonsterCardInOpponentField : AbstractTargetObject
     {
-
     }
 }

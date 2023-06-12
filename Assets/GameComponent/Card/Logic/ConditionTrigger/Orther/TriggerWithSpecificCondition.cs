@@ -9,8 +9,5 @@ using System.Threading.Tasks;
 namespace Assets.GameComponent.Card.Logic.ConditionTrigger.Orther
 {
     [SRName("Logic/ConditionTrigger/Orther/TriggerWithSpecificCondition")]
-    public class TriggerWithSpecificCondition : AbstractCondition
-    {
-
-    }
+    public class TriggerWithSpecificCondition : AbstractCondition { }
 }

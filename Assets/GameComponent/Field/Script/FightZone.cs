@@ -64,7 +64,7 @@ public class FightZone : MonoBehaviourPun, IPunObservable
 
     private void NetworkingClient_EventReceived(EventData obj)
     {
-        if (obj.Code == RaiseEvent.MOVE_FIGHTZONE)
+        if ((RaiseEvent)obj.Code == RaiseEvent.MOVE_FIGHTZONE)
         {
             object[] datas = (object[])obj.CustomData;
             int fightZoneID = (int)datas[0];
@@ -80,13 +80,13 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                 SummonZone summonZone = null;
                 if (playerSide.Equals(K_Player.K_PlayerSide.Blue))
                 {
-                    summonZone = matchManager.summonZonesBlue.Single(a => a.photonView.ViewID.Equals(summonZoneID));
+                    summonZone = matchManager.bluePlayer.summonZones.Single(a => a.photonView.ViewID.Equals(summonZoneID));
                 }
                 else if (playerSide.Equals(K_Player.K_PlayerSide.Red))
                 {
-                    summonZone = matchManager.summonZonesRed.Single(a => a.photonView.ViewID.Equals(summonZoneID));
+                    summonZone = matchManager.redPlayer.summonZones.Single(a => a.photonView.ViewID.Equals(summonZoneID));
                 }
-                 
+
                 monsterCard = summonZone.monsterCard;
                 if (monsterCard != null)
                 {
@@ -101,11 +101,27 @@ public class FightZone : MonoBehaviourPun, IPunObservable
     private void OnMouseDown()
     {
         Debug.Log("Select Fight Field");
-
-        //True if it's the player turn
-        print("PlayerSide: " + player.side+ "Attack: "+ MatchManager.instance.isRightToAttack(player.side));
-
-        if (MatchManager.instance.isRightToAttack(player.side) || MatchManager.instance.isRightToDefense(player.side))
+        bool A = matchManager.isRightToAttack(player.side); //player who have attack tokken
+        bool B = matchManager.gamePhase == MatchManager.GamePhase.Attack; //In attack phase
+        bool C = matchManager.isRightToDefense(player.side); //player who have defense tokken
+        if (C)
+        {
+            var PlayerAttack = matchManager.GetAttackPlayer();
+            var AttackFieldFillByMonster = PlayerAttack.fightZones.Where(zone => zone.monsterCard != null).ToList();
+            C = C && AttackFieldFillByMonster.Count > 0; //Is defense and have monster attack
+        }
+        print(this.debug("Player click on fight zone", new
+        {
+            A,
+            B,
+            C,
+            result = (A && !B && !C) || (C && B)
+        }));
+        /*
+         * Case 1: Player Attack who have an attack tokken, do not attack yet
+         * Case 2: Player Defense who have an defense tokken and he in attack phase (blueTriggerAttack|redTriggerAttack is true)
+         */
+        if ((A && !B && !C) || (C && B))
         {
             print("is Right To Attack");
             MonsterCard monsterCard = null;
@@ -115,16 +131,16 @@ public class FightZone : MonoBehaviourPun, IPunObservable
             //get single monster card is select by hand
             if (player.side.Equals(K_Player.K_PlayerSide.Blue))
             {
-                if(matchManager.summonZonesBlue.Any(a => a.monsterCard != null))
+                if (matchManager.bluePlayer.summonZones.Any(a => a.monsterCard != null))
                 {
                     print("1");
-                    summonZones = matchManager.summonZonesBlue.FindAll(a => a.monsterCard != null);
+                    summonZones = matchManager.bluePlayer.summonZones.FindAll(a => a.monsterCard != null);
                     print("2");
 
                     if (summonZones.Count > 0)
                     {
                         print("3");
-                        foreach(SummonZone monsterZone in summonZones)
+                        foreach (SummonZone monsterZone in summonZones)
                         {
                             if (monsterZone.monsterCard.IsSelected)
                             {
@@ -134,8 +150,8 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                                 break;
                             }
                         }
-                       
-                    
+
+
                     }
                 }
                 else
@@ -146,10 +162,10 @@ public class FightZone : MonoBehaviourPun, IPunObservable
             }
             else if (player.side.Equals(K_Player.K_PlayerSide.Red))
             {
-                if (matchManager.summonZonesRed.Any(a => a.monsterCard != null))
+                if (matchManager.redPlayer.summonZones.Any(a => a.monsterCard != null))
                 {
                     print("1");
-                    summonZones = matchManager.summonZonesRed.FindAll(a => a.monsterCard != null);
+                    summonZones = matchManager.redPlayer.summonZones.FindAll(a => a.monsterCard != null);
                     print("2");
 
                     if (summonZones.Count > 0)
@@ -179,7 +195,7 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                 // ID zone, ID cardTarget
                 object[] datas = new object[] { photonView.ViewID, summonZoneSelected.photonView.ViewID, monsterCard.photonView.ViewID, player.side };
                 RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
-                PhotonNetwork.RaiseEvent(RaiseEvent.MOVE_FIGHTZONE, datas, raiseEventOptions, SendOptions.SendUnreliable);
+                PhotonNetwork.RaiseEvent((byte)RaiseEvent.MOVE_FIGHTZONE, datas, raiseEventOptions, SendOptions.SendUnreliable);
             }
         }
     }

@@ -133,10 +133,10 @@ public class UIMatchManager : MonoBehaviour
             rectTransformMana.Rotate(rotationUIParameter);
             rectTransformHp.Rotate(rotationUIParameter);
 
-            listFlipUI.AddRange(matchManager.summonZonesBlue.Select(a => a.transform.parent.transform));
-            listFlipUI.AddRange(matchManager.fightZonesBlue.Select(a => a.transform.parent.transform));
-            listFlipUI.AddRange(matchManager.summonZonesRed.Select(a => a.transform.parent.transform));
-            listFlipUI.AddRange(matchManager.fightZonesRed.Select(a => a.transform.parent.transform));
+            listFlipUI.AddRange(matchManager.bluePlayer.summonZones.Select(a => a.transform.parent.transform));
+            listFlipUI.AddRange(matchManager.bluePlayer.fightZones.Select(a => a.transform.parent.transform));
+            listFlipUI.AddRange(matchManager.redPlayer.summonZones.Select(a => a.transform.parent.transform));
+            listFlipUI.AddRange(matchManager.redPlayer.fightZones.Select(a => a.transform.parent.transform));
         }
 
         foreach (Transform t in listFlipUI)

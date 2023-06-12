@@ -10,8 +10,5 @@ namespace Assets.GameComponent.Card.Logic.ConditionTrigger.Summon
 {
     [SRName("Logic/ConditionTrigger/Summon/ConditionSummon")]
 
-    public class ConditionSummon : AbstractCondition
-    {
-
-    }
+    public class ConditionSummon : AbstractCondition{}
 }

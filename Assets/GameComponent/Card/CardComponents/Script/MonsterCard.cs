@@ -1,14 +1,23 @@
-
+﻿
 using Assets.GameComponent.Card.CardComponents.Script.UI;
+using Assets.GameComponent.Card.LogicCard;
+using Assets.GameComponent.Card.LogicCard.ListLogic.Effect;
 using Card;
 using ExitGames.Client.Photon;
 using Photon.Pun;
 using Photon.Realtime;
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.Serialization;
+using System.Runtime.Serialization.Formatters.Binary;
+using System.Text;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static EventGameHandler;
@@ -26,21 +35,22 @@ public class MonsterCard : CardBase, IMonsterData
     [Space(10)]
     [Header("State Card")]
 
-    public CardPlayer cardPlayer;
+    //public CardPlayer cardPlayer;
     public Hand hand;
     public Deck deck;
 
+    [SerializeField]
+    public AbstractCondition[] LogicCard;
+
+
     public void Awake()
     {
+        //Register();
         SetupMonsterCard();
     }
 
     #region Get Set
-    //public UIMonsterCard UIMonsterCard
-    //{
-    //    get { return (UIMonsterCard)UI; }
-    //    set { UI = value; }
-    //}
+
 
     public MonsterData BaseMonsterData
     {
@@ -87,6 +97,7 @@ public class MonsterCard : CardBase, IMonsterData
         get => _isSelected; set
         {
             _isSelected = value;
+            this.PostEvent(EventID.OnCardSelected, this);
             onSelectChange?.Invoke(value);
         }
     }
@@ -98,7 +109,6 @@ public class MonsterCard : CardBase, IMonsterData
             onPositionChange?.Invoke(value);
         }
     }
-
     public override Material Avartar
     {
         get => _avartar; set
@@ -107,19 +117,15 @@ public class MonsterCard : CardBase, IMonsterData
             onAvartarChange?.Invoke(value);
         }
     }
-
     public int Attack
     {
         get { return this._attack; }
         set
         {
             this._attack = value;
-            //UIMonsterCard.updateAttack(value);
             onAttackChange?.Invoke(value);
         }
     }
-
-
     public int Hp
     {
         get { return this._hp; }
@@ -134,7 +140,6 @@ public class MonsterCard : CardBase, IMonsterData
         }
 
     }
-
     public override bool Forcusable
     {
         get => _forcusable; set
@@ -142,7 +147,6 @@ public class MonsterCard : CardBase, IMonsterData
             _forcusable = value;
         }
     }
-
     public override bool IsFocus
     {
         get =>/* _forcusable &&*/ _isFocus; set
@@ -151,20 +155,18 @@ public class MonsterCard : CardBase, IMonsterData
             onFocusChange?.Invoke(value);
         }
     }
-
     public override CardOwner CardOwner
     {
+
+
         get { return _owner; }
         set { _owner = value; }
     }
-
-
     public override CardType CardType
     {
         get { return _type; }
         set { _type = value; }
     }
-
     public override bool IsSelectAble
     {
         get
@@ -174,6 +176,18 @@ public class MonsterCard : CardBase, IMonsterData
         set
         {
             _isSelectable = value;
+        }
+    }
+
+    public override CardPlayer CardPlayer
+    {
+        get
+        {
+            return _cardPlayer;
+        }
+        set
+        {
+            _cardPlayer = value;
         }
     }
 
@@ -197,13 +211,14 @@ public class MonsterCard : CardBase, IMonsterData
     public event OnMoveToFightZone onMoveToFightZone;
     public event OnMoveToSummonZone onMoveToSummonZone;
     public event OnSummonCard onSummonCard;
-
+    public event OnSummoned onSummonedCard;
 
 
     private void OnEnable()
     {
         PhotonNetwork.NetworkingClient.EventReceived += NetworkingClient_EventReceived;
     }
+
 
     private void OnDisable()
     {
@@ -212,18 +227,32 @@ public class MonsterCard : CardBase, IMonsterData
 
     private void NetworkingClient_EventReceived(EventData obj)
     {
-        if (obj.Code == RaiseEvent.SET_DATA_MONSTER_EVENT)
+        var args = obj.GetData();
+        if ((RaiseEvent)obj.Code == RaiseEvent.SET_DATA_MONSTER_EVENT)
         {
-            object[] datas = (object[])obj.CustomData;
-            string cardDataId = (string)datas[0];
-            int photonviewID = (int)datas[1];
-            if (photonviewID.Equals(photonView.ViewID))
+            if (args.photonviewID.Equals(photonView.ViewID))
             {
-                BaseMonsterData = GameData.instance.listMonsterDataInGame.First(a => a.id.Equals(cardDataId));
+                BaseMonsterData = GameData.instance.listMonsterDataInGame.First(a => a.id.Equals(args.cardDataId));
                 loadCardData();
             }
         }
+        if ((RaiseEvent)obj.Code == RaiseEvent.UPDATE_DATA_MONSTER_EVENT)
+        {
+            if (args.photonviewID.Equals(photonView.ViewID))
+            {
+                var card = args.card as MonsterCard;
+                this.Hp = card.Hp;
+                this.Attack = card.Attack;
+            }
+        }
     }
+
+
+    private void RevokeEffectAtEndTurn(MatchManager match)
+    {
+        this.EffectSContain.Where(eff => eff is IInturnEffect).ToList().ForEach(eff => eff.RevokeEffect(this, match: match));
+    }
+
     #endregion
 
     #region SetUp Card
@@ -238,7 +267,38 @@ public class MonsterCard : CardBase, IMonsterData
         this.Attack = _baseMonsterData.atk;
         this.Hp = _baseMonsterData.hp;
         this.Avartar = _baseMonsterData.material;
+        this.RegisterListener(EventID.OnEndRound, (param) => RevokeEffectAtEndTurn(param as MatchManager));
+        if (_baseMonsterData.CardEffect != null)
+        {
+            this.LogicCard = _baseMonsterData.CardEffect;
+            for (int i = 0; i < this.LogicCard.Length; i++)
+            {
+                EffectManager.Instance.EffectRegistor(this.LogicCard[i], this);
+            }
+        }
         print("End Load Data");
+    }
+
+    public void updateCard()
+    {
+        print($"Start Update Data for {_baseMonsterData.name}");
+        //load data form monster data
+        this.Id = _baseMonsterData.id;
+        this.Name = _baseMonsterData.name;
+        this.Description = _baseMonsterData.description;
+        this.Cost = _baseMonsterData.cost;
+        this.Attack = _baseMonsterData.atk;
+        this.Hp = _baseMonsterData.hp;
+        this.Avartar = _baseMonsterData.material;
+        if (_baseMonsterData.CardEffect != null)
+        {
+            this.LogicCard = _baseMonsterData.CardEffect;
+            for (int i = 0; i < this.LogicCard.Length; i++)
+            {
+                EffectManager.Instance.EffectRegistor(this.LogicCard[i], this);
+            }
+        }
+        print("End Update Data");
     }
 
     public void ChangeProperties(int attack, int hp)
@@ -255,9 +315,9 @@ public class MonsterCard : CardBase, IMonsterData
             {
                 //get player, hand, deck
                 GameObject side = GameObject.Find(MatchManager.instance.redSideGameObjectName);
-                cardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
-                hand = cardPlayer.GetComponentInChildren<Hand>();
-                deck = cardPlayer.GetComponentInChildren<Deck>();
+                CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
+                hand = CardPlayer.GetComponentInChildren<Hand>();
+                deck = CardPlayer.GetComponentInChildren<Deck>();
 
 
                 //becom children of deck
@@ -277,9 +337,9 @@ public class MonsterCard : CardBase, IMonsterData
             {
                 //get player, hand, deck
                 GameObject side = GameObject.Find(MatchManager.instance.blueSideGameObjectName);
-                cardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
-                hand = cardPlayer.GetComponentInChildren<Hand>();
-                deck = cardPlayer.GetComponentInChildren<Deck>();
+                CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
+                hand = CardPlayer.GetComponentInChildren<Hand>();
+                deck = CardPlayer.GetComponentInChildren<Deck>();
 
 
                 //add card to list card in deck
@@ -301,9 +361,9 @@ public class MonsterCard : CardBase, IMonsterData
                 //set parent
                 //get player, hand, deck
                 GameObject side = GameObject.Find(MatchManager.instance.blueSideGameObjectName);
-                cardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
-                hand = cardPlayer.GetComponentInChildren<Hand>();
-                deck = cardPlayer.GetComponentInChildren<Deck>();
+                CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
+                hand = CardPlayer.GetComponentInChildren<Hand>();
+                deck = CardPlayer.GetComponentInChildren<Deck>();
 
                 //becom children of deck
                 this.transform.parent = deck.transform;
@@ -320,9 +380,9 @@ public class MonsterCard : CardBase, IMonsterData
             {
                 //get player, hand, deck
                 GameObject side = GameObject.Find(MatchManager.instance.redSideGameObjectName);
-                cardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
-                hand = cardPlayer.GetComponentInChildren<Hand>();
-                deck = cardPlayer.GetComponentInChildren<Deck>();
+                CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
+                hand = CardPlayer.GetComponentInChildren<Hand>();
+                deck = CardPlayer.GetComponentInChildren<Deck>();
 
                 //becom children of deck
                 this.transform.parent = deck.transform;
@@ -353,7 +413,11 @@ public class MonsterCard : CardBase, IMonsterData
         onPlay?.Invoke();
     }
 
-
+    public void TriggerSummoned()
+    {
+        print($"{this.ToString()} summoned");
+        onSummonedCard?.Invoke();
+    }
     //click --> call funct --> switch cam --> wait click file --> click filed --> summon
     public void Summon(SummonZone summonField)
     {
@@ -363,7 +427,7 @@ public class MonsterCard : CardBase, IMonsterData
         //change card from hand to summon zone 
 
         //pay for cost
-        //cardPlayer.mana.Number -= Cost; // process in MatchManager
+        //CardPlayer.mana.Number -= Cost; // process in MatchManager
 
         //reset skip turn
         MatchManager.instance.ResetSkipTurn();
@@ -377,6 +441,7 @@ public class MonsterCard : CardBase, IMonsterData
 
     public void MoveToSummonZone(FightZone fightZone, SummonZone summonZone)
     {
+        print("MonsterCard>>MoveToSummonZone");
         IsSelected = false;
         onMoveToSummonZone?.Invoke(fightZone, summonZone);
     }
@@ -420,7 +485,8 @@ public class MonsterCard : CardBase, IMonsterData
 
     public void SelectCard()
     {
-        print("OnClickOnCard");
+        print(this.debug(this.ToString(), new { _isSelectable }));
+
         if (_isSelectable)
         {
 
@@ -453,7 +519,7 @@ public class MonsterCard : CardBase, IMonsterData
             }
             else if (Position == CardPosition.InSummonField || Position == CardPosition.InFightField)
             {
-                Debug.Log("Select Card In Field");
+                print(this.debug("Select card on field"));
 
                 //check if in pharse atk or defense --> user can select card in summon field to move this in action file
                 if (!this.IsSelected)
@@ -465,9 +531,8 @@ public class MonsterCard : CardBase, IMonsterData
                     this.IsSelected = false;
                 }
             }
-            return;
         }
-        print($"{this.name} card can't be select");
+        print($"{this.Name} card can't be select");
     }
 
     public override void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
@@ -481,7 +546,7 @@ public class MonsterCard : CardBase, IMonsterData
 
     public override void OnClick()
     {
-        print("Click card");
+        print(this.debug(this.ToString()));
         if (Input.GetKeyDown(KeyCode.Mouse0))
         {
             print("left Click card");
@@ -497,3 +562,4 @@ public class MonsterCard : CardBase, IMonsterData
         }
     }
 }
+

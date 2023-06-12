@@ -192,7 +192,7 @@ public abstract class UICardBase<T> : MonoBehaviour where T : CardBase
             //_card.IsSelected = true;
             this.outlineCard.SetActive(true);
         }
-        return this.outlineCard.activeSelf;
+        return this.outlineCard.activeSelf; 
     }
 
     public bool UnSelectCard()

@@ -20,7 +20,7 @@ public class EventDispatcher : MonoBehaviour
                 GameObject singletonObject = new GameObject();
                 s_instance = singletonObject.AddComponent<EventDispatcher>();
                 singletonObject.name = "Singleton - EventDispatcher";
-                Debug.Log("Create singleton : "+ singletonObject.name);
+                Debug.Log("Create singleton : " + singletonObject.name);
             }
             return s_instance;
         }
@@ -77,7 +77,7 @@ public class EventDispatcher : MonoBehaviour
     public void RegisterListener(EventID eventID, Action<object> callback)
     {
         // checking params
-        Debug.Assert(callback != null, "AddListener, event {0}, callback = null !!\n"+ eventID.ToString());
+        Debug.Assert(callback != null, "AddListener, event {0}, callback = null !!\n" + eventID.ToString());
         Debug.Assert(eventID != EventID.None, "RegisterListener, event = None !!");
 
         // check if listener exist in distionary
@@ -117,7 +117,7 @@ public class EventDispatcher : MonoBehaviour
         }
         else
         {
-            Debug.Log("PostEvent {0}, but no listener remain, Remove this key "+ eventID);
+            Debug.Log("PostEvent {0}, but no listener remain, Remove this key " + eventID);
             _listeners.Remove(eventID);
         }
     }
@@ -139,7 +139,7 @@ public class EventDispatcher : MonoBehaviour
         }
         else
         {
-           Debug.LogWarning("RemoveListener, not found key : " + eventID);
+            Debug.LogWarning("RemoveListener, not found key : " + eventID);
         }
     }
 
@@ -173,7 +173,7 @@ public static class EventDispatcherExtension
     }
 
     /// Post event with no param (param = null)
-    public static void PostEvent(this MonoBehaviour sender, EventID eventID)
+    public static void PostEvent(this object sender, EventID eventID)
     {
         EventDispatcher.Instance.PostEvent(eventID, null);
     }

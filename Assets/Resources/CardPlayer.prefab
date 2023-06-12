@@ -513,6 +513,10 @@ MonoBehaviour:
   hp: {fileID: 8644432108063206892}
   mana: {fileID: 7841738454346318946}
   side: 
+  tokken: 0
+  summonZones: []
+  fightZones: []
+  playerAction: 0
   matchManager: {fileID: 0}
 --- !u!114 &4816257468929269256
 MonoBehaviour:

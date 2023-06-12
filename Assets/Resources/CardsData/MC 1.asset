@@ -20,23 +20,36 @@ MonoBehaviour:
   atk: 3
   material: {fileID: 2100000, guid: 4fd113887b2378b428799dc93a5c6575, type: 2}
   rarityCard: 0
-  LogicCard:
-  - rid: 1838654194350292993
+  CardEffect:
+  - rid: 9168627403801493537
   references:
     version: 2
     RefIds:
-    - rid: 1838654194350292993
-      type: {class: OpponentTurn, ns: Assets.GameComponent.Card.Logic.ConditionTrigger.Turn,
+    - rid: 9168627403801493537
+      type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
-        Target:
-        - rid: 1838654194350292994
-    - rid: 1838654194350292994
-      type: {class: SelectCard, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        Card: {fileID: 0}
+        Action:
+        - rid: 9168627434530799622
+    - rid: 9168627434530799622
+      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
         asm: Assembly-CSharp}
       data:
-        Logic: []
-        Select:
-        - owner: 0
-          cardPosition: 0
-          cardType: 0
+        SelectTargetObjects:
+        - SelectTargetObject:
+            rid: 9168627470333902848
+          Effect:
+          - rid: 9168627470333902849
+    - rid: 9168627470333902848
+      type: {class: SelectTargetCard, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
+        asm: Assembly-CSharp}
+      data:
+        owner: 1
+        cardPosition: 3
+        cardType: 0
+        isDamed: 0
+    - rid: 9168627470333902849
+      type: {class: Dame, ns: , asm: Assembly-CSharp}
+      data:
+        number: 1

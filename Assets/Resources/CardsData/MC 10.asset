@@ -14,31 +14,61 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC10
   <name>k__BackingField: The Glow
-  <description>k__BackingField: 1
+  <description>k__BackingField: sau khi trieu hoi, lua chon va tang suc manh cua
+    2 dong minh len 2 don vi
   <cost>k__BackingField: 2
   hp: 3
   atk: 1
   material: {fileID: 2100000, guid: b4a8168709dabbf4f9fb95c252146b06, type: 2}
   rarityCard: 0
-  LogicCard:
-  - rid: 2320548150286745601
+  CardEffect:
+  - rid: 9168627504678174720
   references:
     version: 2
     RefIds:
-    - rid: 2320548150286745601
+    - rid: 9168627504678174720
       type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
-        Do:
-        - rid: 2320548150286745602
-        - rid: 2320548150286745603
-    - rid: 2320548150286745602
-      type: {class: SelectCard, ns: Assets.GameComponent.Card.LogicCard.ListLogic.PlayerAction,
+        Card: {fileID: 0}
+        Action:
+        - rid: 9168627504678174723
+    - rid: 9168627504678174723
+      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
         asm: Assembly-CSharp}
       data:
-        Logic: []
-    - rid: 2320548150286745603
+        SelectTargetObjects:
+        - SelectTargetObject:
+            rid: 9168627504678174724
+          Effect:
+          - rid: 9168627504678174725
+        - SelectTargetObject:
+            rid: 9168627504678174726
+          Effect:
+          - rid: 9168627504678174727
+    - rid: 9168627504678174724
+      type: {class: SelectTargetCard, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
+        asm: Assembly-CSharp}
+      data:
+        owner: 0
+        cardPosition: 3
+        cardType: 0
+        isDamed: 0
+    - rid: 9168627504678174725
       type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
         asm: Assembly-CSharp}
       data:
-        number: 10
+        number: 1
+        InTurn: 1
+    - rid: 9168627504678174726
+      type: {class: SelectTargetCard, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
+        asm: Assembly-CSharp}
+      data:
+        owner: 1
+        cardPosition: 3
+        cardType: 0
+        isDamed: 0
+    - rid: 9168627504678174727
+      type: {class: Dame, ns: , asm: Assembly-CSharp}
+      data:
+        number: 1

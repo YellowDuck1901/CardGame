@@ -1,4 +1,5 @@
-﻿using JetBrains.Annotations;
+﻿using Assets.GameComponent.Card.LogicCard;
+using JetBrains.Annotations;
 using Photon.Pun;
 using System;
 using System.Collections.Generic;
@@ -18,7 +19,7 @@ public enum Rarity
 
 public enum CardPosition
 {
-    InDeck, InHand, InFightField, InSummonField, InGraveyard,
+    InDeck, InHand, InFightField, InSummonField, InGraveyard, All
 }
 
 public enum CardOwner
@@ -45,7 +46,8 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable
     protected bool _isFocus;
     protected CardOwner _owner;
     protected CardType _type;
-
+    protected CardPlayer _cardPlayer;
+    
     // UICardBase<T> _ui;
 
     public abstract event OnNameChange onNameChange;
@@ -56,6 +58,7 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable
     public abstract event OnAvartarChange onAvartarChange;
     public abstract event OnFocusChange onFocusChange;
 
+    public List<AbstractEffect> EffectSContain = new();
     public abstract string Id
     {
         get; set;
@@ -99,6 +102,8 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable
 
     public abstract CardType CardType { get; set; }
 
+    public abstract CardPlayer CardPlayer { get; set; }
+
     public abstract Material Avartar { get; set; }
 
     public abstract void Play(MatchManager matchManager);
@@ -114,7 +119,7 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable
 
     public override string ToString()
     {
-        return $"{Name} ";
+        return $"{Name}";
     }
 
     public void OnMouseDown()

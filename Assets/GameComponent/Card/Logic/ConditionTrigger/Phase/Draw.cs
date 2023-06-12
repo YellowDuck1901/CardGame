@@ -9,7 +9,5 @@ using System.Threading.Tasks;
 namespace Assets.GameComponent.Card.Logic.ConditionTrigger.Phase
 {
     [SRName("Logic/ConditionTrigger/Phase/Draw")]
-    public class Draw : AbstractCondition
-    {
-    }
+    public class Draw : AbstractCondition { }
 }
