@@ -16,6 +16,7 @@ MonoBehaviour:
   <name>k__BackingField: Dragon
   <description>k__BackingField: description
   <cost>k__BackingField: 2
+  <IsCharming>k__BackingField: 0
   hp: 2
   atk: 3
   material: {fileID: 2100000, guid: 4fd113887b2378b428799dc93a5c6575, type: 2}
@@ -40,7 +41,7 @@ MonoBehaviour:
         - SelectTargetObject:
             rid: 9168627470333902848
           Effect:
-          - rid: 9168627470333902849
+          - rid: 9168627650931720192
     - rid: 9168627470333902848
       type: {class: SelectTargetCard, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
         asm: Assembly-CSharp}
@@ -49,7 +50,7 @@ MonoBehaviour:
         cardPosition: 3
         cardType: 0
         isDamed: 0
-    - rid: 9168627470333902849
-      type: {class: Dame, ns: , asm: Assembly-CSharp}
+    - rid: 9168627650931720192
+      type: {class: Gain, ns: Assets.GameComponent.Card.Logic.Effect.Gain, asm: Assembly-CSharp}
       data:
-        number: 1
+        _IsCharming: 1

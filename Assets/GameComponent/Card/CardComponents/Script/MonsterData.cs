@@ -1,4 +1,5 @@
 
+using Assets.GameComponent.Card.Logic.Effect;
 using Assets.GameComponent.Card.LogicCard;
 using Photon.Realtime;
 using System;
@@ -10,7 +11,7 @@ using static EnumDefine;
 
 [System.Serializable]
 [CreateAssetMenu(fileName = "MC", menuName = "Scriptable Objects/MonsterCard", order = 1)]
-public class MonsterData : ScriptableObject, CardData
+public class MonsterData : ScriptableObject, CardData, IEffectAttributes
 {
     [field: SerializeField]
     public string id { get; set; } = "null";
@@ -22,6 +23,8 @@ public class MonsterData : ScriptableObject, CardData
 
     [field: SerializeField]
     public int cost { get; set; }
+    [field: SerializeField]
+    public bool IsCharming { get; set; }
 
     public int hp, atk;
 

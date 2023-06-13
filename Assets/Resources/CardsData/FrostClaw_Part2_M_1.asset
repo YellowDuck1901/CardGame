@@ -16,15 +16,24 @@ MonoBehaviour:
   <name>k__BackingField: Heating Amidst Frosty
   <description>k__BackingField: '"When I''m summoned, grant 0|+2 for  strongest ally"'
   <cost>k__BackingField: 2
+  <IsCharming>k__BackingField: 0
   hp: 1
   atk: 4
   material: {fileID: 0}
   rarityCard: 0
+  regionCard: 0
   isTreating: 1
   CardEffect:
-  - rid: -2
+  - rid: 2363595154691194883
   references:
     version: 2
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 2363595154691194883
+      type: {class: Begin, ns: Assets.GameComponent.Card.Logic.ConditionTrigger.Round,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Action:
+        - rid: -2

@@ -33,4 +33,5 @@ public enum EventID
     EndAttackAndDefensePhase,
     OnEndTurn,
     OnEndRound,
+    OnStartRound,
 }

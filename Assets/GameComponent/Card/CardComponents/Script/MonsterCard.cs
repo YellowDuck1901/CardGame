@@ -1,5 +1,6 @@
 ﻿
 using Assets.GameComponent.Card.CardComponents.Script.UI;
+using Assets.GameComponent.Card.Logic.Effect;
 using Assets.GameComponent.Card.LogicCard;
 using Assets.GameComponent.Card.LogicCard.ListLogic.Effect;
 using Card;
@@ -19,10 +20,11 @@ using System.Text;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 using static EventGameHandler;
 
-public class MonsterCard : CardBase, IMonsterData
+public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
 {
     [Header("Reference Display")]
     private MonsterData _baseMonsterData;
@@ -31,6 +33,7 @@ public class MonsterCard : CardBase, IMonsterData
     [Header("Stats")]
     private int _attack;
     private int _hp;
+    private int _defaultHp;
 
     [Space(10)]
     [Header("State Card")]
@@ -47,6 +50,34 @@ public class MonsterCard : CardBase, IMonsterData
     {
         //Register();
         SetupMonsterCard();
+    }
+
+    public void Start()
+    {
+        this.RegisterListener(EventID.OnStartRound, (match) => StartRound(match as MatchManager));
+    }
+
+    private void StartRound(MatchManager matchManager)
+    {
+        print("start round");
+        if (IsCharming)
+        {
+            if (--charmingCount <= 0)
+            {
+                print("Revoke IsCharming");
+                IsCharming = false;
+                charmingCount = 0;
+            };
+        }
+
+        if(isTreating)
+        {
+            if(this.Hp < this.DefaultHp)
+            {
+                this.Hp += this.Hp;
+            }
+        }
+        print(this.debug(this.ToString(), new { IsCharming, charmingCount }));
     }
 
     #region Get Set
@@ -156,6 +187,15 @@ public class MonsterCard : CardBase, IMonsterData
         }
 
     }
+
+    public int DefaultHp
+    {
+        get { return this._defaultHp; }
+        set
+        {
+            this._defaultHp = value;
+        }
+    }
     public override bool Forcusable
     {
         get => _forcusable; set
@@ -204,6 +244,25 @@ public class MonsterCard : CardBase, IMonsterData
         set
         {
             _cardPlayer = value;
+        }
+    }
+    public int charmingCount = 0;
+    private bool _IsCharming;
+    public bool IsCharming
+    {
+        get { return _IsCharming; }
+        set
+        {
+            if (value && Position == CardPosition.InSummonField)
+            {
+                charmingCount = 2;
+                _IsCharming = value;
+            }
+            else
+            {
+                _IsCharming = false;
+                charmingCount = 0;
+            }
         }
     }
 
@@ -281,7 +340,9 @@ public class MonsterCard : CardBase, IMonsterData
         this.Cost = _baseMonsterData.cost;
         this.Attack = _baseMonsterData.atk;
         this.Hp = _baseMonsterData.hp;
+        this.DefaultHp = _baseMonsterData.hp; //default hp
         this.Avartar = _baseMonsterData.material;
+        this.IsCharming = _baseMonsterData.IsCharming;
         this.isTreating = _baseMonsterData.isTreating;
         this.RegisterListener(EventID.OnEndRound, (param) => RevokeEffectAtEndTurn(param as MatchManager));
         if (_baseMonsterData.CardEffect != null)
@@ -419,13 +480,6 @@ public class MonsterCard : CardBase, IMonsterData
 
     #region Actions
 
-    public void Treating(MonsterCard monster)
-    {
-        if(monster.isTreating && this.Hp < monster.Hp)
-        {
-            this.Hp += this.Hp;
-        }
-    }
     public void attack(MonsterCard opponentCard)
     {
         opponentCard.Hp -= this.Attack;

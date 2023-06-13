@@ -1,4 +1,4 @@
-`using ExitGames.Client.Photon;
+using ExitGames.Client.Photon;
 using Photon.Pun;
 using Photon.Realtime;
 using System.Collections;
@@ -142,16 +142,30 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                         print("3");
                         foreach (SummonZone monsterZone in summonZones)
                         {
+                            print("4");
+
                             if (monsterZone.monsterCard.IsSelected)
                             {
-                                print("4");
-                                monsterCard = monsterZone.monsterCard;
-                                summonZoneSelected = monsterZone;
+                                print(this.debug($"Fight zone process for {monsterZone.monsterCard}", new { monsterZone.monsterCard.IsCharming }));
+                                if ((player.tokken == EnumDefine.GameTokken.Attack && !monsterZone.monsterCard.IsCharming) || player.tokken == EnumDefine.GameTokken.Defend)
+                                {
+                                    print("5");
+                                    monsterCard = monsterZone.monsterCard;
+                                    summonZoneSelected = monsterZone;
+                                }
+                                else
+                                {
+                                    print("6");
+                                    print(this.debug("charming count", new { monsterZone.monsterCard.charmingCount }));
+                                    monsterZone.monsterCard.IsSelected = false;
+                                }
                                 break;
                             }
+                            else
+                            {
+                                print("No monster selected");
+                            }
                         }
-
-
                     }
                 }
                 else
@@ -173,12 +187,27 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                         print("3");
                         foreach (SummonZone monsterZone in summonZones)
                         {
+                            print("4");
+
                             if (monsterZone.monsterCard.IsSelected)
                             {
-                                print("4");
-                                monsterCard = monsterZone.monsterCard;
-                                summonZoneSelected = monsterZone;
+                                print(this.debug($"Fight zone process for n{monsterZone.monsterCard}", new { monsterZone.monsterCard.IsCharming }));
+                                if ((player.tokken == EnumDefine.GameTokken.Attack && !monsterZone.monsterCard.IsCharming) || player.tokken == EnumDefine.GameTokken.Defend)
+                                {
+                                    print("5");
+                                    monsterCard = monsterZone.monsterCard;
+                                    summonZoneSelected = monsterZone;
+                                }
+                                else
+                                {
+                                    print("6");
+                                    monsterZone.monsterCard.IsSelected = false;
+                                }
                                 break;
+                            }
+                            else
+                            {
+                                print("No monster selected");
                             }
                         }
                     }
