@@ -5,7 +5,7 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/UILayout/Layout.unity
     guid: f738cc6997f221847b77485ea6e34fbc
   - enabled: 1
