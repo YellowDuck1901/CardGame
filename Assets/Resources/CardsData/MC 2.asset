@@ -14,13 +14,46 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC2
   <name>k__BackingField: Peagon
-  <description>k__BackingField: des
+  <description>k__BackingField: grant treating for an ally
   <cost>k__BackingField: 4
+  <IsCharming>k__BackingField: 0
   hp: 3
   atk: 4
   material: {fileID: 2100000, guid: 2aeba01b80d53af4f8ce0c36f47a188d, type: 2}
   rarityCard: 0
-  CardEffect: []
+  regionCard: 0
+  isTreating: 0
+  CardEffect:
+  - rid: 2363595159386718208
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 2363595159386718208
+      type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Action:
+        - rid: 2363595159386718209
+    - rid: 2363595159386718209
+      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        SelectTargetObjects:
+        - SelectTargetObject:
+            rid: 2363595159386718210
+          Effect:
+          - rid: 2363595159386718211
+    - rid: 2363595159386718210
+      type: {class: SelectTargetCard, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
+        asm: Assembly-CSharp}
+      data:
+        owner: 0
+        cardPosition: 3
+        cardType: 0
+        isDamed: 0
+    - rid: 2363595159386718211
+      type: {class: Gain, ns: Assets.GameComponent.Card.Logic.Effect.Gain, asm: Assembly-CSharp}
+      data:
+        _IsCharming: 0
+        _IsTreating: 1

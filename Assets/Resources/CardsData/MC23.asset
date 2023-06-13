@@ -16,7 +16,17 @@ MonoBehaviour:
   <name>k__BackingField: Savior3
   <description>k__BackingField: heal
   <cost>k__BackingField: 1
+  <IsCharming>k__BackingField: 0
   hp: 1
   atk: 6
   material: {fileID: 0}
   rarityCard: 3
+  regionCard: 0
+  isTreating: 0
+  CardEffect:
+  - rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }

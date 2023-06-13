@@ -87,7 +87,6 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
     #region Get Set
 
     private bool _isTreating;
-    delegate void TreatingAction(MonsterCard mons);
     public bool isTreating
     {
         get
