@@ -26,31 +26,26 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 2366611116606619653
+      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        SelectTargetObjects:
+        - SelectTargetObject:
+            rid: 2366611116606619655
+          Effect:
+          - rid: 2366611116606619656
+    - rid: 2366611116606619655
+      type: {class: SelectTargetAny, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
+        asm: Assembly-CSharp}
+    - rid: 2366611116606619656
+      type: {class: Dame, ns: , asm: Assembly-CSharp}
+      data:
+        number: 1
     - rid: 9168627403801493537
       type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Card: {fileID: 0}
         Action:
-        - rid: 9168627434530799622
-    - rid: 9168627434530799622
-      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
-        asm: Assembly-CSharp}
-      data:
-        SelectTargetObjects:
-        - SelectTargetObject:
-            rid: 9168627470333902848
-          Effect:
-          - rid: 9168627650931720192
-    - rid: 9168627470333902848
-      type: {class: SelectTargetCard, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
-        asm: Assembly-CSharp}
-      data:
-        owner: 1
-        cardPosition: 3
-        cardType: 0
-        isDamed: 0
-    - rid: 9168627650931720192
-      type: {class: Gain, ns: Assets.GameComponent.Card.Logic.Effect.Gain, asm: Assembly-CSharp}
-      data:
-        _IsCharming: 1
+        - rid: 2366611116606619653

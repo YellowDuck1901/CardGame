@@ -119,7 +119,7 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
         get => _isSelected; set
         {
             _isSelected = value;
-            this.PostEvent(EventID.OnCardSelected, this);
+            this.PostEvent(EventID.OnObjectSelected, this);
             onSelectChange?.Invoke(value);
         }
     }

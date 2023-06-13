@@ -28,7 +28,7 @@ public enum EventID
     /// </summary>
     OnSummonMonster,
     AfterSummon,
-    OnCardSelected,
+    OnObjectSelected,
     EndMatch,
     EndAttackAndDefensePhase,
     OnEndTurn,

@@ -474,6 +474,14 @@ public class EffectManager : MonoBehaviourPun
                             number = selectitem.Effect.Count,
                         }));
                     }
+                    else if (selectitem.SelectTargetObject is SelectTargetAny selectAny)
+                    {
+                        yield return StartCoroutine(SelectManager.Instance.SelectAny());
+                        if (SelectManager.Instance.SelectTargetQueue.Count >= 1)
+                        {
+                            yield return StartCoroutine(routine: ExecuteEffects(selectitem.Effect, selectitem.SelectTargetObject, (MonoBehaviourPun)SelectManager.Instance.SelectTargetQueue.Dequeue()));//excute effect
+                        }
+                    }
                     else
                     {
                         print(this.debug("selectitem.SelectFilter is null"));

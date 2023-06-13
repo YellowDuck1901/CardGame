@@ -49,6 +49,7 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
             }
         }
     }
+    //TODO: Select Player
     public IEnumerator SetupPlayer()
     {
         print(this.debug());
