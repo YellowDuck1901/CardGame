@@ -919,6 +919,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   hand: {fileID: 0}
   deck: {fileID: 0}
+  charmingCount: 0
 --- !u!114 &7837817553540820749
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -390,6 +390,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
         SetRightToAttack();
 
         //TODO: EVENT START ROUND
+
+        this.PostEvent(EventID.OnStartRound, this);
     }
     /// <summary>
     /// Turn process here

@@ -1,5 +1,6 @@
 using Assets.GameComponent.Card.CardComponents.Script.UI;
 using Assets.GameComponent.Card.Logic;
+using Assets.GameComponent.Card.Logic.Effect.Gain;
 using Assets.GameComponent.Card.Logic.TargetObject;
 using Assets.GameComponent.Card.Logic.TargetObject.Select;
 using Assets.GameComponent.Card.LogicCard;
@@ -216,6 +217,10 @@ public class EffectManager : MonoBehaviourPun
             {
                 yield return Dame(dame, GetTargetObject(selectTargetObject, targetPhotonID));
 
+            }
+            else if (effect is Gain gain)
+            {
+                yield return Gain(gain, GetTargetObject(selectTargetObject, targetPhotonID));
             }
         }
 
@@ -500,6 +505,10 @@ public class EffectManager : MonoBehaviourPun
             {
                 ExecuteEffectEvent(dame, selectTargetObject, target);
             }
+            else if (effect is Gain gain)
+            {
+                ExecuteEffectEvent(gain, selectTargetObject, target);
+            }
         }
         yield return null;
     }
@@ -610,6 +619,23 @@ public class EffectManager : MonoBehaviourPun
             print(this.debug("Dame null"));
         }
 
+        yield return null;
+    }
+
+    private IEnumerator Gain(Gain gain, object target)
+    {
+        if (gain != null && target != null)
+        {
+            if (target is MonsterCard monster)
+            {
+                print(this.debug($"Gain effect for {monster}"));
+                gain.GainEffect(monster, this);
+            }
+        }
+        else
+        {
+            print(this.debug("not avaiable"));
+        }
         yield return null;
     }
     #region Setup

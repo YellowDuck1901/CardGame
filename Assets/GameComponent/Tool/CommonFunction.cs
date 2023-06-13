@@ -1,3 +1,4 @@
+using Assets.GameComponent.Card.Logic.Effect.Gain;
 using Assets.GameComponent.Card.Logic.TargetObject.Select;
 using Assets.GameComponent.Card.LogicCard;
 using Assets.GameComponent.Card.LogicCard.ListLogic.Effect;
@@ -187,6 +188,9 @@ public static class ListExtensions
                         break;
                     case "Dame":
                         typeEffect = typeof(Dame);
+                        break;
+                    case "Gain":
+                        typeEffect = typeof(Gain);
                         break;
                 }
 
