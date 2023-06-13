@@ -35,19 +35,22 @@ namespace Assets.GameComponent.Card.LogicCard.ListLogic.Effect
 
         public override void RevokeEffect(object register, MatchManager match)
         {
-            MonoBehaviour.print(match.debug("RevokeEffect Buffstart", new
+            if (InTurn)
             {
-                register
-            }));
-            if (register is MonsterCard monster)
-            {
-                monster.Attack -= number;
-                monster.Hp -= number;
-                monster.EffectSContain.Remove(this);
                 MonoBehaviour.print(match.debug("RevokeEffect Buffstart", new
                 {
                     register
                 }));
+                if (register is MonsterCard monster)
+                {
+                    monster.Attack -= number;
+                    monster.Hp -= number;
+                    monster.EffectSContain.Remove(this);
+                    MonoBehaviour.print(match.debug("RevokeEffect Buffstart", new
+                    {
+                        register
+                    }));
+                }
             }
         }
 

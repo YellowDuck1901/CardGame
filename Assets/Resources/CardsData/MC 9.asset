@@ -14,13 +14,47 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC9
   <name>k__BackingField: The Illusion
-  <description>k__BackingField: 1
+  <description>k__BackingField: grant +4|+4 for all alies in this round
   <cost>k__BackingField: 4
+  <IsCharming>k__BackingField: 0
   hp: 2
   atk: 4
   material: {fileID: 2100000, guid: 02d8efe6e9974fe47a99724b1fce36cd, type: 2}
   rarityCard: 0
-  CardEffect: []
+  regionCard: 0
+  isTreating: 0
+  CardEffect:
+  - rid: 2363595163369209856
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 2363595163369209856
+      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Action:
+        - rid: 2363595163369209857
+    - rid: 2363595163369209857
+      type: {class: AllMonsterCardInYourField, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        SelectTargetObjects:
+        - SelectTargetObject:
+            rid: 2363595163369209858
+          Effect:
+          - rid: 2363595163369209859
+    - rid: 2363595163369209858
+      type: {class: SelectTargetCard, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
+        asm: Assembly-CSharp}
+      data:
+        owner: 0
+        cardPosition: 0
+        cardType: 0
+        isDamed: 0
+    - rid: 2363595163369209859
+      type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
+        asm: Assembly-CSharp}
+      data:
+        number: 4
+        InTurn: 1
