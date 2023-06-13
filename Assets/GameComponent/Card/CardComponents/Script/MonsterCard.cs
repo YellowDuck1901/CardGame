@@ -70,12 +70,12 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
             };
         }
 
-        if(isTreating)
+        if (isTreating)
         {
-            if(this.Hp < this.DefaultHp)
+            if (this.Hp < this.DefaultHp)
             {
                 this.Hp += this.Hp;
-                if(this.Hp > this.DefaultHp)
+                if (this.Hp > this.DefaultHp)
                 {
                     this.Hp = this.DefaultHp;
                 }
@@ -96,7 +96,7 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
         }
         set
         {
-            if(value)
+            if (value)
             {
                 _isTreating = true;
             }
@@ -184,6 +184,10 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
         {
             this._hp = value;
             onHpChange?.Invoke(value);
+            if (IsCharming)
+            {
+                IsCharming = false;
+            }
             if (isDead())
             {
                 MoveToGraveyard();
