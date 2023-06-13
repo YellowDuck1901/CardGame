@@ -13032,7 +13032,7 @@ MonoBehaviour:
   packName: 
   MonsterCardPrefFab: {fileID: 8095802112318386926, guid: 2ee765ba06231be4fa916280783ce691,
     type: 3}
-  DeckItemPrefFab: {fileID: 1939183635888194048, guid: 5735f90f0d5719a498cbb6ba4d202b2c,
+  DeckItemPrefFab: {fileID: 2997771545893213506, guid: 5735f90f0d5719a498cbb6ba4d202b2c,
     type: 3}
   CardItemPrefab: {fileID: 5883110147681763056, guid: dfc02238b28a5db4b8463d2d9d0d9d3d,
     type: 3}

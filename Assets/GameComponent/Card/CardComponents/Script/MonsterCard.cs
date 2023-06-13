@@ -75,6 +75,10 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
             if(this.Hp < this.DefaultHp)
             {
                 this.Hp += this.Hp;
+                if(this.Hp > this.DefaultHp)
+                {
+                    this.Hp = this.DefaultHp;
+                }
             }
         }
         print(this.debug(this.ToString(), new { IsCharming, charmingCount }));
