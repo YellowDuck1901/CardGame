@@ -51,6 +51,22 @@ public class MonsterCard : CardBase, IMonsterData
 
     #region Get Set
 
+    private bool _isTreating;
+    delegate void TreatingAction(MonsterCard mons);
+    public bool isTreating
+    {
+        get
+        {
+            return _isTreating;
+        }
+        set
+        {
+            if(value)
+            {
+                _isTreating = true;
+            }
+        }
+    }
 
     public MonsterData BaseMonsterData
     {
@@ -192,7 +208,6 @@ public class MonsterCard : CardBase, IMonsterData
     }
 
 
-
     #endregion
 
     #region Raise Event
@@ -267,6 +282,7 @@ public class MonsterCard : CardBase, IMonsterData
         this.Attack = _baseMonsterData.atk;
         this.Hp = _baseMonsterData.hp;
         this.Avartar = _baseMonsterData.material;
+        this.isTreating = _baseMonsterData.isTreating;
         this.RegisterListener(EventID.OnEndRound, (param) => RevokeEffectAtEndTurn(param as MatchManager));
         if (_baseMonsterData.CardEffect != null)
         {
@@ -290,6 +306,7 @@ public class MonsterCard : CardBase, IMonsterData
         this.Attack = _baseMonsterData.atk;
         this.Hp = _baseMonsterData.hp;
         this.Avartar = _baseMonsterData.material;
+        this.isTreating = _baseMonsterData.isTreating;
         if (_baseMonsterData.CardEffect != null)
         {
             this.LogicCard = _baseMonsterData.CardEffect;
@@ -400,8 +417,15 @@ public class MonsterCard : CardBase, IMonsterData
     }
     #endregion
 
-    #region Ations
+    #region Actions
 
+    public void Treating(MonsterCard monster)
+    {
+        if(monster.isTreating && this.Hp < monster.Hp)
+        {
+            this.Hp += this.Hp;
+        }
+    }
     public void attack(MonsterCard opponentCard)
     {
         opponentCard.Hp -= this.Attack;

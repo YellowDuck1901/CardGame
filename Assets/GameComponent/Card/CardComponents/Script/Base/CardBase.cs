@@ -32,6 +32,13 @@ public enum CardType
     Monster, Spell
 }
 
+public enum RegionCard
+{
+    FrostClaw,
+    ForestBeast,
+    Gloaming
+}
+
 public abstract class CardBase : MonoBehaviourPun, IPunObservable
 {
     protected string _id;

@@ -390,6 +390,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
         SetRightToAttack();
 
         //TODO: EVENT START ROUND
+
     }
     /// <summary>
     /// Turn process here
