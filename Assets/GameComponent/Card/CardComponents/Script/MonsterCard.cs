@@ -33,6 +33,7 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
     [Header("Stats")]
     private int _attack;
     private int _hp;
+    private int _defaultHp;
 
     [Space(10)]
     [Header("State Card")]
@@ -68,11 +69,39 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
                 charmingCount = 0;
             };
         }
+
+        if(isTreating)
+        {
+            if(this.Hp < this.DefaultHp)
+            {
+                this.Hp += this.Hp;
+                if(this.Hp > this.DefaultHp)
+                {
+                    this.Hp = this.DefaultHp;
+                }
+            }
+        }
         print(this.debug(this.ToString(), new { IsCharming, charmingCount }));
     }
 
     #region Get Set
 
+    private bool _isTreating;
+    delegate void TreatingAction(MonsterCard mons);
+    public bool isTreating
+    {
+        get
+        {
+            return _isTreating;
+        }
+        set
+        {
+            if(value)
+            {
+                _isTreating = true;
+            }
+        }
+    }
 
     public MonsterData BaseMonsterData
     {
@@ -162,6 +191,15 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
         }
 
     }
+
+    public int DefaultHp
+    {
+        get { return this._defaultHp; }
+        set
+        {
+            this._defaultHp = value;
+        }
+    }
     public override bool Forcusable
     {
         get => _forcusable; set
@@ -231,7 +269,6 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
             }
         }
     }
-
 
 
     #endregion
@@ -307,8 +344,10 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
         this.Cost = _baseMonsterData.cost;
         this.Attack = _baseMonsterData.atk;
         this.Hp = _baseMonsterData.hp;
+        this.DefaultHp = _baseMonsterData.hp; //default hp
         this.Avartar = _baseMonsterData.material;
         this.IsCharming = _baseMonsterData.IsCharming;
+        this.isTreating = _baseMonsterData.isTreating;
         this.RegisterListener(EventID.OnEndRound, (param) => RevokeEffectAtEndTurn(param as MatchManager));
         if (_baseMonsterData.CardEffect != null)
         {
@@ -332,6 +371,7 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
         this.Attack = _baseMonsterData.atk;
         this.Hp = _baseMonsterData.hp;
         this.Avartar = _baseMonsterData.material;
+        this.isTreating = _baseMonsterData.isTreating;
         if (_baseMonsterData.CardEffect != null)
         {
             this.LogicCard = _baseMonsterData.CardEffect;
@@ -442,7 +482,7 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
     }
     #endregion
 
-    #region Ations
+    #region Actions
 
     public void attack(MonsterCard opponentCard)
     {

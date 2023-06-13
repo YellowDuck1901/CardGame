@@ -14,8 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <id>k__BackingField: MC6
   <name>k__BackingField: Magic Tree
-  <description>k__BackingField: 
+  <description>k__BackingField: TREATING
   <cost>k__BackingField: 2
+  <IsCharming>k__BackingField: 0
   hp: 3
   atk: 1
   material: {fileID: 2100000, guid: 8ba3084c1cbbaf74ca7b88d514e4c250, type: 2}
+  rarityCard: 0
+  regionCard: 0
+  isTreating: 1
+  CardEffect: []
+  references:
+    version: 2
+    RefIds: []
