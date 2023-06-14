@@ -6,11 +6,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class DeckItem: MonoBehaviour, IPointerClickHandler
+public class DeckItem : MonoBehaviour, IPointerClickHandler
 {
     public TextMeshProUGUI text_DeckName;
 
-     Data_Deck data;
+    Data_Deck data;
 
     private string id = CommonFunction.getNewId();
 
@@ -23,8 +23,8 @@ public class DeckItem: MonoBehaviour, IPointerClickHandler
     public Data_Deck Data
     {
         get { return this.data; }
-        set 
-        { 
+        set
+        {
             this.data = value;
             text_DeckName.text = this.data.deckName;
         }
@@ -33,7 +33,7 @@ public class DeckItem: MonoBehaviour, IPointerClickHandler
     public void OnPointerClick(PointerEventData eventData)
     {
         //deckitem in Playscene
-       if (transform.parent.gameObject.name.Equals("DeckCollection")) //DeckItem in collection
+        if (transform.parent.gameObject.name.Equals("DeckCollection")) //DeckItem in collection
         {
             //clear and destroy odd list card in deck pack
             foreach (CardInDeckPack cardInDeckPack in GameData.instance.listCardInDeckPack)
@@ -79,7 +79,7 @@ public class Data_Deck
     public string deckName;
     //
 
-    
+
 
     private List<string> listCardID = new List<string>();
 
@@ -88,11 +88,11 @@ public class Data_Deck
     public List<string> ListCardID
     {
         get { return listCardID; }
-        set { listCardID = value;}
+        set { listCardID = value; }
     }
     public void setListCardItem()
     {
-       ListCardID = deckCode.Split('_').ToList();
+        ListCardID = deckCode.Split('%').ToList();
     }
 
     public Data_Deck(string deckCode, string deckName)

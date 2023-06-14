@@ -20,7 +20,7 @@ public class CardInInventory : MonoBehaviour, IPointerClickHandler
 
     CardItem cardItem;
 
-    [SerializeField] int numberCard;
+    [SerializeField] private int numberCard;
 
     private void Start()
     {

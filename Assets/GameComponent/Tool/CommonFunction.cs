@@ -124,7 +124,7 @@ public static class ListExtensions
             case RaiseEvent.DRAW_CARD_EVENT:
                 Console.WriteLine("Draw a card");
                 return new { };
-            case RaiseEvent.SET_DATA_MONSTER_EVENT:
+            case RaiseEvent.SET_DATA_CARD_EVENT:
                 datas = (object[])obj.CustomData;
                 cardDataId = (string)datas[0];
                 photonviewID = (int)datas[1];

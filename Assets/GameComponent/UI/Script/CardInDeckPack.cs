@@ -56,4 +56,8 @@ public class CardInDeckPack : MonoBehaviour, IPointerClickHandler
             this.PostEvent(EventID.OnRemoveCardInDeck, this.cardItem.cardData.id);
         }
     }
+
+    public string ToJson() {
+        return "";
+    }
 }

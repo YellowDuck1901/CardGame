@@ -24,7 +24,7 @@ using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 using static EventGameHandler;
 
-public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
+public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 {
     [Header("Reference Display")]
     private MonsterData _baseMonsterData;
@@ -46,15 +46,21 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
     public AbstractCondition[] LogicCard;
 
 
-    public void Awake()
-    {
-        //Register();
-        SetupMonsterCard();
-    }
+    //public void Awake()
+    //{
+    //    //Register();
+    //    SetupMonsterCard();
+    //}
 
-    public void Start()
+    //public void Start()
+    //{
+    //    this.RegisterListener(EventID.OnStartRound, (match) => StartRound(match as MatchManager));
+    //}
+
+    public override void RegistLocalEvent()
     {
         this.RegisterListener(EventID.OnStartRound, (match) => StartRound(match as MatchManager));
+        this.RegisterListener(EventID.OnEndRound, (param) => RevokeEffectAtEndTurn(param as MatchManager));
     }
 
     private void StartRound(MatchManager matchManager)
@@ -222,23 +228,23 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
     {
 
 
-        get { return _owner; }
-        set { _owner = value; }
+        get { return _cardOwner; }
+        set { _cardOwner = value; }
     }
     public override CardType CardType
     {
-        get { return _type; }
-        set { _type = value; }
+        get { return _cardType; }
+        set { _cardType = value; }
     }
     public override bool IsSelectAble
     {
         get
         {
-            return _isSelectable;
+            return _isSelectAble;
         }
         set
         {
-            _isSelectable = value;
+            _isSelectAble = value;
         }
     }
 
@@ -295,26 +301,26 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
     public event OnSummoned onSummonedCard;
 
 
-    private void OnEnable()
-    {
-        PhotonNetwork.NetworkingClient.EventReceived += NetworkingClient_EventReceived;
-    }
+    //private void OnEnable()
+    //{
+    //    PhotonNetwork.NetworkingClient.EventReceived += NetworkingClient_EventReceived;
+    //}
 
 
-    private void OnDisable()
-    {
-        PhotonNetwork.NetworkingClient.EventReceived -= NetworkingClient_EventReceived;
-    }
+    //private void OnDisable()
+    //{
+    //    PhotonNetwork.NetworkingClient.EventReceived -= NetworkingClient_EventReceived;
+    //}
 
-    private void NetworkingClient_EventReceived(EventData obj)
+    public override void NetworkingClient_EventReceived(EventData obj)
     {
         var args = obj.GetData();
-        if ((RaiseEvent)obj.Code == RaiseEvent.SET_DATA_MONSTER_EVENT)
+        if ((RaiseEvent)obj.Code == RaiseEvent.SET_DATA_CARD_EVENT)
         {
             if (args.photonviewID.Equals(photonView.ViewID))
             {
                 BaseMonsterData = (MonsterData)GameData.instance.listCardDataInGame.First(a => a.id.Equals(args.cardDataId));
-                loadCardData();
+                LoadCardFromData();
             }
         }
         if ((RaiseEvent)obj.Code == RaiseEvent.UPDATE_DATA_MONSTER_EVENT)
@@ -337,7 +343,7 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
     #endregion
 
     #region SetUp Card
-    public void loadCardData()
+    public override void LoadCardFromData()
     {
         print($"Start Load Data for {_baseMonsterData.name}");
         //load data form monster data
@@ -351,7 +357,6 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
         this.Avartar = _baseMonsterData.material;
         this.IsCharming = _baseMonsterData.IsCharming;
         this.isTreating = _baseMonsterData.isTreating;
-        this.RegisterListener(EventID.OnEndRound, (param) => RevokeEffectAtEndTurn(param as MatchManager));
         if (_baseMonsterData.CardEffect != null)
         {
             this.LogicCard = _baseMonsterData.CardEffect;
@@ -392,97 +397,97 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
         Hp = hp;
     }
 
-    private void SetupMonsterCard()
-    {
-        if (photonView.IsMine)
-        {
-            if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
-            {
-                //get player, hand, deck
-                GameObject side = GameObject.Find(MatchManager.instance.redSideGameObjectName);
-                CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
-                hand = CardPlayer.GetComponentInChildren<Hand>();
-                deck = CardPlayer.GetComponentInChildren<Deck>();
+    //private void SetupMonsterCard()
+    //{
+    //    if (photonView.IsMine)
+    //    {
+    //        if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
+    //        {
+    //            //get player, hand, deck
+    //            GameObject side = GameObject.Find(MatchManager.instance.redSideGameObjectName);
+    //            CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
+    //            hand = CardPlayer.GetComponentInChildren<Hand>();
+    //            deck = CardPlayer.GetComponentInChildren<Deck>();
 
 
-                //becom children of deck
-                this.transform.parent = deck.transform;
+    //            //becom children of deck
+    //            this.transform.parent = deck.transform;
 
-                //add card to list card in deck
-                deck.monsterCards.Add(this);
+    //            //add card to list card in deck
+    //            deck.Add(this);
 
-                //set position
-                this.transform.position = deck.PositionInitialCardInDeck;
-                this.transform.Rotate(new Vector3(180f, 0f, 0f));
-
-
-
-            }
-            else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
-            {
-                //get player, hand, deck
-                GameObject side = GameObject.Find(MatchManager.instance.blueSideGameObjectName);
-                CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
-                hand = CardPlayer.GetComponentInChildren<Hand>();
-                deck = CardPlayer.GetComponentInChildren<Deck>();
+    //            //set position
+    //            this.transform.position = deck.PositionInitialCardInDeck;
+    //            this.transform.Rotate(new Vector3(180f, 0f, 0f));
 
 
-                //add card to list card in deck
-                deck.monsterCards.Add(this);
 
-                //becom children of deck
-                this.transform.parent = deck.transform;
+    //        }
+    //        else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
+    //        {
+    //            //get player, hand, deck
+    //            GameObject side = GameObject.Find(MatchManager.instance.blueSideGameObjectName);
+    //            CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
+    //            hand = CardPlayer.GetComponentInChildren<Hand>();
+    //            deck = CardPlayer.GetComponentInChildren<Deck>();
 
-                //set position
-                this.transform.position = deck.PositionInitialCardInDeck;
-                this.transform.Rotate(new Vector3(180f, 0f, 0f));
 
-            }
-        }
-        else
-        {
-            if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
-            {
-                //set parent
-                //get player, hand, deck
-                GameObject side = GameObject.Find(MatchManager.instance.blueSideGameObjectName);
-                CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
-                hand = CardPlayer.GetComponentInChildren<Hand>();
-                deck = CardPlayer.GetComponentInChildren<Deck>();
+    //            //add card to list card in deck
+    //            deck.Add(this);
 
-                //becom children of deck
-                this.transform.parent = deck.transform;
+    //            //becom children of deck
+    //            this.transform.parent = deck.transform;
 
-                //add card to list card in deck
-                deck.monsterCards.Add(this);
+    //            //set position
+    //            this.transform.position = deck.PositionInitialCardInDeck;
+    //            this.transform.Rotate(new Vector3(180f, 0f, 0f));
 
-                //set position
-                this.transform.position = deck.PositionInitialCardInDeck;
-                this.transform.Rotate(new Vector3(180f, 0f, 0f));
+    //        }
+    //    }
+    //    else
+    //    {
+    //        if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
+    //        {
+    //            //set parent
+    //            //get player, hand, deck
+    //            GameObject side = GameObject.Find(MatchManager.instance.blueSideGameObjectName);
+    //            CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
+    //            hand = CardPlayer.GetComponentInChildren<Hand>();
+    //            deck = CardPlayer.GetComponentInChildren<Deck>();
 
-            }
-            else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
-            {
-                //get player, hand, deck
-                GameObject side = GameObject.Find(MatchManager.instance.redSideGameObjectName);
-                CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
-                hand = CardPlayer.GetComponentInChildren<Hand>();
-                deck = CardPlayer.GetComponentInChildren<Deck>();
+    //            //becom children of deck
+    //            this.transform.parent = deck.transform;
 
-                //becom children of deck
-                this.transform.parent = deck.transform;
+    //            //add card to list card in deck
+    //            deck.Add(this);
 
-                //add card to list card in deck
-                deck.monsterCards.Add(this);
+    //            //set position
+    //            this.transform.position = deck.PositionInitialCardInDeck;
+    //            this.transform.Rotate(new Vector3(180f, 0f, 0f));
 
-                //set position
-                this.transform.position = deck.PositionInitialCardInDeck;
-                this.transform.Rotate(new Vector3(180f, 0f, 0f));
+    //        }
+    //        else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
+    //        {
+    //            //get player, hand, deck
+    //            GameObject side = GameObject.Find(MatchManager.instance.redSideGameObjectName);
+    //            CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
+    //            hand = CardPlayer.GetComponentInChildren<Hand>();
+    //            deck = CardPlayer.GetComponentInChildren<Deck>();
 
-            }
-        }
+    //            //becom children of deck
+    //            this.transform.parent = deck.transform;
 
-    }
+    //            //add card to list card in deck
+    //            deck.Add(this);
+
+    //            //set position
+    //            this.transform.position = deck.PositionInitialCardInDeck;
+    //            this.transform.Rotate(new Vector3(180f, 0f, 0f));
+
+    //        }
+    //    }
+
+    //}
     #endregion
 
     #region Actions
@@ -570,9 +575,9 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
 
     public void SelectCard()
     {
-        print(this.debug(this.ToString(), new { _isSelectable }));
+        print(this.debug(this.ToString(), new { _isSelectAble }));
 
-        if (_isSelectable)
+        if (_isSelectAble)
         {
 
             if (this.Position == CardPosition.InHand)
@@ -584,8 +589,8 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
                 if (!IsSelected)
                 {
                     print("Card doesn't select yet");
-                    var listMonsterCard = hand.getMonsterCardsInHand(); //get all monster card in hand
-                                                                        //var listUIMonsterCard = listSelect(a => (a.UI)).ToList();//Get UI list
+                    var listMonsterCard = hand.GetAllCardInHand(); //get all monster card in hand
+                                                                   //var listUIMonsterCard = listSelect(a => (a.UI)).ToList();//Get UI list
 
                     var cardSelected = listMonsterCard.SingleOrDefault(a => a.IsSelected == true);//TODO: select card selected-- this true on select 0ne //get card selected
 
@@ -620,10 +625,6 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
         print($"{this.Name} card can't be select");
     }
 
-    public override void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
-    {
-    }
-
     public override string ToString()
     {
         return $"{Name}{{{Cost}}} {Attack}|{Hp}";
@@ -643,8 +644,101 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
         }
         else if (Input.GetKeyDown(KeyCode.Mouse1))
         {
-            print("right Click card");
+            print(this.ToString());
         }
     }
+
+    public override void SetupCard()
+    {
+        if (photonView.IsMine)
+        {
+            if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
+            {
+                //get player, hand, deck
+                GameObject side = GameObject.Find(MatchManager.instance.redSideGameObjectName);
+                CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
+                hand = CardPlayer.GetComponentInChildren<Hand>();
+                deck = CardPlayer.GetComponentInChildren<Deck>();
+
+
+                //becom children of deck
+                this.transform.parent = deck.transform;
+
+                //add card to list card in deck
+                deck.Add(this);
+
+                //set position
+                this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.Rotate(new Vector3(180f, 0f, 0f));
+
+
+
+            }
+            else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
+            {
+                //get player, hand, deck
+                GameObject side = GameObject.Find(MatchManager.instance.blueSideGameObjectName);
+                CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
+                hand = CardPlayer.GetComponentInChildren<Hand>();
+                deck = CardPlayer.GetComponentInChildren<Deck>();
+
+
+                //add card to list card in deck
+                deck.Add(this);
+
+                //becom children of deck
+                this.transform.parent = deck.transform;
+
+                //set position
+                this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.Rotate(new Vector3(180f, 0f, 0f));
+
+            }
+        }
+        else
+        {
+            if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
+            {
+                //set parent
+                //get player, hand, deck
+                GameObject side = GameObject.Find(MatchManager.instance.blueSideGameObjectName);
+                CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
+                hand = CardPlayer.GetComponentInChildren<Hand>();
+                deck = CardPlayer.GetComponentInChildren<Deck>();
+
+                //becom children of deck
+                this.transform.parent = deck.transform;
+
+                //add card to list card in deck
+                deck.Add(this);
+
+                //set position
+                this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.Rotate(new Vector3(180f, 0f, 0f));
+
+            }
+            else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
+            {
+                //get player, hand, deck
+                GameObject side = GameObject.Find(MatchManager.instance.redSideGameObjectName);
+                CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
+                hand = CardPlayer.GetComponentInChildren<Hand>();
+                deck = CardPlayer.GetComponentInChildren<Deck>();
+
+                //becom children of deck
+                this.transform.parent = deck.transform;
+
+                //add card to list card in deck
+                deck.Add(this);
+
+                //set position
+                this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.Rotate(new Vector3(180f, 0f, 0f));
+
+            }
+        }
+    }
+
+
 }
 

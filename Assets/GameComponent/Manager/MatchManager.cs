@@ -199,6 +199,9 @@ public class MatchManager : MonoBehaviourPunCallbacks
             fightZone.matchManager = this;
         }
 
+        bluePlayer.spellZone.player = bluePlayer;
+
+
         print(this.debug("Red SM count", new
         {
             playerNotNull = redPlayer != null,
@@ -215,6 +218,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
             fightZone.player = redPlayer;
             fightZone.matchManager = this;
         }
+        redPlayer.spellZone.player = redPlayer;
+
     }
     #endregion
 
@@ -260,18 +265,18 @@ public class MatchManager : MonoBehaviourPunCallbacks
          */
         if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
         {
-            yield return StartCoroutine(bluePlayer.deck.CreateMonsterCardsInDeck());
+            yield return StartCoroutine(bluePlayer.deck.CreateMonsterCardsInDeckMatch());
         }
         else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
         {
-            yield return StartCoroutine(redPlayer.deck.CreateMonsterCardsInDeck());
+            yield return StartCoroutine(redPlayer.deck.CreateMonsterCardsInDeckMatch());
         }
 
-        yield return new WaitUntil(() => bluePlayer.deck.monsterCards.Count > 0
-             && redPlayer.deck.monsterCards.Count > 0);
+        yield return new WaitUntil(() => bluePlayer.deck.Count > 0
+             && redPlayer.deck.Count > 0);
 
-        yield return new WaitUntil(() => !bluePlayer.deck.monsterCards.Any(a => a.BaseMonsterData == null)
-                && !redPlayer.deck.monsterCards.Any(a => a.BaseMonsterData == null));
+        //yield return new WaitUntil(() => !bluePlayer.deck.cards.Any(a => a.BaseMonsterData == null)
+        //        && !redPlayer.deck.cards.Any(a => a.BaseMonsterData == null));
 
         yield return StartCoroutine(UIMatchManager.instance.flipUI());
 
@@ -773,7 +778,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
                     if (zoneRequest != null)
                     {
-                        MonsterCard card = zoneRequest.player.hand.getMonsterCardsInHand().Find(a => a.photonView.ViewID.Equals(args.cardID));
+                        MonsterCard card = zoneRequest.player.hand.PeekWithPhoton(args.cardID);
+                        /*zoneRequest.player.hand.GetAllCardInHand().Find(a => a.photonView.ViewID.Equals(args.cardID));*/
 
                         if (card != null)
                         {

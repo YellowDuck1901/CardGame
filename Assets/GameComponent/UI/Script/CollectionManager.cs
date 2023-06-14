@@ -44,14 +44,14 @@ public class CollectionManager : MonoBehaviour
             instance = this;
         }
 
-        this.RegisterListener(EventID.OnPutCardInDeck, (param) => PutCardInDeck((string) param));
+        this.RegisterListener(EventID.OnPutCardInDeck, (param) => PutCardInDeck((string)param));
         this.RegisterListener(EventID.OnRemoveCardInDeck, (param) => RemoveCardInDeck((string)param));
     }
 
     //public void loadData(string json)
     //{
     //    ///list Deck 
-       
+
 
     //    //gen cardItem in game
     //    foreach (MonsterData monsterData in GameData.instance.listCardDataInGame)
@@ -87,8 +87,8 @@ public class CollectionManager : MonoBehaviour
     public void PutCardInDeck(string cardDataID)
     {
         //CardItem cardItem = GameData.instance.listCardItem.First(a => a.cardData.id.Equals(cardDataID));
-        CardInInventory cardInventory = GameData.instance.listCardInInventory.Single(a => a.CardItem.cardData.id== cardDataID);
-        if(cardInventory.NumberCard > 0  && GameData.instance.getNumberCardInDeck() < LimitNumberCardInDeck && cardInventory != null)
+        CardInInventory cardInventory = GameData.instance.listCardInInventory.Single(a => a.CardItem.cardData.id == cardDataID);
+        if (cardInventory.NumberCard > 0 && GameData.instance.getNumberCardInDeck() < LimitNumberCardInDeck && cardInventory != null)
         {
             CardInDeckPack cardInDeckPack = GameData.instance.listCardInDeckPack.SingleOrDefault(a => a.CardItem.cardData.id == cardDataID);
 
@@ -119,18 +119,18 @@ public class CollectionManager : MonoBehaviour
     public void RemoveCardInDeck(string cardDataID)
     {
         CardInDeckPack cardItemInDeck = GameData.instance.listCardInDeckPack.First(a => a.CardItem.cardData.id.Equals(cardDataID));
-        if(cardItemInDeck != null)
+        if (cardItemInDeck != null)
         {
             cardItemInDeck.NumberCard--;
 
-            if(cardItemInDeck.NumberCard <= 0)
+            if (cardItemInDeck.NumberCard <= 0)
             {
                 GameData.instance.listCardInDeckPack.Remove(cardItemInDeck);
                 Destroy(cardItemInDeck.gameObject);
             }
             else
             {
-                
+
             }
 
             CardInInventory cardInventory = GameData.instance.listCardInInventory.Single(a => a.CardItem.cardData.id == cardDataID);
@@ -144,13 +144,13 @@ public class CollectionManager : MonoBehaviour
 
     public IEnumerator CreateDeck()
     {
-
-        if (GameData.instance.getNumberCardInDeck() == 20)
+        var NumberCardInDeck = GameData.instance.getNumberCardInDeck();
+        if (NumberCardInDeck == 20)
         {
             string deckCode = "";
             foreach (CardInDeckPack card in GameData.instance.listCardInDeckPack)
             {
-                deckCode += card.CardItem.cardData.id + ":" + card.NumberCard + "_";
+                deckCode += card.CardItem.cardData.id + ":" + card.NumberCard + "%";
             }
             deckCode = deckCode.Substring(0, deckCode.Length - 1);
 
@@ -176,17 +176,24 @@ public class CollectionManager : MonoBehaviour
             yield return StartCoroutine(GameData.instance.LoadDeckItems());
             UIManager.instance.TurnOnCollectionDeckScene();
         }
+        else
+        {
+            print(this.debug("NumberCardInDeck invalid", new
+            {
+                NumberCardInDeck
+            }));
+        }
     }
 
     public IEnumerator UpdateDeck()
     {
-        if(GameData.instance.getNumberCardInDeck() == 20)
+        if (GameData.instance.getNumberCardInDeck() == 20)
         {
             #region Create new Deck
             string deckCode = "";
             foreach (CardInDeckPack card in GameData.instance.listCardInDeckPack)
             {
-                deckCode += card.CardItem.cardData.id + ":" + card.NumberCard + "_";
+                deckCode += card.CardItem.cardData.id + ":" + card.NumberCard + "%";
             }
             deckCode = deckCode.Substring(0, deckCode.Length - 1);
 
@@ -216,7 +223,7 @@ public class CollectionManager : MonoBehaviour
 
             UIManager.instance.TurnOnCollectionDeckScene();
             print("INIT DECK ITEM");
-                     
+
         }
         //load list deck
     }
@@ -225,7 +232,7 @@ public class CollectionManager : MonoBehaviour
     {
         List<Data_Deck> listDataDeck = GameData.instance.listDeck.listDeck.ToList();
         print(listDataDeck.Count);
-   
+
         listDataDeck.Remove(GameData.instance.selectDeck.Data);
 
         print(listDataDeck);

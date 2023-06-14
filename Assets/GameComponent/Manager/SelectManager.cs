@@ -148,7 +148,7 @@ namespace Assets.GameComponent.Manager
 
             void revokeSelectCardOnHand()
             {
-                player.hand.monsterCardsInHand.ForEach(card =>
+                player.hand._cards.ForEach(card =>
                 {
                     card.IsSelected = false; //if card selected, remote selected
                     card.IsSelectAble = false;    //revoke selectable in hand
@@ -200,7 +200,7 @@ namespace Assets.GameComponent.Manager
                     revokeSelectCardOnHand();
                     break;
             }
-            print(this.debug("Revoke select for player", new { player.side, numberCardInHand = player.hand.monsterCardsInHand.Count, }));
+            print(this.debug("Revoke select for player", new { player.side, numberCardInHand = player.hand._cards.Count, }));
         }
 #nullable enable
 
@@ -209,12 +209,12 @@ namespace Assets.GameComponent.Manager
             List<CardBase> listcard = new();
             switch (position)
             {
-                case CardPosition.InDeck:
-                    listcard = player.deck.monsterCards.Where(monsterCard => monsterCard != null).Select(monsterCard => monsterCard as CardBase).ToList();
-                    break;
+                //case CardPosition.InDeck:
+                //    listcard = player.deck.cards.Where(monsterCard => monsterCard != null).Select(monsterCard => monsterCard as CardBase).ToList();
+                //    break;
                 case CardPosition.InGraveyard: break;
                 case CardPosition.InHand:
-                    listcard = player.hand.monsterCardsInHand.Where(monsterCard => monsterCard != null).Select(monsterCard => monsterCard as CardBase).ToList();
+                    listcard = player.hand._cards.Where(monsterCard => monsterCard != null).Select(monsterCard => monsterCard as CardBase).ToList();
                     break;
                 case CardPosition.InFightField:
                     listcard = player.fightZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();

@@ -181,14 +181,14 @@ public class EffectManager : MonoBehaviourPun
             switch (selectCard.cardPosition)
             {
                 case CardPosition.InDeck:
-                    CardTarget = CardOwner.deck.monsterCards.Where(monsterCard => monsterCard != null && monsterCard.photonView.ViewID == targetPhotonID).FirstOrDefault();
-
+                    //CardTarget = CardOwner.deck._cards.Where(monsterCard => monsterCard != null && monsterCard.photonView.ViewID == targetPhotonID).FirstOrDefault();
+                    CardTarget = CardOwner.deck.PeekWithPhoton(targetPhotonID);
                     break;
                 case CardPosition.InGraveyard:
                     //TODO: get card from Graveyard
                     break;
                 case CardPosition.InHand:
-                    CardTarget = CardOwner.hand.monsterCardsInHand.Where(monsterCard => monsterCard != null && monsterCard.photonView.ViewID == targetPhotonID).FirstOrDefault();
+                    CardTarget = CardOwner.hand._cards.Where(monsterCard => monsterCard != null && monsterCard.photonView.ViewID == targetPhotonID).FirstOrDefault();
                     break;
                 case CardPosition.InFightField:
                     CardTarget = CardOwner.fightZones.Where(zone => zone.monsterCard != null && zone.monsterCard.photonView.ViewID == targetPhotonID).Select(zone => zone.monsterCard).FirstOrDefault();

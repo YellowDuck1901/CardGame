@@ -23,6 +23,7 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
     public GameTokken tokken;
     public List<SummonZone> summonZones = new List<SummonZone>(6);
     public List<FightZone> fightZones = new List<FightZone>(6);
+    public TriggerSpell spellZone;
     public PlayerAction playerAction;
     public bool isSkipTurn { get; set; } = default!;
     public bool isAttackAvaliable { get; set; } = default!;
@@ -71,6 +72,7 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
                 matchManager.bluePlayer = this;
                 summonZones = this.gameObject.transform.parent.GetComponentsInChildren<SummonZone>().ToList();
                 fightZones = this.gameObject.transform.parent.GetComponentsInChildren<FightZone>().ToList();
+                spellZone = this.gameObject.transform.parent.GetComponentInChildren<TriggerSpell>();
             }
             else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
             {
@@ -84,6 +86,8 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
                 matchManager.redPlayer = this;
                 summonZones = this.gameObject.transform.parent.GetComponentsInChildren<SummonZone>().ToList();
                 fightZones = this.gameObject.transform.parent.GetComponentsInChildren<FightZone>().ToList();
+                spellZone = this.gameObject.transform.parent.GetComponentInChildren<TriggerSpell>();
+
             }
 
 
@@ -104,6 +108,8 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
                 matchManager.redPlayer = this;
                 summonZones = this.gameObject.transform.parent.GetComponentsInChildren<SummonZone>().ToList();
                 fightZones = this.gameObject.transform.parent.GetComponentsInChildren<FightZone>().ToList();
+                spellZone = this.gameObject.transform.parent.GetComponentInChildren<TriggerSpell>();
+
             }
             else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
             {
@@ -115,6 +121,8 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
                 matchManager.bluePlayer = this;
                 summonZones = this.gameObject.transform.parent.GetComponentsInChildren<SummonZone>().ToList();
                 fightZones = this.gameObject.transform.parent.GetComponentsInChildren<FightZone>().ToList();
+                spellZone = this.gameObject.transform.parent.GetComponentInChildren<TriggerSpell>();
+
             }
         }
         print(this.debug(null, new
@@ -131,55 +139,55 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
     {
 
     }
-    public List<MonsterCard> GetAllCard()
-    {
-        var cardHand = hand.monsterCardsInHand;
-        var cardInSummonZone = summonZones.Where(zone => zone.monsterCard != null).Select(x => x.monsterCard).ToList();
-        var cardInFightZone = fightZones.Where(zone => zone.monsterCard != null).Select(x => x.monsterCard).ToList();
+    //public List<MonsterCard> GetAllCard()
+    //{
+    //    var cardHand = hand._cards;
+    //    var cardInSummonZone = summonZones.Where(zone => zone.monsterCard != null).Select(x => x.monsterCard).ToList();
+    //    var cardInFightZone = fightZones.Where(zone => zone.monsterCard != null).Select(x => x.monsterCard).ToList();
 
-        var allCard = cardHand.Union(cardInSummonZone).Union(cardInFightZone).ToList();
-        return allCard;
-    }
-    public object getCard(int cardID)
-    {
-        var allCard = GetAllCard();
-        if (allCard.Count == 0)
-        {
-            return null;
-        }
-        print(this.debug("all card current player: ", new
-        {
-            count = allCard.Count
-        }));
-        print(this.debug($"get card ID from {side}: ", new
-        {
-            CardID = cardID
-        }));
-        allCard.ForEach(card =>
-        {
-            if (card != null)
-            {
-                print(this.debug($"card ID: ", new
-                {
-                    card.photonView.ViewID
-                }));
-            }
-            else
-            {
-                print(
-                    this.debug($"card null", new { cardName = card.ToString() })
-                    );
-            }
-        });
-        //print(this.debug(string.Join("\n", allCard.Select(card => card.photonView.ViewID).ToList())));
-        var cardSelected = allCard.First(card => card.photonView.ViewID == cardID);
-        print(this.debug("Card Selected: ", new
-        {
-            cardSelected = cardSelected != null ? "not null" : "card null"
-        }));
-        if (cardSelected != null)
-            return cardSelected;
-        else return null;
-    }
+    //    var allCard = cardHand.Union(cardInSummonZone).Union(cardInFightZone).ToList();
+    //    return allCard;
+    //}
+    //public object getCard(int cardID)
+    //{
+    //    var allCard = GetAllCard();
+    //    if (allCard.Count == 0)
+    //    {
+    //        return null;
+    //    }
+    //    print(this.debug("all card current player: ", new
+    //    {
+    //        count = allCard.Count
+    //    }));
+    //    print(this.debug($"get card ID from {side}: ", new
+    //    {
+    //        CardID = cardID
+    //    }));
+    //    allCard.ForEach(card =>
+    //    {
+    //        if (card != null)
+    //        {
+    //            print(this.debug($"card ID: ", new
+    //            {
+    //                card.photonView.ViewID
+    //            }));
+    //        }
+    //        else
+    //        {
+    //            print(
+    //                this.debug($"card null", new { cardName = card.ToString() })
+    //                );
+    //        }
+    //    });
+    //    //print(this.debug(string.Join("\n", allCard.Select(card => card.photonView.ViewID).ToList())));
+    //    var cardSelected = allCard.First(card => card.photonView.ViewID == cardID);
+    //    print(this.debug("Card Selected: ", new
+    //    {
+    //        cardSelected = cardSelected != null ? "not null" : "card null"
+    //    }));
+    //    if (cardSelected != null)
+    //        return cardSelected;
+    //    else return null;
+    //}
 }
 

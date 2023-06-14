@@ -1,3 +1,4 @@
+using Assets.GameComponent.Card.CardComponents.Script;
 using Assets.GameComponent.UI.CreateDeck.UI.Script;
 using Photon.Pun;
 using PlayFab.ClientModels;
@@ -43,9 +44,12 @@ public class GameData : MonoBehaviour
 
     [Header("Prefab")]
     [SerializeField] GameObject MonsterCardPrefFab;
+    [SerializeField] GameObject SpellCardPrefFab;
+
     [SerializeField] GameObject DeckItemPrefFab;
     [SerializeField] GameObject CardItemPrefab;
-    [SerializeField] GameObject CardInInventoryPrefab;
+    [SerializeField] GameObject CardInInventoryPrefab_M;
+    [SerializeField] GameObject CardInInventoryPrefab_SP;
     [SerializeField] GameObject cardInDeckPackPrefab;
     [SerializeField] GameObject packPrefab;
 
@@ -134,7 +138,7 @@ public class GameData : MonoBehaviour
             string[] arr = str.Split(':');
             string id = arr[0];
             int amount = Int32.Parse(arr[1]);
-            print("Monster ID : " + id);
+            print("Card ID : " + id);
             CardItem item = listCardItem.Single(a => a.cardData.id.Equals(id));
             CardInInventory card = listCardInInventory.Single(a => a.CardItem.cardData.id.Equals(id));
             item.amount = amount;
@@ -197,18 +201,37 @@ public class GameData : MonoBehaviour
         UnLoadListCardInventory();
         foreach (CardItem cardItem in listCardItem)
         {
-            CardInInventory card = GameObject.Instantiate(CardInInventoryPrefab, Vector3.zero, Quaternion.identity).GetComponent<CardInInventory>();
-            card.gameObject.SetActive(false);
-            card.CardItem = cardItem;
-            listCardInInventory.Add(card);
+            if (cardItem.cardData is MonsterData)
+            {
+                CardInInventory card = GameObject.Instantiate(CardInInventoryPrefab_M, Vector3.zero, Quaternion.identity).GetComponent<CardInInventory>();
+                card.gameObject.SetActive(false);
+                card.CardItem = cardItem;
+                listCardInInventory.Add(card);
+            }
+            else if (cardItem.cardData is SpellData)
+            {
+                CardInInventory card = GameObject.Instantiate(CardInInventoryPrefab_SP, Vector3.zero, Quaternion.identity).GetComponent<CardInInventory>();
+                card.gameObject.SetActive(false);
+                card.CardItem = cardItem;
+                listCardInInventory.Add(card);
+            }
+            else
+            {
+                print(this.debug("Not found type of Card Data"));
+            }
         }
         yield return null;
     }
 
     private IEnumerator InitCardInDeckPack(List<string> listCardID)
     {
+
         foreach (string cardID in listCardID)
         {
+            print(this.debug("listCardID", new
+            {
+                cardID
+            }));
             string[] arr = cardID.Split(":");
             string id = arr[0];
             string amount = arr[1];
@@ -379,14 +402,21 @@ public class GameData : MonoBehaviour
     public IEnumerator LoadDeckItems(GameObject parent)
     {
         print("LoadDeckItem");
-        if (listDeckItem[0].transform.parent != parent.transform)
+        if (listDeckItem.Count > 0)
         {
-            foreach (DeckItem deckItem in listDeckItem)
+            if (listDeckItem[0].transform.parent != parent.transform)
             {
-                deckItem.gameObject.SetActive(true);
-                deckItem.transform.parent = parent.transform;
-                deckItem.transform.localScale = new Vector3(1f, 1f, 1f);
+                foreach (DeckItem deckItem in listDeckItem)
+                {
+                    deckItem.gameObject.SetActive(true);
+                    deckItem.transform.parent = parent.transform;
+                    deckItem.transform.localScale = new Vector3(1f, 1f, 1f);
+                }
             }
+        }
+        else
+        {
+            print(this.debug("listDeckItem Null"));
         }
         yield return null;
     }
@@ -430,7 +460,7 @@ public class GameData : MonoBehaviour
 
     public IEnumerator LoadCardInDeckPack(GameObject parent)
     {
-        if (listCardInDeckPack[0].transform.parent != parent.transform)
+        if (listCardInDeckPack[0].transform.parent != parent.transform)  
         {
             foreach (CardInDeckPack card in listCardInDeckPack)
             {
