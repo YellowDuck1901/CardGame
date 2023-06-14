@@ -70,12 +70,12 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
             };
         }
 
-        if(isTreating)
+        if (isTreating)
         {
-            if(this.Hp < this.DefaultHp)
+            if (this.Hp < this.DefaultHp)
             {
                 this.Hp += this.Hp;
-                if(this.Hp > this.DefaultHp)
+                if (this.Hp > this.DefaultHp)
                 {
                     this.Hp = this.DefaultHp;
                 }
@@ -95,7 +95,7 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
         }
         set
         {
-            if(value)
+            if (value)
             {
                 _isTreating = true;
             }
@@ -309,7 +309,7 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
         {
             if (args.photonviewID.Equals(photonView.ViewID))
             {
-                BaseMonsterData = GameData.instance.listMonsterDataInGame.First(a => a.id.Equals(args.cardDataId));
+                BaseMonsterData = (MonsterData)GameData.instance.listCardDataInGame.First(a => a.id.Equals(args.cardDataId));
                 loadCardData();
             }
         }

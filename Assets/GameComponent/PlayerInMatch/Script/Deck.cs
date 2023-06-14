@@ -12,7 +12,7 @@ public class Deck : MonoBehaviourPun, IPunObservable
 {
 
     //list data get by id cards 
-    public List<MonsterData> monsterDatas = new List<MonsterData>();
+    public List<CardData> monsterDatas = new List<CardData>();
 
     //list monsters card in deck
     [SerializeField]
@@ -49,7 +49,7 @@ public class Deck : MonoBehaviourPun, IPunObservable
     public IEnumerator getCardDataInDeck(string deckCode)
     {
         //get all monster data in game
-        List<MonsterData> listMonsterDataInGame = GameData.instance.listMonsterDataInGame;
+        List<CardData> listMonsterDataInGame = GameData.instance.listCardDataInGame;
 
         //list id card in deck
         print("DeckCode : " + deckCode);
@@ -71,7 +71,7 @@ public class Deck : MonoBehaviourPun, IPunObservable
 
                 for (int i = 0; i < amount; i++)
                 {
-                    MonsterData data = listMonsterDataInGame.First(a => a.id.Equals(id));
+                    CardData data = listMonsterDataInGame.First(a => a.id.Equals(id));
                     if (data != null) monsterDatas.Add(data);
                 }
             }

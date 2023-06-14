@@ -26,9 +26,9 @@ namespace Assets.GameComponent.UI.CreateDeck.UI.Script
             set
             {
                 cardItem = value;
-                nameText.text = cardItem.MonsterCardData.name;
-                costText.text = cardItem.MonsterCardData.cost.ToString();
-                avatarCard.material = cardItem.MonsterCardData.material;
+                nameText.text = cardItem.cardData.name;
+                costText.text = cardItem.cardData.cost.ToString();
+                avatarCard.material = cardItem.cardData.material;
             }
         }
         public int NumberCard
