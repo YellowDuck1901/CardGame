@@ -87,7 +87,6 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
     #region Get Set
 
     private bool _isTreating;
-    delegate void TreatingAction(MonsterCard mons);
     public bool isTreating
     {
         get
@@ -314,7 +313,7 @@ public class MonsterCard : CardBase, IMonsterData, IEffectAttributes
         {
             if (args.photonviewID.Equals(photonView.ViewID))
             {
-                BaseMonsterData = GameData.instance.listMonsterDataInGame.First(a => a.id.Equals(args.cardDataId));
+                BaseMonsterData = (MonsterData)GameData.instance.listCardDataInGame.First(a => a.id.Equals(args.cardDataId));
                 loadCardData();
             }
         }

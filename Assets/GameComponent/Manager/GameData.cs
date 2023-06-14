@@ -18,18 +18,18 @@ public class GameData : MonoBehaviour
 
     [Header("Manager Data")]
     //list monster data form resource
-    public List<MonsterData> listMonsterDataInGame = new List<MonsterData>();
+    public List<CardData> listCardDataInGame = new List<CardData>();
 
     ///list card id of user, get it form playfab
     public List<string> listCard = new List<string>();
 
     public ListDeck listDeck;
 
-    public List<CardItem> listCardItem = new List<CardItem>(); 
+    public List<CardItem> listCardItem = new List<CardItem>();
     public List<DeckItem> listDeckItem = new List<DeckItem>();
-    public List<PackItem> listPackItem= new List<PackItem>(); //list object
+    public List<PackItem> listPackItem = new List<PackItem>(); //list object
     public List<Data_Pack> listPackData = new List<Data_Pack>(); //list instance
-    public List<ItemPurchaseRequest> itemPurchaseRequests= new List<ItemPurchaseRequest>();
+    public List<ItemPurchaseRequest> itemPurchaseRequests = new List<ItemPurchaseRequest>();
     public List<DropTableInfor> dropTableInforList = new List<DropTableInfor>();
 
 
@@ -66,7 +66,7 @@ public class GameData : MonoBehaviour
 
     void Start()
     {
-   
+
     }
 
     public IEnumerator LoadingGameProcess()
@@ -94,22 +94,23 @@ public class GameData : MonoBehaviour
 
         UIManager.instance.TurnOnLoadingScene();
         UIManager.instance.TurnOnHomeScene();
-         
+
         print("=====================================================================");
     }
 
     #region Load Data Function
     private IEnumerator GetMonsterDatasFormResoure()
     {
-        //MonsterData[] MonsterDatas = Resources.FindObjectsOfTypeAll(typeof(MonsterData)) as MonsterData[];
+        //MonsterData[] cardDatas = Resources.FindObjectsOfTypeAll(typeof(MonsterData)) as MonsterData[];
         Debug.Log("LoadMonsterDatas");
 
-        MonsterData[] MonsterDatas = Resources.LoadAll<MonsterData>("CardsData");
+        var cardDatas = Resources.LoadAll<ScriptableObject>("CardsData");
         while (true)
         {
-            if (MonsterDatas.Length > 0)
+            if (cardDatas.Length > 0)
             {
-                listMonsterDataInGame = MonsterDatas.ToList();
+
+                listCardDataInGame = cardDatas.Where(data => data is CardData).Select(data => (CardData)data).ToList();
                 break;
             }
             yield return null;
@@ -130,11 +131,12 @@ public class GameData : MonoBehaviour
     {
         foreach (string str in listCard)
         {
-            string[] arr= str.Split(':');
+            string[] arr = str.Split(':');
             string id = arr[0];
             int amount = Int32.Parse(arr[1]);
-            CardItem item = listCardItem.Single(a => a.MonsterCardData.id.Equals(id));
-            CardInInventory card = listCardInInventory.Single(a => a.CardItem.MonsterCardData.id.Equals(id));
+            print("Monster ID : " + id);
+            CardItem item = listCardItem.Single(a => a.cardData.id.Equals(id));
+            CardInInventory card = listCardInInventory.Single(a => a.CardItem.cardData.id.Equals(id));
             item.amount = amount;
             card.NumberCard = amount;
         }
@@ -179,11 +181,12 @@ public class GameData : MonoBehaviour
     private IEnumerator InitCardItemInGame()
     {
         UnLoadListCardItem();
-        foreach (MonsterData monsterData in listMonsterDataInGame)
+        foreach (CardData cardData in listCardDataInGame)
         {
+
             CardItem cardItem = GameObject.Instantiate(CardItemPrefab, Vector3.zero, Quaternion.identity).GetComponent<CardItem>();
             cardItem.gameObject.SetActive(false);
-            cardItem.MonsterCardData = monsterData;
+            cardItem.cardData = cardData;
             listCardItem.Add(cardItem);
         }
         yield return null;
@@ -212,7 +215,7 @@ public class GameData : MonoBehaviour
 
             CardInDeckPack card = GameObject.Instantiate(cardInDeckPackPrefab, Vector3.zero, Quaternion.identity).GetComponent<CardInDeckPack>();
             card.gameObject.SetActive(false);
-            card.CardItem = listCardItem.Single(a => a.MonsterCardData.id.Equals(id));
+            card.CardItem = listCardItem.Single(a => a.cardData.id.Equals(id));
             card.NumberCard = Int32.Parse(amount);
             listCardInDeckPack.Add(card);
         }
@@ -363,7 +366,7 @@ public class GameData : MonoBehaviour
         if (scene.name.Equals("Match"))
         {
             print("===================DDDDDDDDDDD+++++++++++++++");
-            
+
         }
     }
     #endregion
@@ -461,7 +464,7 @@ public class GameData : MonoBehaviour
         yield return StartCoroutine(InitPack());
         //yield return StartCoroutine(PlayFabAuth.instance.GetDropTable());
 
-        
+
     }
 
     public IEnumerator LoadPack(GameObject parent)

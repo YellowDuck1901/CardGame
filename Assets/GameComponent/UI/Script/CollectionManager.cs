@@ -54,12 +54,12 @@ public class CollectionManager : MonoBehaviour
        
 
     //    //gen cardItem in game
-    //    foreach (MonsterData monsterData in GameData.instance.listMonsterDataInGame)
+    //    foreach (MonsterData monsterData in GameData.instance.listCardDataInGame)
     //    {
     //        CardItem item = GameObject.Instantiate(CardItemPrefab,Vector3.zero,Quaternion.identity).GetComponent<CardItem>();
     //        item.transform.parent = this.transform;
 
-    //        item.MonsterCardData = monsterData; 
+    //        item.cardData = monsterData; 
     //        gameCard.Add(item);
     //    }
 
@@ -68,7 +68,7 @@ public class CollectionManager : MonoBehaviour
     //    {
     //        print(monsterData.id);
 
-    //        CardItem item = gameCard.Single(a => a.MonsterCardData.id.Equals(monsterData.id));
+    //        CardItem item = gameCard.Single(a => a.cardData.id.Equals(monsterData.id));
     //        item.amount++;
     //    }
 
@@ -86,11 +86,11 @@ public class CollectionManager : MonoBehaviour
 
     public void PutCardInDeck(string cardDataID)
     {
-        //CardItem cardItem = GameData.instance.listCardItem.First(a => a.MonsterCardData.id.Equals(cardDataID));
-        CardInInventory cardInventory = GameData.instance.listCardInInventory.Single(a => a.CardItem.MonsterCardData.id== cardDataID);
+        //CardItem cardItem = GameData.instance.listCardItem.First(a => a.cardData.id.Equals(cardDataID));
+        CardInInventory cardInventory = GameData.instance.listCardInInventory.Single(a => a.CardItem.cardData.id== cardDataID);
         if(cardInventory.NumberCard > 0  && GameData.instance.getNumberCardInDeck() < LimitNumberCardInDeck && cardInventory != null)
         {
-            CardInDeckPack cardInDeckPack = GameData.instance.listCardInDeckPack.SingleOrDefault(a => a.CardItem.MonsterCardData.id == cardDataID);
+            CardInDeckPack cardInDeckPack = GameData.instance.listCardInDeckPack.SingleOrDefault(a => a.CardItem.cardData.id == cardDataID);
 
             //deck do not have any this card before
             if (cardInDeckPack == null)
@@ -118,7 +118,7 @@ public class CollectionManager : MonoBehaviour
 
     public void RemoveCardInDeck(string cardDataID)
     {
-        CardInDeckPack cardItemInDeck = GameData.instance.listCardInDeckPack.First(a => a.CardItem.MonsterCardData.id.Equals(cardDataID));
+        CardInDeckPack cardItemInDeck = GameData.instance.listCardInDeckPack.First(a => a.CardItem.cardData.id.Equals(cardDataID));
         if(cardItemInDeck != null)
         {
             cardItemInDeck.NumberCard--;
@@ -133,7 +133,7 @@ public class CollectionManager : MonoBehaviour
                 
             }
 
-            CardInInventory cardInventory = GameData.instance.listCardInInventory.Single(a => a.CardItem.MonsterCardData.id == cardDataID);
+            CardInInventory cardInventory = GameData.instance.listCardInInventory.Single(a => a.CardItem.cardData.id == cardDataID);
             cardInventory.NumberCard++;
 
             this.PostEvent(EventID.OnChangeNumberCardInDeck, GameData.instance.getNumberCardInDeck());
@@ -150,7 +150,7 @@ public class CollectionManager : MonoBehaviour
             string deckCode = "";
             foreach (CardInDeckPack card in GameData.instance.listCardInDeckPack)
             {
-                deckCode += card.CardItem.MonsterCardData.id + ":" + card.NumberCard + "_";
+                deckCode += card.CardItem.cardData.id + ":" + card.NumberCard + "_";
             }
             deckCode = deckCode.Substring(0, deckCode.Length - 1);
 
@@ -186,7 +186,7 @@ public class CollectionManager : MonoBehaviour
             string deckCode = "";
             foreach (CardInDeckPack card in GameData.instance.listCardInDeckPack)
             {
-                deckCode += card.CardItem.MonsterCardData.id + ":" + card.NumberCard + "_";
+                deckCode += card.CardItem.cardData.id + ":" + card.NumberCard + "_";
             }
             deckCode = deckCode.Substring(0, deckCode.Length - 1);
 

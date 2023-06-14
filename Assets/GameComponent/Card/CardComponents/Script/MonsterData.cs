@@ -25,10 +25,9 @@ public class MonsterData : ScriptableObject, CardData, IEffectAttributes
     public int cost { get; set; }
     [field: SerializeField]
     public bool IsCharming { get; set; }
+    public Material material { get; set; }
 
     public int hp, atk;
-
-    public Material material;
 
     public static int idCounter;
 

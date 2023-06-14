@@ -13,27 +13,17 @@ MonoBehaviour:
   m_Name: FrostClaw_Part2_M_1
   m_EditorClassIdentifier: 
   <id>k__BackingField: FrostClaw_Part2_M_1
-  <name>k__BackingField: Heating Amidst Frosty
+  <name>k__BackingField: Heating amidst Frosty
   <description>k__BackingField: '"When I''m summoned, grant 0|+2 for  strongest ally"'
-  <cost>k__BackingField: 2
+  <cost>k__BackingField: 0
   <IsCharming>k__BackingField: 0
-  hp: 1
-  atk: 4
+  hp: 0
+  atk: 0
   material: {fileID: 0}
   rarityCard: 0
   regionCard: 0
-  isTreating: 1
-  CardEffect:
-  - rid: 2363595154691194883
+  isTreating: 0
+  CardEffect: []
   references:
     version: 2
-    RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
-    - rid: 2363595154691194883
-      type: {class: Begin, ns: Assets.GameComponent.Card.Logic.ConditionTrigger.Round,
-        asm: Assembly-CSharp}
-      data:
-        Card: {fileID: 0}
-        Action:
-        - rid: -2
+    RefIds: []

@@ -1,3 +1,4 @@
+using Assets.GameComponent.Card.CardComponents.Script;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -28,29 +29,37 @@ public class CardInInventory : MonoBehaviour, IPointerClickHandler
     public CardItem CardItem
     {
         get { return cardItem; }
-        set 
-        { 
+        set
+        {
             cardItem = value;
             numberCard = cardItem.amount;
-            nameText.text = value.MonsterCardData.name;
-            descriptionText.text = value.MonsterCardData.description;
-            costText.text = value.MonsterCardData.cost.ToString();
-            atkText.text = value.MonsterCardData.atk.ToString();
-            hpText.text = value.MonsterCardData.hp.ToString();
-            avatarCard.material = value.MonsterCardData.material;
+            nameText.text = value.cardData.name;
+            descriptionText.text = value.cardData.description;
+            costText.text = value.cardData.cost.ToString();
+            avatarCard.material = value.cardData.material;
             amount.text = "X" + numberCard;
+            if (cardItem.cardData is MonsterData monsterData)
+            {
+                atkText.text = monsterData.atk.ToString();
+                hpText.text = monsterData.hp.ToString();
+            }
+            //descriptionText.text = value.cardData.description;
+            //costText.text = value.cardData.cost.ToString();
+            //atkText.text = value.cardData.atk.ToString();
+            //hpText.text = value.cardData.hp.ToString();
+            //avatarCard.material = value.cardData.material;
         }
     }
 
 
     public int NumberCard
     {
-        set 
-        { 
+        set
+        {
             numberCard = value;
-            amount.text = "X"+ numberCard;
+            amount.text = "X" + numberCard;
         }
-        get {return numberCard; }
+        get { return numberCard; }
     }
     bool PutInDeck()
     {
@@ -67,7 +76,7 @@ public class CardInInventory : MonoBehaviour, IPointerClickHandler
         {
             if (PutInDeck())
             {
-                this.PostEvent(EventID.OnPutCardInDeck, this.cardItem.MonsterCardData.id);
+                this.PostEvent(EventID.OnPutCardInDeck, this.cardItem.cardData.id);
             }
         }
 

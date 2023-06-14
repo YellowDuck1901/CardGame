@@ -15,10 +15,10 @@ public class CardItem: MonoBehaviour
   
     public int amount = 0;
 
-    protected MonsterData monsterCardData;
+    protected CardData monsterCardData;
 
     #region Properties
-    public MonsterData MonsterCardData
+    public CardData cardData
     {
         get { return monsterCardData; }
         set { monsterCardData = value; }

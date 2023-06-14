@@ -9,6 +9,11 @@ using System.Text;
 using UnityEngine;
 using static EventGameHandler;
 
+
+public enum SpellType
+{
+    Slow, Fast
+}
 public enum Rarity
 {
     Normal,

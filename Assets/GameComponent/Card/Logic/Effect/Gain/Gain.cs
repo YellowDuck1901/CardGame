@@ -14,6 +14,9 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
         public bool _IsCharming;
         public bool IsCharming { get; set; }
 
+        public bool _IsTreating;
+        public bool IsTreating { get; set; }
+
         public override void GainEffect(object register, EffectManager match)
         {
             if (_IsCharming)
@@ -21,6 +24,15 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                 if (register is MonsterCard monster)
                 {
                     monster.IsCharming = true;
+                }
+            }
+
+            if(_IsTreating)
+            {
+                if(register is MonsterCard monster)
+                {
+                    monster.isTreating = true;
+                    this.debug("monster is treating: " + monster.isTreating);
                 }
             }
         }
