@@ -231,7 +231,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
         }
 
         bluePlayer.spellZone.player = bluePlayer;
-
+        bluePlayer.spellZone.matchManager = this;
 
         print(this.debug("Red SM count", new
         {
@@ -250,6 +250,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
             fightZone.matchManager = this;
         }
         redPlayer.spellZone.player = redPlayer;
+        redPlayer.spellZone.matchManager = this;
 
     }
     #endregion
@@ -788,6 +789,47 @@ public class MatchManager : MonoBehaviourPunCallbacks
                     StartCoroutine(DefenseAction(args.playerSide as string));
                     break;
                 }
+            case RaiseEvent.SUMMON_MONSTER:
+                {
+                    // //Start debug
+                    print(this.debug("SUMMON_MONSTER"));
+                    print(this.debug("Raise Event: SUMMON_MONSTER"));
+                    print(this.debug("turn present>>" + turnPresent));
+                    print(this.debug($"summon to Zone", new { args.zoneID }));
+
+                    print(this.debug("Blue summonzone"));
+
+                    bluePlayer.summonZones.ForEach(item => print($"{bluePlayer.summonZones.IndexOf(item)}: " + item.photonView.ViewID));
+
+                    print(this.debug("Red summonzone"));
+                    redPlayer.summonZones.ForEach(item => print($"{redPlayer.summonZones.IndexOf(item)}: " + item.photonView.ViewID));
+                    // //End debug
+
+
+                    var zoneRequest = turnPresent == K_PlayerSide.Blue ? bluePlayer.summonZones.Find(a => a.photonView.ViewID.Equals(args.zoneID)) : redPlayer.summonZones.Find(a => a.photonView.ViewID.Equals(args.zoneID));
+
+                    if (zoneRequest != null)
+                    {
+                        MonsterCard card = zoneRequest.player.hand.PeekWithPhoton(args.cardID);
+                        /*zoneRequest.player.hand.GetAllCardInHand().Find(a => a.photonView.ViewID.Equals(args.cardID));*/
+
+                        if (card != null)
+                        {
+                            print(this.debug("", new { zoneid = zoneRequest.photonView.ViewID, nameCard = card.ToString() }));
+                            StartCoroutine(SummonCardAction(zoneRequest, card));
+                        }
+                        else
+                        {
+                            print(this.debug("Card null", card));
+                        }
+
+                    }
+                    else
+                    {
+                        print(this.debug("Zone null", zoneRequest));
+                    }
+                    break;
+                }
             case RaiseEvent.MoveCardInTriggerSpell:
                 {
                     CardPlayer player = args.playerSide == K_PlayerSide.Red ? redPlayer : bluePlayer;
@@ -841,7 +883,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
         object[] datas = new object[] { args.summonZone.photonView.ViewID, args.card.photonView.ViewID, args.summonZone.player.side };
 
         RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
-        PhotonNetwork.RaiseEvent((byte)RaiseEvent.MoveCardInTriggerSpell, datas, raiseEventOptions, SendOptions.SendUnreliable);
+        PhotonNetwork.RaiseEvent((byte)RaiseEvent.SUMMON_MONSTER, datas, raiseEventOptions, SendOptions.SendUnreliable);
 
         print(this.debug("Photon RaiseEvent SUMMON_MONSTER", new { args.summonZone.photonView.ViewID }));
 

@@ -136,12 +136,17 @@ public static class ListExtensions
                 photonviewID = (int)datas[1];
                 Console.WriteLine("Set data monster");
                 return new { card, photonviewID };
-            case RaiseEvent.MoveCardInTriggerSpell:
+            case RaiseEvent.SUMMON_MONSTER:
                 Console.WriteLine("Summon monster");
                 zoneID = (int)datas[0];
                 cardID = (int)datas[1];
                 playerSide = (string)datas[2];
                 return new { zoneID, cardID, playerSide };
+            case RaiseEvent.MoveCardInTriggerSpell:
+                Console.WriteLine("MoveCardInTriggerSpell monster");
+                playerSide = datas[0] as string;
+                cardID = (int)datas[1];
+                return new { playerSide, cardID };
             case RaiseEvent.SKIP_TURN:
                 playerSide = (string)datas[0];
 
