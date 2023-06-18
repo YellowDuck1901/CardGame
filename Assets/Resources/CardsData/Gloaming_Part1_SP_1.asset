@@ -19,10 +19,41 @@ MonoBehaviour:
   <Description>k__BackingField: Deal to a unit equal number of times you've been 
     Charmed enemy in this round
   <CardType>k__BackingField: 1
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 0}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 2
-  CardEffect: []
+  CardEffect:
+  - rid: 9168627768401068032
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 9168627768401068032
+      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Action:
+        - rid: 9168627768401068033
+    - rid: 9168627768401068033
+      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        SelectTargetObjects:
+        - SelectTargetObject:
+            rid: 9168627768401068034
+          Effect:
+          - rid: 9168627768401068035
+    - rid: 9168627768401068034
+      type: {class: SelectTargetCard, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
+        asm: Assembly-CSharp}
+      data:
+        owner: 0
+        cardPosition: 3
+        cardType: 0
+        isDamed: 0
+    - rid: 9168627768401068035
+      type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
+        asm: Assembly-CSharp}
+      data:
+        number: 1
+        InTurn: 1

@@ -24,7 +24,8 @@ MonoBehaviour:
     b\xE9 h\u01A1n 10. Hi sinh ta \u0111\u1EC3 g\xE2y 5 s\xE1t th\u01B0\u01A1ng l\xEAn
     nh\xE0 ch\xEDnh \u0111\u1ED1i th\u1EE7"
   <CardType>k__BackingField: 0
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: 14e44cb0e2e1faf45a9f692d8f98e060,
+    type: 2}
   <RarityCard>k__BackingField: 3
   <RegionCard>k__BackingField: 1
   <IsCharming>k__BackingField: 0

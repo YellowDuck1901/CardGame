@@ -63,11 +63,28 @@ public class TriggerSpell : MonoBehaviourPun
         if (spellCard != null && spellCard.Cost <= matchManager.localPlayer.mana.Number)
         {
             print(this.debug($"can use spell {SpellCard}"));
-            this.PostEvent(EventID.OnMoveCardInTriggerSpell, new MoveCardInTriggerSpellArgs {
-                sender = this,
-                card = spellCard,
-                triggerSpell = this
-            });
+            yield return StartCoroutine(EffectManager.Instance.OnBeforeSummon(spellCard, () =>
+            {
+                this.PostEvent(EventID.OnMoveCardInTriggerSpell, new MoveCardInTriggerSpellArgs
+                {
+                    sender = this,
+                    card = spellCard,
+                    triggerSpell = this
+                });
+                //print(this.debug($"Summon {monsterCardInHand.ToString()}"));
+                //this.PostEvent(EventID.OnSummonMonster,
+                //       new SummonArgs
+                //       {
+                //           card = monsterCardInHand,
+                //           summonZone = this
+                //       }
+                //       );
+            }));
+            //this.PostEvent(EventID.OnMoveCardInTriggerSpell, new MoveCardInTriggerSpellArgs {
+            //    sender = this,
+            //    card = spellCard,
+            //    triggerSpell = this
+            //});
         }
         else
         {

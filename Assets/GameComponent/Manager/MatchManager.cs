@@ -153,6 +153,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
         player.spellZone.SpellCard = card;
         player.mana.Number -= card.Cost;
+        yield return StartCoroutine(EffectManager.Instance.OnAfterSummon(card));
+
         /*
          * just local player get and excute effect first, after that async player opposite
          */

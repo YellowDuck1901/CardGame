@@ -20,7 +20,8 @@ MonoBehaviour:
   <Description>k__BackingField: When I'm summoned, give me +2|0 and  Dominate in
     this round
   <CardType>k__BackingField: 0
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: 29b0f5d9d14fc26429fa5849a67ae0fb,
+    type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 1
   <IsCharming>k__BackingField: 0
