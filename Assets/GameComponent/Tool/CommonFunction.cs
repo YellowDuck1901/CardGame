@@ -136,7 +136,7 @@ public static class ListExtensions
                 photonviewID = (int)datas[1];
                 Console.WriteLine("Set data monster");
                 return new { card, photonviewID };
-            case RaiseEvent.SUMMON_MONSTER:
+            case RaiseEvent.MoveCardInTriggerSpell:
                 Console.WriteLine("Summon monster");
                 zoneID = (int)datas[0];
                 cardID = (int)datas[1];
@@ -252,5 +252,34 @@ public static class DebugHelper
             }
         }
         return stringBuilder.ToString();
+    }
+}
+
+public static class DataExtension
+{
+    public static void CopyAttributes(this object source, object destination)
+    {
+        // Get the type of the source object
+        Type sourceType = source.GetType();
+        // Get the type of the destination object
+        Type destinationType = destination.GetType();
+        // Loop through all the properties of the source object
+        foreach (PropertyInfo property in sourceType.GetProperties())
+        {
+            // Check if the property can be read and written
+            if (property.CanRead && property.CanWrite)
+            {
+                // Get the value of the property from the source object
+                object value = property.GetValue(source, null);
+                // Find the matching property in the destination object by name and type
+                PropertyInfo destinationProperty = destinationType.GetProperty(property.Name, property.PropertyType);
+                // Check if the matching property exists and can be written
+                if (destinationProperty != null && destinationProperty.CanWrite)
+                {
+                    // Set the value of the property to the destination object
+                    destinationProperty.SetValue(destination, value, null);
+                }
+            }
+        }
     }
 }

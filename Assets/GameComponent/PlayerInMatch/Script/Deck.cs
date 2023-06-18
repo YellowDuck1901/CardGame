@@ -14,7 +14,7 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
 {
 
     //list data get by id cards 
-    public List<CardData> cardDatas = new List<CardData>();
+    public List<ICardData> cardDatas = new List<ICardData>();
 
     //list monsters card in deck
     private List<CardBase> _cards = new List<CardBase>();
@@ -248,7 +248,7 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
     public IEnumerator getCardDataInDeck(string deckCode)
     {
         //get all monster data in game
-        List<CardData> listMonsterDataInGame = GameData.instance.listCardDataInGame;
+        List<ICardData> listMonsterDataInGame = GameData.instance.listCardDataInGame;
 
         //list id card in deck
         print("DeckCode : " + deckCode);
@@ -270,7 +270,7 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
 
                 for (int i = 0; i < amount; i++)
                 {
-                    CardData data = listMonsterDataInGame.First(a => a.id.Equals(id));
+                    ICardData data = listMonsterDataInGame.First(a => a.Id.Equals(id));
                     if (data != null) cardDatas.Add(data);
                 }
             }
@@ -293,7 +293,7 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
                 * Raise Event for 2 player create same data for card
                 */
                 MonsterCard monsterCard = PhotonNetwork.Instantiate("MonsterCard", Vector3.zero, Quaternion.identity).GetComponent<MonsterCard>(); //create a monster without data
-                object[] datas = new object[] { monsterData.id, monsterCard.photonView.ViewID };
+                object[] datas = new object[] { monsterData.Id, monsterCard.photonView.ViewID };
                 RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
                 PhotonNetwork.RaiseEvent((byte)RaiseEvent.SET_DATA_CARD_EVENT, datas, raiseEventOptions, SendOptions.SendUnreliable);
             }
@@ -303,7 +303,7 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
                 * Raise Event for 2 player create same data for card
                 */
                 SpellCard spellCard = PhotonNetwork.Instantiate("SpellCard", Vector3.zero, Quaternion.identity).GetComponent<SpellCard>(); //create a monster without data
-                object[] datas = new object[] { spellData.id, spellCard.photonView.ViewID };
+                object[] datas = new object[] { spellData.Id, spellCard.photonView.ViewID };
                 RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
                 PhotonNetwork.RaiseEvent((byte)RaiseEvent.SET_DATA_CARD_EVENT, datas, raiseEventOptions, SendOptions.SendUnreliable);
             }

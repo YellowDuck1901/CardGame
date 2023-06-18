@@ -631,6 +631,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8095802112318386927}
   - component: {fileID: 4685803943699505061}
+  - component: {fileID: 6829421800232613522}
   - component: {fileID: 2987873044708396332}
   - component: {fileID: 5666491351795295998}
   - component: {fileID: 509619172358960326}
@@ -682,6 +683,27 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 21.12004, y: 0.9056864, z: 30.117128}
   m_Center: {x: 0.005290985, y: 0.1536007, z: -0.02685833}
+--- !u!114 &6829421800232613522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8095802112318386926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2290cb81e95fe1e4a92278b66c1e6283, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _name: {fileID: 0}
+  _cost: {fileID: 0}
+  _description: {fileID: 0}
+  _avatar: {fileID: 0}
+  _cardTarget: {fileID: 0}
+  OriginPostion: {x: 0, y: 0, z: 0}
+  OriginRotation: {x: 0, y: 0, z: 0}
+  offsetPostionEnter: {x: 0, y: 0, z: 0}
+  RotationEnter: {x: 0, y: 0, z: 0}
 --- !u!114 &2987873044708396332
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -715,8 +737,8 @@ MonoBehaviour:
   OwnershipTransfer: 0
   observableSearch: 2
   ObservedComponents:
-  - {fileID: 509619172358960326}
   - {fileID: 2987873044708396332}
+  - {fileID: 509619172358960326}
   sceneViewId: 0
   InstantiationId: 0
   isRuntimeInstantiated: 0

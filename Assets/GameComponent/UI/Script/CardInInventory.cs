@@ -33,15 +33,15 @@ public class CardInInventory : MonoBehaviour, IPointerClickHandler
         {
             cardItem = value;
             numberCard = cardItem.amount;
-            nameText.text = value.cardData.name;
-            descriptionText.text = value.cardData.description;
-            costText.text = value.cardData.cost.ToString();
-            avatarCard.material = value.cardData.material;
+            nameText.text = value.cardData.Name;
+            descriptionText.text = value.cardData.Description;
+            costText.text = value.cardData.Cost.ToString();
+            avatarCard.material = value.cardData.Avatar;
             amount.text = "X" + numberCard;
             if (cardItem.cardData is MonsterData monsterData)
             {
-                atkText.text = monsterData.atk.ToString();
-                hpText.text = monsterData.hp.ToString();
+                atkText.text = monsterData.Attack.ToString();
+                hpText.text = monsterData.Hp.ToString();
             }
             //descriptionText.text = value.cardData.description;
             //costText.text = value.cardData.cost.ToString();
@@ -76,7 +76,7 @@ public class CardInInventory : MonoBehaviour, IPointerClickHandler
         {
             if (PutInDeck())
             {
-                this.PostEvent(EventID.OnPutCardInDeck, this.cardItem.cardData.id);
+                this.PostEvent(EventID.OnPutCardInDeck, this.cardItem.cardData.Id);
             }
         }
 

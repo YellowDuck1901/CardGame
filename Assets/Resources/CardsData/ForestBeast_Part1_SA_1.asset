@@ -9,22 +9,26 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ab1ca4e095a3f745820d149bf459c59, type: 3}
+  m_Script: {fileID: 11500000, guid: b2d83ba4770872246a4979a83b2197df, type: 3}
   m_Name: ForestBeast_Part1_SA_1
   m_EditorClassIdentifier: 
-  <id>k__BackingField: ForestBeast_Part1_SA_1
-  <name>k__BackingField: CONAL
-  <description>k__BackingField: '"Default: Dominate Abilities: 1. When attacking,
-    grant all allies +2|0 2. When I''m summoned, summon 3  Apprentice Predator 3.
-    When enemy BackBone has 10 or less, kill me to deal 5 to it"'
-  <cost>k__BackingField: 0
+  <Id>k__BackingField: ForestBeast_Part1_SA_1
+  <Name>k__BackingField: Conal
+  <Cost>k__BackingField: 6
+  <Attack>k__BackingField: 3
+  <Hp>k__BackingField: 5
+  <Description>k__BackingField: "M\u1EB7c \u0111\u1ECBnh: Xuy\xEAn th\u1EA5u. Kh\u1EA3
+    n\u0103ng: 1. Khi t\u1EA5n c\xF4ng c\xE1c \u0111\u1ED3ng minh giao chi\u1EBFn
+    +2/0 trong round n\xE0y. 2. Khi tri\u1EC7u h\u1ED3i, tri\u1EC7u h\u1ED3i 2 k\u1EBB
+    s\u0103n m\u1ED3i t\u1EADp s\u1EF1 3. Khi m\xE1u c\u1EE7a k\u1EBB \u0111\u1ECBch
+    b\xE9 h\u01A1n 10. Hi sinh ta \u0111\u1EC3 g\xE2y 5 s\xE1t th\u01B0\u01A1ng l\xEAn
+    nh\xE0 ch\xEDnh \u0111\u1ED1i th\u1EE7"
+  <CardType>k__BackingField: 0
+  <Avartar>k__BackingField: {fileID: 0}
+  <RarityCard>k__BackingField: 3
+  <RegionCard>k__BackingField: 1
   <IsCharming>k__BackingField: 0
-  hp: 0
-  atk: 0
-  material: {fileID: 0}
-  rarityCard: 0
-  regionCard: 1
-  isTreating: 0
+  <IsTreating>k__BackingField: 0
   CardEffect: []
   references:
     version: 2

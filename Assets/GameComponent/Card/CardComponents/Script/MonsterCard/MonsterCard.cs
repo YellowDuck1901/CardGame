@@ -1,4 +1,5 @@
 ﻿
+using Assets.GameComponent.Card.CardComponents.Script;
 using Assets.GameComponent.Card.CardComponents.Script.UI;
 using Assets.GameComponent.Card.Logic.Effect;
 using Assets.GameComponent.Card.LogicCard;
@@ -76,7 +77,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
             };
         }
 
-        if (isTreating)
+        if (IsTreating)
         {
             if (this.Hp < this.DefaultHp)
             {
@@ -93,7 +94,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     #region Get Set
 
     private bool _isTreating;
-    public bool isTreating
+    public bool IsTreating
     {
         get
         {
@@ -128,7 +129,9 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get => _name; set
         {
             _name = value;
-            onNameChange?.Invoke(value);
+            this.PostEvent(EventID.OnCardUpdate, this);
+
+            //onNameChange?.Invoke(value);
         }
     }
     public override string Description
@@ -136,7 +139,9 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get => _description; set
         {
             _description = value;
-            onDescriptionChange?.Invoke(value);
+            this.PostEvent(EventID.OnCardUpdate, this);
+
+            //onDescriptionChange?.Invoke(value);
 
         }
     }
@@ -145,7 +150,9 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get => _cost; set
         {
             _cost = value;
-            onCostChange?.Invoke(value);
+            this.PostEvent(EventID.OnCardUpdate, this);
+
+            //onCostChange?.Invoke(value);
         }
     }
     public override bool IsSelected
@@ -154,7 +161,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         {
             _isSelected = value;
             this.PostEvent(EventID.OnCardSelected, this);
-            onSelectChange?.Invoke(value);
+            //onSelectChange?.Invoke(value);
         }
     }
     public override CardPosition Position
@@ -162,15 +169,17 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get => _position; set
         {
             _position = value;
-            onPositionChange?.Invoke(value);
+            //onPositionChange?.Invoke(value);
         }
     }
-    public override Material Avartar
+    public override Material Avatar
     {
         get => _avartar; set
         {
             _avartar = value;
-            onAvartarChange?.Invoke(value);
+            this.PostEvent(EventID.OnCardUpdate, this);
+
+            //onAvartarChange?.Invoke(value);
         }
     }
     public int Attack
@@ -179,7 +188,9 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         set
         {
             this._attack = value;
-            onAttackChange?.Invoke(value);
+            this.PostEvent(EventID.OnCardUpdate, this);
+
+            //onAttackChange?.Invoke(value);
         }
     }
     public int Hp
@@ -188,7 +199,8 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         set
         {
             this._hp = value;
-            onHpChange?.Invoke(value);
+            //onHpChange?.Invoke(value);
+            this.PostEvent(EventID.OnCardUpdate, this);
             if (IsCharming)
             {
                 IsCharming = false;
@@ -221,7 +233,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get =>/* _forcusable &&*/ _isFocus; set
         {
             _isFocus = value;
-            onFocusChange?.Invoke(value);
+            //onFocusChange?.Invoke(value);
         }
     }
     public override CardOwner CardOwner
@@ -279,26 +291,29 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         }
     }
 
+    public override Rarity RarityCard { get; set; }
+    public override RegionCard RegionCard { get; set; }
+
 
     #endregion
 
     #region Raise Event
-    public override event OnNameChange onNameChange;
-    public override event OnCostChange onCostChange;
-    public override event OnDescriptionChange onDescriptionChange;
-    public override event OnPositionChange onPositionChange;
-    public override event OnSelectChange onSelectChange;
-    public override event OnAvartarChange onAvartarChange;
-    public override event OnFocusChange onFocusChange;
-    public event OnAttactChange onAttackChange;
-    public event OnPlay onPlay;
-    public event OnSummon onSummon;
-    public event OnHpChange onHpChange;
-    public event OnMoveToGraveyard onMoveToGraveyard;
-    public event OnMoveToFightZone onMoveToFightZone;
-    public event OnMoveToSummonZone onMoveToSummonZone;
-    public event OnSummonCard onSummonCard;
-    public event OnSummoned onSummonedCard;
+    //public override event OnNameChange onNameChange;
+    //public override event OnCostChange onCostChange;
+    //public override event OnDescriptionChange onDescriptionChange;
+    //public override event OnPositionChange onPositionChange;
+    //public override event OnSelectChange onSelectChange;
+    //public override event OnAvartarChange onAvartarChange;
+    //public override event OnFocusChange onFocusChange;
+    //public event OnAttactChange onAttackChange;
+    //public event OnPlay onPlay;
+    //public event OnSummon onSummon;
+    //public event OnHpChange onHpChange;
+    //public event OnMoveToGraveyard onMoveToGraveyard;
+    //public event OnMoveToFightZone onMoveToFightZone;
+    //public event OnMoveToSummonZone onMoveToSummonZone;
+    //public event OnSummonCard onSummonCard;
+    //public event OnSummoned onSummonedCard;
 
 
     //private void OnEnable()
@@ -319,7 +334,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         {
             if (args.photonviewID.Equals(photonView.ViewID))
             {
-                BaseMonsterData = (MonsterData)GameData.instance.listCardDataInGame.First(a => a.id.Equals(args.cardDataId));
+                BaseMonsterData = (MonsterData)GameData.instance.listCardDataInGame.First(a => a.Id.Equals(args.cardDataId));
                 LoadCardFromData();
             }
         }
@@ -345,18 +360,37 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     #region SetUp Card
     public override void LoadCardFromData()
     {
-        print($"Start Load Data for {_baseMonsterData.name}");
+        print($"Start Load Data for {_baseMonsterData.Name}");
+        IMonsterData source = _baseMonsterData;
+
+        this.Id = source.Id;
+        this.Name = source.Name;
+        this.Cost = source.Cost;
+        this.Description = source.Description;
+        this.CardType = source.CardType;
+        this.Avatar = source.Avatar;
+        this.RarityCard = source.RarityCard;
+        this.RegionCard = source.RegionCard;
+        this.Hp = source.Hp;
+        this.Attack = source.Attack;
+
+        IEffectAttributes effsource = _baseMonsterData;
+        IEffectAttributes effDestination = this;
+
+        effDestination.IsCharming = effsource.IsCharming;
+        effDestination.IsTreating = effsource.IsTreating;
+
         //load data form monster data
-        this.Id = _baseMonsterData.id;
-        this.Name = _baseMonsterData.name;
-        this.Description = _baseMonsterData.description;
-        this.Cost = _baseMonsterData.cost;
-        this.Attack = _baseMonsterData.atk;
-        this.Hp = _baseMonsterData.hp;
-        this.DefaultHp = _baseMonsterData.hp; //default hp
-        this.Avartar = _baseMonsterData.material;
-        this.IsCharming = _baseMonsterData.IsCharming;
-        this.isTreating = _baseMonsterData.isTreating;
+        //this.Id = _baseMonsterData.Id;
+        //this.Name = _baseMonsterData.Name;
+        //this.Description = _baseMonsterData.Description;
+        //this.Cost = _baseMonsterData.Cost;
+        //this.Attack = _baseMonsterData.Attack;
+        //this.Hp = _baseMonsterData.Hp;
+        this.DefaultHp = _baseMonsterData.Hp; //default hp
+        //this.Avartar = _baseMonsterData.Avartar;
+        //this.IsCharming = _baseMonsterData.IsCharming;
+        //this.isTreating = _baseMonsterData.IsTreating;
         if (_baseMonsterData.CardEffect != null)
         {
             this.LogicCard = _baseMonsterData.CardEffect;
@@ -368,34 +402,34 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         print("End Load Data");
     }
 
-    public void updateCard()
-    {
-        print($"Start Update Data for {_baseMonsterData.name}");
-        //load data form monster data
-        this.Id = _baseMonsterData.id;
-        this.Name = _baseMonsterData.name;
-        this.Description = _baseMonsterData.description;
-        this.Cost = _baseMonsterData.cost;
-        this.Attack = _baseMonsterData.atk;
-        this.Hp = _baseMonsterData.hp;
-        this.Avartar = _baseMonsterData.material;
-        this.isTreating = _baseMonsterData.isTreating;
-        if (_baseMonsterData.CardEffect != null)
-        {
-            this.LogicCard = _baseMonsterData.CardEffect;
-            for (int i = 0; i < this.LogicCard.Length; i++)
-            {
-                EffectManager.Instance.EffectRegistor(this.LogicCard[i], this);
-            }
-        }
-        print("End Update Data");
-    }
+    //public void updateCard()
+    //{
+    //    print($"Start Update Data for {_baseMonsterData.name}");
+    //    //load data form monster data
+    //    this.Id = _baseMonsterData.Id;
+    //    this.Name = _baseMonsterData.name;
+    //    this.Description = _baseMonsterData.Description;
+    //    this.Cost = _baseMonsterData.Cost;
+    //    this.Attack = _baseMonsterData.Attack;
+    //    this.Hp = _baseMonsterData.Hp;
+    //    this.Avartar = _baseMonsterData.Avartar;
+    //    this.isTreating = _baseMonsterData.IsTreating;
+    //    if (_baseMonsterData.CardEffect != null)
+    //    {
+    //        this.LogicCard = _baseMonsterData.CardEffect;
+    //        for (int i = 0; i < this.LogicCard.Length; i++)
+    //        {
+    //            EffectManager.Instance.EffectRegistor(this.LogicCard[i], this);
+    //        }
+    //    }
+    //    print("End Update Data");
+    //}
 
-    public void ChangeProperties(int attack, int hp)
-    {
-        Attack = attack;
-        Hp = hp;
-    }
+    //public void ChangeProperties(int attack, int hp)
+    //{
+    //    Attack = attack;
+    //    Hp = hp;
+    //}
 
     //private void SetupMonsterCard()
     //{
@@ -500,13 +534,13 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 
     public override void Play(MatchManager matchManager)
     {
-        onPlay?.Invoke();
+        //onPlay?.Invoke();
     }
 
     public void TriggerSummoned()
     {
         print($"{this.ToString()} summoned");
-        onSummonedCard?.Invoke();
+        //onSummonedCard?.Invoke();
     }
     //click --> call funct --> switch cam --> wait click file --> click filed --> summon
     public void Summon(SummonZone summonField)
@@ -526,19 +560,34 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     public void MoveToFightZone(FightZone fightZone)
     {
         IsSelected = false;
-        onMoveToFightZone?.Invoke(fightZone);
+        this.PostEvent(EventID.OnMoveToFightZone, new MoveToFightZoneArgs
+        {
+            sender = this,
+            fightZone = fightZone
+        });
+        //onMoveToFightZone?.Invoke(fightZone);
     }
 
     public void MoveToSummonZone(FightZone fightZone, SummonZone summonZone)
     {
         print("MonsterCard>>MoveToSummonZone");
         IsSelected = false;
-        onMoveToSummonZone?.Invoke(fightZone, summonZone);
+        this.PostEvent(EventID.OnMoveToSummonZone, new MoveToSummonZoneArgs
+        {
+            sender = this,
+            fightZone = fightZone,
+            summonZone = summonZone
+        });
+        //onMoveToSummonZone?.Invoke(fightZone, summonZone);
     }
 
     public void MoveToGraveyard()
     {
-        onMoveToGraveyard?.Invoke();
+        this.PostEvent(EventID.OnMoveToGraveyard, new MoveToGraveyardArgs
+        {
+            sender = this
+        });
+        //onMoveToGraveyard?.Invoke();
     }
 
     public void RemoveCardFormParentPresent()
@@ -670,9 +719,6 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
                 this.transform.Rotate(new Vector3(180f, 0f, 0f));
-
-
-
             }
             else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
             {

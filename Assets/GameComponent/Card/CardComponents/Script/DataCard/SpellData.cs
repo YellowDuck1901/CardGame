@@ -11,25 +11,33 @@ namespace Assets.GameComponent.Card.CardComponents.Script
 {
     [System.Serializable]
     [CreateAssetMenu(fileName = "MC", menuName = "Scriptable Objects/SpellCard", order = 2)]
-    public class SpellData : ScriptableObject, CardData
+    public class SpellData : ScriptableObject, ISpellData
     {
         [field: SerializeField]
-        public string id { get; set; } = "null";
+        public string Id { get; set; } = "null";
 
         [field: SerializeField]
-        public string name { get; set; }
-        [field: SerializeField]
-        public string description { get; set; }
+        public string Name { get; set; }
 
         [field: SerializeField]
-        public int cost { get; set; }
-        public Material material { get; set; }
+        public int Cost { get; set; }
+        [field: SerializeField]
+        public SpellType SpellType { get; set; }
 
-        public Rarity rarityCard;
+        [field: SerializeField]
+        public string Description { get; set; }
+        [field: SerializeField]
+        public CardType CardType { get; set; }
 
-        public RegionCard regionCard;
+        [field: SerializeField]
+        public Material Avatar { get; set; }
 
-        public SpellType spellType;
+        [field: SerializeField]
+        public Rarity RarityCard { get; set; }
+
+        [field: SerializeField]
+        public RegionCard RegionCard { get; set; }
+
 
         [SerializeReference]
         [SRLogicCard(typeof(AbstractCondition))]

@@ -9,18 +9,19 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a7b005bf67f17ac4292451e94dac2760, type: 3}
+  m_Script: {fileID: 11500000, guid: c373e1bef27a91041bb6e326d560b325, type: 3}
   m_Name: Gloaming_Part1_SP_4
   m_EditorClassIdentifier: 
-  <id>k__BackingField: Gloaming_Part1_SP_4
-  <name>k__BackingField: Bitter Revenge
-  <description>k__BackingField: If have 2 allies be killed in this round, Charming
+  <Id>k__BackingField: Gloaming_Part1_SP_4
+  <Name>k__BackingField: Bitter Revenge
+  <Cost>k__BackingField: 4
+  <SpellType>k__BackingField: 0
+  <Description>k__BackingField: If have 2 allies be killed in this round, Charming
     2 enemies
-  <cost>k__BackingField: 0
-  material: {fileID: 0}
-  rarityCard: 0
-  regionCard: 2
-  spellType: 0
+  <CardType>k__BackingField: 1
+  <Avartar>k__BackingField: {fileID: 0}
+  <RarityCard>k__BackingField: 0
+  <RegionCard>k__BackingField: 2
   CardEffect: []
   references:
     version: 2

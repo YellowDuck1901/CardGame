@@ -87,10 +87,10 @@ public class CollectionManager : MonoBehaviour
     public void PutCardInDeck(string cardDataID)
     {
         //CardItem cardItem = GameData.instance.listCardItem.First(a => a.cardData.id.Equals(cardDataID));
-        CardInInventory cardInventory = GameData.instance.listCardInInventory.Single(a => a.CardItem.cardData.id == cardDataID);
+        CardInInventory cardInventory = GameData.instance.listCardInInventory.Single(a => a.CardItem.cardData.Id == cardDataID);
         if (cardInventory.NumberCard > 0 && GameData.instance.getNumberCardInDeck() < LimitNumberCardInDeck && cardInventory != null)
         {
-            CardInDeckPack cardInDeckPack = GameData.instance.listCardInDeckPack.SingleOrDefault(a => a.CardItem.cardData.id == cardDataID);
+            CardInDeckPack cardInDeckPack = GameData.instance.listCardInDeckPack.SingleOrDefault(a => a.CardItem.cardData.Id == cardDataID);
 
             //deck do not have any this card before
             if (cardInDeckPack == null)
@@ -118,7 +118,7 @@ public class CollectionManager : MonoBehaviour
 
     public void RemoveCardInDeck(string cardDataID)
     {
-        CardInDeckPack cardItemInDeck = GameData.instance.listCardInDeckPack.First(a => a.CardItem.cardData.id.Equals(cardDataID));
+        CardInDeckPack cardItemInDeck = GameData.instance.listCardInDeckPack.First(a => a.CardItem.cardData.Id.Equals(cardDataID));
         if (cardItemInDeck != null)
         {
             cardItemInDeck.NumberCard--;
@@ -133,7 +133,7 @@ public class CollectionManager : MonoBehaviour
 
             }
 
-            CardInInventory cardInventory = GameData.instance.listCardInInventory.Single(a => a.CardItem.cardData.id == cardDataID);
+            CardInInventory cardInventory = GameData.instance.listCardInInventory.Single(a => a.CardItem.cardData.Id == cardDataID);
             cardInventory.NumberCard++;
 
             this.PostEvent(EventID.OnChangeNumberCardInDeck, GameData.instance.getNumberCardInDeck());
@@ -150,7 +150,7 @@ public class CollectionManager : MonoBehaviour
             string deckCode = "";
             foreach (CardInDeckPack card in GameData.instance.listCardInDeckPack)
             {
-                deckCode += card.CardItem.cardData.id + ":" + card.NumberCard + "%";
+                deckCode += card.CardItem.cardData.Id + ":" + card.NumberCard + "%";
             }
             deckCode = deckCode.Substring(0, deckCode.Length - 1);
 
@@ -193,7 +193,7 @@ public class CollectionManager : MonoBehaviour
             string deckCode = "";
             foreach (CardInDeckPack card in GameData.instance.listCardInDeckPack)
             {
-                deckCode += card.CardItem.cardData.id + ":" + card.NumberCard + "%";
+                deckCode += card.CardItem.cardData.Id + ":" + card.NumberCard + "%";
             }
             deckCode = deckCode.Substring(0, deckCode.Length - 1);
 

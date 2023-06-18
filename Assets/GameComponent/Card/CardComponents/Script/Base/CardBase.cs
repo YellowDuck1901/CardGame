@@ -26,7 +26,8 @@ public enum Rarity
 
 public enum CardPosition
 {
-    InDeck, InHand, InFightField, InSummonField, InGraveyard, All
+    InDeck, InHand, InFightField, InSummonField, InGraveyard, All,
+    InTriggerSpellField
 }
 
 public enum CardOwner
@@ -46,7 +47,7 @@ public enum RegionCard
     Gloaming
 }
 
-public abstract class CardBase : MonoBehaviourPun, IPunObservable
+public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase
 {
     protected string _id;
     protected string _name;
@@ -61,6 +62,8 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable
     protected CardType _cardType;
     protected CardPlayer _cardPlayer;
     protected Material _avartar;
+    protected Rarity _rarityCard;
+    protected RegionCard _regionCard;
 
     public abstract string Id { get; set; }
     public abstract string Name { get; set; }
@@ -74,15 +77,17 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable
     public abstract CardOwner CardOwner { get; set; }
     public abstract CardType CardType { get; set; }
     public abstract CardPlayer CardPlayer { get; set; }
-    public abstract Material Avartar { get; set; }
+    public abstract Material Avatar { get; set; }
+    public abstract Rarity RarityCard { get; set; }
+    public abstract RegionCard RegionCard { get; set; }
 
-    public abstract event OnNameChange onNameChange;
-    public abstract event OnCostChange onCostChange;
-    public abstract event OnDescriptionChange onDescriptionChange;
-    public abstract event OnPositionChange onPositionChange;
-    public abstract event OnSelectChange onSelectChange;
-    public abstract event OnAvartarChange onAvartarChange;
-    public abstract event OnFocusChange onFocusChange;
+    //public abstract event OnNameChange onNameChange;
+    //public abstract event OnCostChange onCostChange;
+    //public abstract event OnDescriptionChange onDescriptionChange;
+    //public abstract event OnPositionChange onPositionChange;
+    //public abstract event OnSelectChange onSelectChange;
+    //public abstract event OnAvartarChange onAvartarChange;
+    //public abstract event OnFocusChange onFocusChange;
 
     public List<AbstractEffect> EffectSContain = new();
 

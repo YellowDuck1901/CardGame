@@ -31,8 +31,8 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
             {
                 if(register is MonsterCard monster)
                 {
-                    monster.isTreating = true;
-                    this.debug("monster is treating: " + monster.isTreating);
+                    monster.IsTreating = true;
+                    this.debug("monster is treating: " + monster.IsTreating);
                 }
             }
         }

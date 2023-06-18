@@ -9,21 +9,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ab1ca4e095a3f745820d149bf459c59, type: 3}
+  m_Script: {fileID: 11500000, guid: b2d83ba4770872246a4979a83b2197df, type: 3}
   m_Name: FrostClaw_Part2_M_4
   m_EditorClassIdentifier: 
-  <id>k__BackingField: FrostClaw_Part2_M_4
-  <name>k__BackingField: Undaunted
-  <description>k__BackingField: '"When I''m summoned, deal 3 to enemy BackBone. Summon
-    Heating amidst Frosty equal number of enemies have"'
-  <cost>k__BackingField: 0
+  <Id>k__BackingField: FrostClaw_Part2_M_4
+  <Name>k__BackingField: Undauted
+  <Cost>k__BackingField: 6
+  <Attack>k__BackingField: 2
+  <Hp>k__BackingField: 1
+  <Description>k__BackingField: When I'm summoned, deal 3 to enemy BackBone. Summon
+    Heating amidst Frosty equal number of enemies have
+  <CardType>k__BackingField: 0
+  <Avartar>k__BackingField: {fileID: 0}
+  <RarityCard>k__BackingField: 0
+  <RegionCard>k__BackingField: 0
   <IsCharming>k__BackingField: 0
-  hp: 0
-  atk: 0
-  material: {fileID: 0}
-  rarityCard: 0
-  regionCard: 0
-  isTreating: 0
+  <IsTreating>k__BackingField: 0
   CardEffect: []
   references:
     version: 2

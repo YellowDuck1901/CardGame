@@ -34,4 +34,12 @@ public enum EventID
     OnEndTurn,
     OnEndRound,
     OnStartRound,
+    OnClickCard,
+    OnEnterCard,
+    OnExitCard,
+    OnCardUpdate,
+    OnMoveToFightZone,
+    OnMoveToSummonZone,
+    OnMoveToGraveyard,
+    OnMoveCardInTriggerSpell,
 }

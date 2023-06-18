@@ -9,17 +9,18 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a7b005bf67f17ac4292451e94dac2760, type: 3}
+  m_Script: {fileID: 11500000, guid: c373e1bef27a91041bb6e326d560b325, type: 3}
   m_Name: FrostClaw_Part2_SP_3
   m_EditorClassIdentifier: 
-  <id>k__BackingField: FrostClaw_Part2_SP_3
-  <name>k__BackingField: Village Unity
-  <description>k__BackingField: Grant +4|+4 for all allies in this round
-  <cost>k__BackingField: 0
-  material: {fileID: 0}
-  rarityCard: 0
-  regionCard: 0
-  spellType: 0
+  <Id>k__BackingField: FrostClaw_Part2_SP_3
+  <Name>k__BackingField: Village Unity
+  <Cost>k__BackingField: 8
+  <SpellType>k__BackingField: 0
+  <Description>k__BackingField: Grant +4|+4 for all allies in this round
+  <CardType>k__BackingField: 1
+  <Avartar>k__BackingField: {fileID: 0}
+  <RarityCard>k__BackingField: 0
+  <RegionCard>k__BackingField: 0
   CardEffect: []
   references:
     version: 2

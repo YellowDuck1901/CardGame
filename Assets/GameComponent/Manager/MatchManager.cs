@@ -127,10 +127,41 @@ public class MatchManager : MonoBehaviourPunCallbacks
         this.RegisterListener(EventID.OnMoveCardToSummonZone, param => MoveCardToSummonZoneEvent((string)param));
         this.RegisterListener(EventID.OnMoveCardToFightZone, param => MoveCardToFightZoneEvent((string)param));
         this.RegisterListener(EventID.OnSummonMonster, param => SummonCardEvent(param as SummonArgs));
+        this.RegisterListener(EventID.OnMoveCardInTriggerSpell, param => MoveCardInTriggerSpellEvent(param as MoveCardInTriggerSpellArgs));
         StartCoroutine(InitalGameProcess());
     }
 
+    private void MoveCardInTriggerSpellEvent(MoveCardInTriggerSpellArgs args)
+    {
+        object[] datas = new object[] { this.localPlayerSide, args.card.photonView.ViewID };
 
+        RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
+        PhotonNetwork.RaiseEvent((byte)RaiseEvent.MoveCardInTriggerSpell, datas, raiseEventOptions, SendOptions.SendUnreliable);
+
+    }
+    private IEnumerator MoveCardInTriggerSpellAction(CardPlayer player, SpellCard card)
+    {
+        print(this.debug());
+        card.IsSelected = false;
+        //change card from hand to summon zone 
+        var cardSelected = player.hand.Draw(card);
+        player.hand.SortPostionRotationCardInHand();
+        card.Position = CardPosition.InTriggerSpellField;
+
+        card.RemoveCardFormParentPresent();
+        card.MoveCardIntoNewParent(player.spellZone.transform);
+
+        player.spellZone.SpellCard = card;
+        player.mana.Number -= card.Cost;
+        /*
+         * just local player get and excute effect first, after that async player opposite
+         */
+        if (card.SpellType == SpellType.Slow)
+        {
+            SwitchTurnAction();
+        }
+        yield return null;
+    }
     private void OnEnable()
     {
         PhotonNetwork.NetworkingClient.EventReceived += NetworkingClient_EventReceived;
@@ -757,44 +788,22 @@ public class MatchManager : MonoBehaviourPunCallbacks
                     StartCoroutine(DefenseAction(args.playerSide as string));
                     break;
                 }
-            case RaiseEvent.SUMMON_MONSTER:
+            case RaiseEvent.MoveCardInTriggerSpell:
                 {
-                    // //Start debug
-                    print(this.debug("SUMMON_MONSTER"));
-                    print(this.debug("Raise Event: SUMMON_MONSTER"));
-                    print(this.debug("turn present>>" + turnPresent));
-                    print(this.debug($"summon to Zone", new { args.zoneID }));
-
-                    print(this.debug("Blue summonzone"));
-
-                    bluePlayer.summonZones.ForEach(item => print($"{bluePlayer.summonZones.IndexOf(item)}: " + item.photonView.ViewID));
-
-                    print(this.debug("Red summonzone"));
-                    redPlayer.summonZones.ForEach(item => print($"{redPlayer.summonZones.IndexOf(item)}: " + item.photonView.ViewID));
-                    // //End debug
-
-
-                    var zoneRequest = turnPresent == K_PlayerSide.Blue ? bluePlayer.summonZones.Find(a => a.photonView.ViewID.Equals(args.zoneID)) : redPlayer.summonZones.Find(a => a.photonView.ViewID.Equals(args.zoneID));
-
-                    if (zoneRequest != null)
+                    CardPlayer player = args.playerSide == K_PlayerSide.Red ? redPlayer : bluePlayer;
+                    if (player != null)
                     {
-                        MonsterCard card = zoneRequest.player.hand.PeekWithPhoton(args.cardID);
+                        object card = player.hand.PeekWithPhoton(args.cardID);
                         /*zoneRequest.player.hand.GetAllCardInHand().Find(a => a.photonView.ViewID.Equals(args.cardID));*/
 
-                        if (card != null)
+                        if (card != null && card is SpellCard spellCard)
                         {
-                            print(this.debug("", new { zoneid = zoneRequest.photonView.ViewID, nameCard = card.ToString() }));
-                            StartCoroutine(SummonCardAction(zoneRequest, card));
+                            StartCoroutine(MoveCardInTriggerSpellAction(player, spellCard));
                         }
                         else
                         {
                             print(this.debug("Card null", card));
                         }
-
-                    }
-                    else
-                    {
-                        print(this.debug("Zone null", zoneRequest));
                     }
                     break;
                 }
@@ -832,7 +841,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
         object[] datas = new object[] { args.summonZone.photonView.ViewID, args.card.photonView.ViewID, args.summonZone.player.side };
 
         RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
-        PhotonNetwork.RaiseEvent((byte)RaiseEvent.SUMMON_MONSTER, datas, raiseEventOptions, SendOptions.SendUnreliable);
+        PhotonNetwork.RaiseEvent((byte)RaiseEvent.MoveCardInTriggerSpell, datas, raiseEventOptions, SendOptions.SendUnreliable);
 
         print(this.debug("Photon RaiseEvent SUMMON_MONSTER", new { args.summonZone.photonView.ViewID }));
 

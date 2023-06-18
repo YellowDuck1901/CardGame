@@ -990,17 +990,17 @@ PrefabInstance:
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -144.8
+      value: -120
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 40.4
+      value: 32.7
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -33.7
+      value: -57.4
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
@@ -1015,17 +1015,17 @@ PrefabInstance:
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.7071068
+      value: 0.8358074
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.7071068
+      value: -0.54902285
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: 90
+      value: 66.6
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
@@ -3464,6 +3464,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf8b38b0d9f6da9418d7e3c0a3433af8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  player: {fileID: 0}
+  matchManager: {fileID: 0}
+  isFill: 0
+  isSelectable: 0
 --- !u!1 &1429927250
 GameObject:
   m_ObjectHideFlags: 0
@@ -4700,6 +4704,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf8b38b0d9f6da9418d7e3c0a3433af8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  player: {fileID: 0}
+  matchManager: {fileID: 0}
+  isFill: 0
+  isSelectable: 0
 --- !u!4 &2035499851 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6261378033536986251, guid: 45d398424904f054b81d51a65faa96ad,
@@ -4748,7 +4756,7 @@ PrefabInstance:
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 30.799995
+      value: 31.8
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
@@ -4763,42 +4771,47 @@ PrefabInstance:
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0
+      value: -0.7070803
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0.70713204
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.7071068
+      value: -0.0006563865
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.7071068
+      value: -0.0012144827
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: 90
+      value: 89.852
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 180
+      value: 91.561
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364028, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
+      value: -268.39398
       objectReference: {fileID: 0}
     - target: {fileID: 7609930511729364032, guid: e8786cb628c95c643a6820954d950b43,
         type: 3}
       propertyPath: m_Name
       value: TriggerSpellZone
+      objectReference: {fileID: 0}
+    - target: {fileID: 7609930511729364032, guid: e8786cb628c95c643a6820954d950b43,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4845444955522162688, guid: e8786cb628c95c643a6820954d950b43, type: 3}

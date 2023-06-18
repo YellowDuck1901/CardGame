@@ -19,7 +19,7 @@ public class GameData : MonoBehaviour
 
     [Header("Manager Data")]
     //list monster data form resource
-    public List<CardData> listCardDataInGame = new List<CardData>();
+    public List<ICardData> listCardDataInGame = new List<ICardData>();
 
     ///list card id of user, get it form playfab
     public List<string> listCard = new List<string>();
@@ -114,7 +114,7 @@ public class GameData : MonoBehaviour
             if (cardDatas.Length > 0)
             {
 
-                listCardDataInGame = cardDatas.Where(data => data is CardData).Select(data => (CardData)data).ToList();
+                listCardDataInGame = cardDatas.Where(data => data is ICardData).Select(data => (ICardData)data).ToList();
                 break;
             }
             yield return null;
@@ -139,8 +139,8 @@ public class GameData : MonoBehaviour
             string id = arr[0];
             int amount = Int32.Parse(arr[1]);
             print("Card ID : " + id);
-            CardItem item = listCardItem.Single(a => a.cardData.id.Equals(id));
-            CardInInventory card = listCardInInventory.Single(a => a.CardItem.cardData.id.Equals(id));
+            CardItem item = listCardItem.Single(a => a.cardData.Id.Equals(id));
+            CardInInventory card = listCardInInventory.Single(a => a.CardItem.cardData.Id.Equals(id));
             item.amount = amount;
             card.NumberCard = amount;
         }
@@ -185,7 +185,7 @@ public class GameData : MonoBehaviour
     private IEnumerator InitCardItemInGame()
     {
         UnLoadListCardItem();
-        foreach (CardData cardData in listCardDataInGame)
+        foreach (ICardData cardData in listCardDataInGame)
         {
 
             CardItem cardItem = GameObject.Instantiate(CardItemPrefab, Vector3.zero, Quaternion.identity).GetComponent<CardItem>();
@@ -238,7 +238,7 @@ public class GameData : MonoBehaviour
 
             CardInDeckPack card = GameObject.Instantiate(cardInDeckPackPrefab, Vector3.zero, Quaternion.identity).GetComponent<CardInDeckPack>();
             card.gameObject.SetActive(false);
-            card.CardItem = listCardItem.Single(a => a.cardData.id.Equals(id));
+            card.CardItem = listCardItem.Single(a => a.cardData.Id.Equals(id));
             card.NumberCard = Int32.Parse(amount);
             listCardInDeckPack.Add(card);
         }

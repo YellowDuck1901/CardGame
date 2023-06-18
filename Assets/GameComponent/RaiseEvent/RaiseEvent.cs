@@ -6,7 +6,7 @@ public enum RaiseEvent : byte
 {
     DRAW_CARD_EVENT,
     SET_DATA_CARD_EVENT,
-    SUMMON_MONSTER,
+    MoveCardInTriggerSpell,
     SKIP_TURN,
     SWITCH_TURN,
     MOVE_FIGHTZONE,

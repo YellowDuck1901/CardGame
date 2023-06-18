@@ -9,5 +9,7 @@ namespace Assets.GameComponent.Card.Logic.Effect
     public interface IEffectAttributes
     {
         public bool IsCharming { get; set; }
+        public bool IsTreating { get; set; }
+
     }
 }
