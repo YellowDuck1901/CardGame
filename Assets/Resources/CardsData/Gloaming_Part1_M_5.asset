@@ -19,7 +19,8 @@ MonoBehaviour:
   <Hp>k__BackingField: 1
   <Description>k__BackingField: Grant me +2|0 when Charming an enemy
   <CardType>k__BackingField: 0
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: 6821d39b377d71745a53ed8f6022c999,
+    type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 2
   <IsCharming>k__BackingField: 0

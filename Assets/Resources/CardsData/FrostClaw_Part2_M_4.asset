@@ -20,7 +20,8 @@ MonoBehaviour:
   <Description>k__BackingField: When I'm summoned, deal 3 to enemy BackBone. Summon
     Heating amidst Frosty equal number of enemies have
   <CardType>k__BackingField: 0
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: 0822921ca0c96624dbf459aec78ca75f,
+    type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 0
   <IsCharming>k__BackingField: 0

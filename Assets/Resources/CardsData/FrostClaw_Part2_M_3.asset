@@ -19,7 +19,8 @@ MonoBehaviour:
   <Hp>k__BackingField: 1
   <Description>k__BackingField: Grant me +1|+1 for each FrostClaw ally you have
   <CardType>k__BackingField: 0
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: 8922a1459a7bb5f4d83d322667f3ba95,
+    type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 0
   <IsCharming>k__BackingField: 0

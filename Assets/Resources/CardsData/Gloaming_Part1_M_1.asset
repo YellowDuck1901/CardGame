@@ -19,7 +19,8 @@ MonoBehaviour:
   <Hp>k__BackingField: 2
   <Description>k__BackingField: To play me, Strike an enemy Charmed
   <CardType>k__BackingField: 0
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: c2c35c2cc17b37e4bb44a6d783bf0177,
+    type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 2
   <IsCharming>k__BackingField: 0

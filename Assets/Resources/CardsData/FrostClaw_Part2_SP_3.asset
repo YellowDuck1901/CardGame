@@ -18,7 +18,8 @@ MonoBehaviour:
   <SpellType>k__BackingField: 0
   <Description>k__BackingField: Grant +4|+4 for all allies in this round
   <CardType>k__BackingField: 1
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: 105d9225b1e95e9418587c02be401322,
+    type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 0
   CardEffect: []
