@@ -22,7 +22,8 @@ MonoBehaviour:
     round, grant 0|+1 for each  Charming enemies for weakest ally 3. Each 2 rounds,
     Charming strongest enemy'
   <CardType>k__BackingField: 0
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: 9a28c1392cafb3e47a39e097f7c98ba0,
+    type: 2}
   <RarityCard>k__BackingField: 3
   <RegionCard>k__BackingField: 2
   <IsCharming>k__BackingField: 0

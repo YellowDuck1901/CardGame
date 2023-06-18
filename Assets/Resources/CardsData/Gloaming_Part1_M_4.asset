@@ -19,7 +19,8 @@ MonoBehaviour:
   <Hp>k__BackingField: 2
   <Description>k__BackingField: Grant me +1|+1 for each enemies Charmed in this game
   <CardType>k__BackingField: 0
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: 4eceda339b3ad584db10588fd19118b8,
+    type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 2
   <IsCharming>k__BackingField: 0

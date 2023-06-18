@@ -18,7 +18,8 @@ MonoBehaviour:
   <SpellType>k__BackingField: 0
   <Description>k__BackingField: Summon Guardian with each ally that died
   <CardType>k__BackingField: 1
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: beaaa2071ca624d4cb2609d8fd4c370a,
+    type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 0
   CardEffect: []

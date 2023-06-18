@@ -20,7 +20,8 @@ MonoBehaviour:
   <Description>k__BackingField: Dominate To play me, choose an enemy Charmed. Grant
     me enemy's power
   <CardType>k__BackingField: 0
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: 64798d156bb3ee44ea7ac0db66453131,
+    type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 2
   <IsCharming>k__BackingField: 0

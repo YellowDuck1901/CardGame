@@ -20,7 +20,8 @@ MonoBehaviour:
   <Description>k__BackingField: 'When I''ve seen Frost Blade  played 2 times.  Round
     Start: Summon a Guardian'
   <CardType>k__BackingField: 0
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: e98518c4d7c1d7342ac9337c9668b3ef,
+    type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 0
   <IsCharming>k__BackingField: 0

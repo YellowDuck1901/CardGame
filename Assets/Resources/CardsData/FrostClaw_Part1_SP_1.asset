@@ -18,7 +18,8 @@ MonoBehaviour:
   <SpellType>k__BackingField: 1
   <Description>k__BackingField: Deal 1 to anything
   <CardType>k__BackingField: 1
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: 145b7daf0edf1464d906c0008e381ab8,
+    type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 0
   CardEffect: []

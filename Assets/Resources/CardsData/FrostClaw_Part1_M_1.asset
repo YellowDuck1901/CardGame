@@ -19,7 +19,8 @@ MonoBehaviour:
   <Hp>k__BackingField: 2
   <Description>k__BackingField: 'Round End: Kill me to play Frost Blade'
   <CardType>k__BackingField: 0
-  <Avartar>k__BackingField: {fileID: 0}
+  <Avatar>k__BackingField: {fileID: 2100000, guid: 622d5113b9164914782fa4c190e5e33f,
+    type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 0
   <IsCharming>k__BackingField: 0
