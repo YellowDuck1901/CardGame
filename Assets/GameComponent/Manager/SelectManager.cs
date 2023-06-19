@@ -548,6 +548,46 @@ namespace Assets.GameComponent.Manager
             yield return null;
         }
 
+        public IEnumerator SelectAllCardInField(AbstractTargetObject.SelectCardItem item)
+        {
+            print(this.debug());
+            SelectTargetQueue.Clear();
+            List<MonsterCard> cardList = new List<MonsterCard>();
+            if(item.SelectTargetObject is SelectTargetCard selectCard)
+            {
+                CardPlayer CardOwner = null;
+                switch (selectCard.owner)
+                {
+                    case global::CardOwner.You:
+                        CardOwner = MatchManager.instance.localPlayer;
+                        break;
+
+                    case global::CardOwner.Opponent:
+                        CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
+                        break;
+                }
+                var cardPosition = selectCard.cardPosition;
+                switch(cardPosition)
+                {
+                    case CardPosition.All:
+                        break;
+
+                    case CardPosition.InFightField:
+                        break;
+
+                    case CardPosition.InSummonField:
+                        cardList = CardOwner.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard).ToList();
+                        break;
+                    case CardPosition.InHand:
+                        break;
+                }
+                foreach (var card in cardList)
+                {
+                    SelectTargetQueue.Enqueue(card);
+                }
+            }
+            yield return null;
+        }
 
         public class CheckConditionTreeNode
         {
