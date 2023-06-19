@@ -13,6 +13,4 @@ namespace Assets.GameComponent.Card.Logic.TargetObject
     public class SelectTarget : AbstractTargetObject
     {
     }
-
-
 }

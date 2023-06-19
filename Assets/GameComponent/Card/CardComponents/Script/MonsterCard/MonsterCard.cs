@@ -295,6 +295,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
             {
                 charmingCount = 2;
                 _IsCharming = value;
+                this.PostEvent(EventID.OnGainedAttribute, nameof(IsCharming));
             }
             else
             {

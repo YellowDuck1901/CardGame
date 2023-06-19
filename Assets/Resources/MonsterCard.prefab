@@ -940,8 +940,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1f860f9c47398846955808ec6d3ccd8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hand: {fileID: 0}
-  deck: {fileID: 0}
+  Hand: {fileID: 0}
+  Deck: {fileID: 0}
   charmingCount: 0
 --- !u!65 &4685803943699505061
 BoxCollider:

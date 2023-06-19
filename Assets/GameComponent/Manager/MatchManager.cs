@@ -44,8 +44,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
     public CardPlayer localPlayer;
     private CardPlayer currentInTurnPlayer;
-
-
+    
+    public Dictionary<int, List<string>> AttributeGained = new();
 
     public Vector3 positionBlue;
     public Vector3 rotationBlue;
@@ -128,7 +128,16 @@ public class MatchManager : MonoBehaviourPunCallbacks
         this.RegisterListener(EventID.OnMoveCardToFightZone, param => MoveCardToFightZoneEvent((string)param));
         this.RegisterListener(EventID.OnSummonMonster, param => SummonCardEvent(param as SummonArgs));
         this.RegisterListener(EventID.OnMoveCardInTriggerSpell, param => MoveCardInTriggerSpellEvent(param as MoveCardInTriggerSpellArgs));
+        this.RegisterListener(EventID.OnGainedAttribute, AttributeName => StoreGainedAttributeAction(AttributeName as string));
         StartCoroutine(InitalGameProcess());
+    }
+
+    public void StoreGainedAttributeAction(string attributeName)
+    {
+        if (!AttributeGained.ContainsKey(round)) {
+            AttributeGained[round].Add(attributeName);
+        }
+            
     }
 
     private void MoveCardInTriggerSpellEvent(MoveCardInTriggerSpellArgs args)
@@ -139,7 +148,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
         PhotonNetwork.RaiseEvent((byte)RaiseEvent.MoveCardInTriggerSpell, datas, raiseEventOptions, SendOptions.SendUnreliable);
 
     }
-     IEnumerator MoveCardInTriggerSpellAction(CardPlayer player, SpellCard card)
+    IEnumerator MoveCardInTriggerSpellAction(CardPlayer player, SpellCard card)
     {
         print(this.debug());
         card.IsSelected = false;
@@ -432,7 +441,12 @@ public class MatchManager : MonoBehaviourPunCallbacks
         print(this.debug("Set Player get first turn after", new { round, turnPresent, bluePlayerTokken = (Enum.GetName(typeof(GameTokken), bluePlayer.tokken)) }));
 
         SetRightToAttack();
-
+        if (!AttributeGained.ContainsKey(round))
+        {
+            {
+                AttributeGained.Add(round, new List<string>());
+            }
+        }
         //TODO: EVENT START ROUND
 
         this.PostEvent(EventID.OnStartRound, this);

@@ -25,7 +25,27 @@ MonoBehaviour:
   <RegionCard>k__BackingField: 2
   <IsCharming>k__BackingField: 0
   <IsTreating>k__BackingField: 0
-  CardEffect: []
+  CardEffect:
+  - rid: 9168627790434533376
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 9168627790434533376
+      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Action:
+        - rid: 9168627790434533381
+    - rid: 9168627790434533381
+      type: {class: SelfTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        Effect:
+        - rid: 9168627790434533382
+    - rid: 9168627790434533382
+      type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
+        asm: Assembly-CSharp}
+      data:
+        number: 10
+        InTurn: 0
