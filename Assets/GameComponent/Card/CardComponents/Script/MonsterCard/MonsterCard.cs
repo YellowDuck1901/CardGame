@@ -11,6 +11,7 @@ using Photon.Realtime;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -40,8 +41,8 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     [Header("State Card")]
 
     //public CardPlayer cardPlayer;
-    public Hand hand;
-    public Deck deck;
+    public Hand Hand;
+    public Deck Deck;
 
     [SerializeField]
     public AbstractCondition[] LogicCard;
@@ -129,7 +130,8 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get => _name; set
         {
             _name = value;
-            this.PostEvent(EventID.OnCardUpdate, this);
+            OnPropertyChanged(nameof(Name));
+            //this.PostEvent(EventID.OnCardUpdate, this);
 
             //onNameChange?.Invoke(value);
         }
@@ -139,7 +141,9 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get => _description; set
         {
             _description = value;
-            this.PostEvent(EventID.OnCardUpdate, this);
+            OnPropertyChanged(nameof(Description));
+
+            //this.PostEvent(EventID.OnCardUpdate, this);
 
             //onDescriptionChange?.Invoke(value);
 
@@ -150,7 +154,9 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get => _cost; set
         {
             _cost = value;
-            this.PostEvent(EventID.OnCardUpdate, this);
+            OnPropertyChanged(nameof(Cost));
+
+            //this.PostEvent(EventID.OnCardUpdate, this);
 
             //onCostChange?.Invoke(value);
         }
@@ -160,7 +166,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get => _isSelected; set
         {
             _isSelected = value;
-            this.PostEvent(EventID.OnCardSelected, this);
+            this.PostEvent(EventID.OnSelectCard, this);
             //onSelectChange?.Invoke(value);
         }
     }
@@ -177,7 +183,9 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get => _avartar; set
         {
             _avartar = value;
-            this.PostEvent(EventID.OnCardUpdate, this);
+            OnPropertyChanged(nameof(Avatar));
+
+            //this.PostEvent(EventID.OnCardUpdate, this);
 
             //onAvartarChange?.Invoke(value);
         }
@@ -188,7 +196,9 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         set
         {
             this._attack = value;
-            this.PostEvent(EventID.OnCardUpdate, this);
+            OnPropertyChanged(nameof(Attack));
+
+            //this.PostEvent(EventID.OnCardUpdate, this);
 
             //onAttackChange?.Invoke(value);
         }
@@ -200,7 +210,9 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         {
             this._hp = value;
             //onHpChange?.Invoke(value);
-            this.PostEvent(EventID.OnCardUpdate, this);
+            OnPropertyChanged(nameof(Hp));
+
+            //this.PostEvent(EventID.OnCardUpdate, this);
             if (IsCharming)
             {
                 IsCharming = false;
@@ -273,6 +285,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     }
     public int charmingCount = 0;
     private bool _IsCharming;
+
     public bool IsCharming
     {
         get { return _IsCharming; }
@@ -633,12 +646,12 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
             {
                 print("Card On hand");
 
-                if (hand == null) hand = gameObject.GetComponentInParent<Hand>();
+                if (Hand == null) Hand = gameObject.GetComponentInParent<Hand>();
                 print(IsSelected ? $"this {Name} have been selected" : $"this {Name} dosen't have been selected");
                 if (!IsSelected)
                 {
                     print("Card doesn't select yet");
-                    var listMonsterCard = hand.GetAllCardInHand(); //get all monster card in hand
+                    var listMonsterCard = Hand.GetAllCardInHand(); //get all monster card in hand
                                                                    //var listUIMonsterCard = listSelect(a => (a.UI)).ToList();//Get UI list
 
                     var cardSelected = listMonsterCard.SingleOrDefault(a => a.IsSelected == true);//TODO: select card selected-- this true on select 0ne //get card selected
@@ -679,23 +692,14 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         return $"{Name}{{{Cost}}} {Attack}|{Hp}";
     }
 
-    public override void OnClick()
-    {
-        print(this.debug(this.ToString()));
-        if (Input.GetKeyDown(KeyCode.Mouse0))
-        {
-            print("left Click card");
-            //select 
-            //IsSelected = true; 
-            SelectCard();
-            //if (Forcusable)
-            IsFocus = true;
-        }
-        else if (Input.GetKeyDown(KeyCode.Mouse1))
-        {
-            print(this.ToString());
-        }
-    }
+    //public override void LeftClickCard()
+    //{
+    //    SelectCard();
+    //}
+
+    //public override void RightClickCard()
+    //{
+    //}
 
     public override void SetupCard()
     {
@@ -706,18 +710,18 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 //get player, hand, deck
                 GameObject side = GameObject.Find(MatchManager.instance.redSideGameObjectName);
                 CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
-                hand = CardPlayer.GetComponentInChildren<Hand>();
-                deck = CardPlayer.GetComponentInChildren<Deck>();
+                Hand = CardPlayer.GetComponentInChildren<Hand>();
+                Deck = CardPlayer.GetComponentInChildren<Deck>();
 
 
                 //becom children of deck
-                this.transform.parent = deck.transform;
+                this.transform.parent = Deck.transform;
 
                 //add card to list card in deck
-                deck.Add(this);
+                Deck.Add(this);
 
                 //set position
-                this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.position = Deck.PositionInitialCardInDeck;
                 this.transform.Rotate(new Vector3(180f, 0f, 0f));
             }
             else if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
@@ -725,18 +729,18 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 //get player, hand, deck
                 GameObject side = GameObject.Find(MatchManager.instance.blueSideGameObjectName);
                 CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
-                hand = CardPlayer.GetComponentInChildren<Hand>();
-                deck = CardPlayer.GetComponentInChildren<Deck>();
+                Hand = CardPlayer.GetComponentInChildren<Hand>();
+                Deck = CardPlayer.GetComponentInChildren<Deck>();
 
 
                 //add card to list card in deck
-                deck.Add(this);
+                Deck.Add(this);
 
                 //becom children of deck
-                this.transform.parent = deck.transform;
+                this.transform.parent = Deck.transform;
 
                 //set position
-                this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.position = Deck.PositionInitialCardInDeck;
                 this.transform.Rotate(new Vector3(180f, 0f, 0f));
 
             }
@@ -749,17 +753,17 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 //get player, hand, deck
                 GameObject side = GameObject.Find(MatchManager.instance.blueSideGameObjectName);
                 CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
-                hand = CardPlayer.GetComponentInChildren<Hand>();
-                deck = CardPlayer.GetComponentInChildren<Deck>();
+                Hand = CardPlayer.GetComponentInChildren<Hand>();
+                Deck = CardPlayer.GetComponentInChildren<Deck>();
 
                 //becom children of deck
-                this.transform.parent = deck.transform;
+                this.transform.parent = Deck.transform;
 
                 //add card to list card in deck
-                deck.Add(this);
+                Deck.Add(this);
 
                 //set position
-                this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.position = Deck.PositionInitialCardInDeck;
                 this.transform.Rotate(new Vector3(180f, 0f, 0f));
 
             }
@@ -768,17 +772,17 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 //get player, hand, deck
                 GameObject side = GameObject.Find(MatchManager.instance.redSideGameObjectName);
                 CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
-                hand = CardPlayer.GetComponentInChildren<Hand>();
-                deck = CardPlayer.GetComponentInChildren<Deck>();
+                Hand = CardPlayer.GetComponentInChildren<Hand>();
+                Deck = CardPlayer.GetComponentInChildren<Deck>();
 
                 //becom children of deck
-                this.transform.parent = deck.transform;
+                this.transform.parent = Deck.transform;
 
                 //add card to list card in deck
-                deck.Add(this);
+                Deck.Add(this);
 
                 //set position
-                this.transform.position = deck.PositionInitialCardInDeck;
+                this.transform.position = Deck.PositionInitialCardInDeck;
                 this.transform.Rotate(new Vector3(180f, 0f, 0f));
 
             }

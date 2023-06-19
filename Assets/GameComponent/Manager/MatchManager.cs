@@ -139,7 +139,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
         PhotonNetwork.RaiseEvent((byte)RaiseEvent.MoveCardInTriggerSpell, datas, raiseEventOptions, SendOptions.SendUnreliable);
 
     }
-    private IEnumerator MoveCardInTriggerSpellAction(CardPlayer player, SpellCard card)
+     IEnumerator MoveCardInTriggerSpellAction(CardPlayer player, SpellCard card)
     {
         print(this.debug());
         card.IsSelected = false;
@@ -154,6 +154,11 @@ public class MatchManager : MonoBehaviourPunCallbacks
         player.spellZone.SpellCard = card;
         player.mana.Number -= card.Cost;
         yield return StartCoroutine(EffectManager.Instance.OnAfterSummon(card));
+
+        if (card != null)
+        {
+            Destroy(card.gameObject); //destroy spell card after use
+        }
 
         /*
          * just local player get and excute effect first, after that async player opposite

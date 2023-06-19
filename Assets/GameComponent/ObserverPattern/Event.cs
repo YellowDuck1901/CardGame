@@ -28,13 +28,13 @@ public enum EventID
     /// </summary>
     OnSummonMonster,
     AfterSummon,
-    OnCardSelected,
+    OnSelectCard,
     EndMatch,
     EndAttackAndDefensePhase,
     OnEndTurn,
     OnEndRound,
     OnStartRound,
-    OnClickCard,
+    OnUIClickCard,
     OnEnterCard,
     OnExitCard,
     OnCardUpdate,
@@ -42,4 +42,6 @@ public enum EventID
     OnMoveToSummonZone,
     OnMoveToGraveyard,
     OnMoveCardInTriggerSpell,
+    OnLeftClickCard,
+    OnRightClickCard,
 }

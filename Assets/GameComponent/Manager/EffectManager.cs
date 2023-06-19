@@ -283,14 +283,14 @@ public class EffectManager : MonoBehaviourPun
         if (isObjectRegised(typeof(BeforeSummon).Name, register, out var abstractData))
         {
             status = EffectStatus.running;
-            if (register is MonsterCard monsterCard)
+            if (register is CardBase cardBase)
             {
                 /*
                  * card summoned be own by localPlayer
                  * then excute action and effect
                  * else wait until all effect have been run from the owner
                  */
-                if (monsterCard.CardPlayer == MatchManager.instance.localPlayer)
+                if (cardBase.CardPlayer == MatchManager.instance.localPlayer)
                 {
                     var Actions = abstractData.Action; //get all action in after summon event
                     print(this.debug("Object registed", new
@@ -358,7 +358,7 @@ public class EffectManager : MonoBehaviourPun
         if (isObjectRegised(typeof(AfterSummon).Name, register, out var abstractData))
         {
             status = EffectStatus.running;
-            if (register is MonsterCard monsterCard)
+            if (register is CardBase cardBase)
             {
                 print(this.debug("register is monster card"));
                 /*
@@ -366,7 +366,7 @@ public class EffectManager : MonoBehaviourPun
                   * then excute action and effect
                   * else wait until all effect have been run from the owner
                   */
-                if (monsterCard.CardPlayer == MatchManager.instance.localPlayer)
+                if (cardBase.CardPlayer == MatchManager.instance.localPlayer)
                 {
                     print(this.debug("player is the owner of card registed for after summon"));
 
@@ -383,6 +383,11 @@ public class EffectManager : MonoBehaviourPun
                     print(this.debug("player is not the owner of card registed for after summon just watting"));
                     yield return new WaitUntil(() => this.status != EffectStatus.running);
                     print(this.debug("Status at effect after summon done", new { status }));
+                }
+
+                if (cardBase is SpellCard spellCard)
+                {
+                    Destroy(spellCard.gameObject); //destroy spell card after use
                 }
             }//else not monster card then use without doing any effect
         } //else continue;

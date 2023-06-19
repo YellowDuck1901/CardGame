@@ -137,6 +137,11 @@ public class Hand : MonoBehaviourPun, IList<CardBase>, IPunObservable
         return _cards.Where(card => card != null && card.photonView.ViewID == photonID).FirstOrDefault();
     }
 
+    public List<CardBase> GetAllCardSelected()
+    {
+        return _cards.Where(card => card != null && card.IsSelected).ToList();
+    }
+
     //shuffle cards
     private void Shuffle(IList _list)
     {

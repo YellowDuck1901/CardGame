@@ -3,9 +3,11 @@ using Assets.GameComponent.Card.Logic.ConditionTrigger.Round;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Video;
 using static UnityEngine.Rendering.DebugUI;
 
@@ -37,11 +39,21 @@ public abstract class UICardBase<T> : MonoBehaviour, IUICardBase where T : CardB
     {
         print(this.debug($"UI for {CardTarget} Awake"));
         GetCardComponents();
-        this.RegisterListener(EventID.OnCardUpdate, (CardTarget) => OnCardUpdate(CardTarget as T));
-        this.RegisterListener(EventID.OnClickCard, (cardTarget) => OnClickOnCard(cardTarget as UICardBase<T>));
+        //this.RegisterListener(EventID.OnCardUpdate, (CardTarget) => OnCardUpdate(CardTarget as T));
+        RegisLocalListener();
+    }
+
+    private void RegistInterActionEvent()
+    {
+        this.RegisterListener(EventID.OnUIClickCard, (cardTarget) => OnClickOnCard(cardTarget as UICardBase<T>));
         this.RegisterListener(EventID.OnEnterCard, (cardTarget) => OnEnterCard(cardTarget as UICardBase<T>));
         this.RegisterListener(EventID.OnExitCard, (cardTarget) => OnExitCard(cardTarget as UICardBase<T>));
-        RegisLocalListener();
+    }
+    private void RevokeInterActionEvent()
+    {
+        this.RemoveListener(EventID.OnUIClickCard, (cardTarget) => OnClickOnCard(cardTarget as UICardBase<T>));
+        this.RemoveListener(EventID.OnEnterCard, (cardTarget) => OnEnterCard(cardTarget as UICardBase<T>));
+        this.RemoveListener(EventID.OnExitCard, (cardTarget) => OnExitCard(cardTarget as UICardBase<T>));
     }
 
     private void Start()
@@ -55,7 +67,7 @@ public abstract class UICardBase<T> : MonoBehaviour, IUICardBase where T : CardB
     public abstract void RegisLocalListener();
 
     public abstract void GetCardComponents();
-    public abstract void OnCardUpdate(T cardTarget);
+    public abstract void OnCardUpdate(object sender, PropertyChangedEventArgs e);
 
     //public abstract void updateName(string Name);/* => this.Name.text = name;*/
     //public abstract void updateDescription(string Description);/* => this.Description.text = Description;*/
@@ -67,6 +79,7 @@ public abstract class UICardBase<T> : MonoBehaviour, IUICardBase where T : CardB
     private bool _isSelected;
     private bool _isEnter;
     private bool _isForcus;
+    private bool _interactable;
 
     public bool IsSelected
     {
@@ -108,6 +121,22 @@ public abstract class UICardBase<T> : MonoBehaviour, IUICardBase where T : CardB
         }
     }
 
+    public bool Interactable
+    {
+        get => _interactable; set
+        {
+            _interactable = value;
+
+            if (_interactable)
+            {
+                RegistInterActionEvent();
+            }
+            else
+            {
+                RevokeInterActionEvent();
+            }
+        }
+    }
 
     public Vector3 OriginPostion;
     public Vector3 OriginRotation;
@@ -126,6 +155,14 @@ public abstract class UICardBase<T> : MonoBehaviour, IUICardBase where T : CardB
 
 
     #endregion
+    private void OnEnable()
+    {
+        Interactable = true;
+    }
+    public void OnDisable()
+    {
+        Interactable = false;
+    }
     public void OnMouseEnter()
     {
         this.PostEvent(EventID.OnEnterCard, this);
@@ -138,7 +175,7 @@ public abstract class UICardBase<T> : MonoBehaviour, IUICardBase where T : CardB
 
     private void OnMouseDown()
     {
-        this.PostEvent(EventID.OnClickCard, this);
+        this.PostEvent(EventID.OnUIClickCard, this);
     }
 
     private void OnClickOnCard(UICardBase<T> cardTarget)
@@ -198,12 +235,11 @@ public abstract class UICardBase<T> : MonoBehaviour, IUICardBase where T : CardB
         //turn on effect
 
         this.OriginPostion = _cardTarget.gameObject.transform.localPosition;
-        this.OriginRotation = _cardTarget.gameObject.transform.localRotation.ToEulerAngles();
-
+        this.OriginRotation = _cardTarget.gameObject.transform.localRotation.eulerAngles;
         _cardTarget.gameObject.transform.localPosition = new Vector3(this.OriginPostion.x + offsetPostionEnter.x,
                                                 this.OriginPostion.y + offsetPostionEnter.y,
                                                 offsetPostionEnter.z);
-        _cardTarget.gameObject.transform.localRotation = Quaternion.EulerAngles(RotationEnter);
+        _cardTarget.gameObject.transform.localRotation = Quaternion.Euler(RotationEnter);
 
     }
 
@@ -211,7 +247,7 @@ public abstract class UICardBase<T> : MonoBehaviour, IUICardBase where T : CardB
     {
         //turn off effect
         _cardTarget.gameObject.transform.localPosition = this.OriginPostion;
-        _cardTarget.gameObject.transform.localRotation = Quaternion.EulerAngles(this.OriginRotation);
+        _cardTarget.gameObject.transform.localRotation = Quaternion.Euler(this.OriginRotation);
     }
 
     public bool FocusCard()

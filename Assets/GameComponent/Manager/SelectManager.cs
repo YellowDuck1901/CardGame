@@ -17,6 +17,7 @@ using Unity.Burst.Intrinsics;
 using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UIElements;
 //using static Assets.GameComponent.Card.Logic.TargetObject.SelectTargetObject;
 using static K_Player;
 using static MatchManager;
@@ -26,6 +27,31 @@ namespace Assets.GameComponent.Manager
     public class SelectManager : MonoBehaviourPunCallbacks
     {
         public static SelectManager Instance;
+        private int _selectCount = 0;
+        public int SelectCount
+        {
+            get
+            {
+                return _selectCount;
+            }
+            set
+            {
+                _selectCount = value;
+            }
+        }
+        private int _selectMaxCount = 0;
+        public int SelectMaxCount
+        {
+            get
+            {
+                return _selectMaxCount;
+            }
+            set
+            {
+                _selectMaxCount = value;
+            }
+        }
+
         private void Awake()
         {
             //DontDestroyOnLoad(gameObject);
@@ -57,19 +83,143 @@ namespace Assets.GameComponent.Manager
         {
             this.RegisterListener(EventID.OnStartTurn, param => Instance.CheckSelectAble(param as MatchManager));
             this.RegisterListener(EventID.EndAttackAndDefensePhase, param => Instance.CheckSelectAble(param as MatchManager));
-            this.RegisterListener(EventID.OnCardSelected, param => Instance.SelectCard(param as CardBase));
+            this.RegisterListener(EventID.OnSelectCard, param => Instance.OnSelectCardAction(param as CardBase));
+            this.RegisterListener(EventID.OnLeftClickCard, param => Instance.OnLeftClickCard(param as CardBase));
+
             print(this.debug("Regis for event EventID.OnStartTurn"));
         }
 
-        private void SelectCard(CardBase cardBase)
+        private void OnLeftClickCard(CardBase cardBase)
+        {
+            /*
+             * kiểm tra có thể chọn được hay không(selectAble)
+             * nếu chọn được thì đã chọn đủ chưa
+             * nếu chưa đủ thì thêm vào queue
+             * nếu đủ rồi thì từ chối lựa chọn
+             */
+
+            if (cardBase.IsSelectAble)
+            {
+                if (cardBase.Position == CardPosition.InHand)
+                {
+                    if (!cardBase.IsSelected)
+                    {
+                        var selectedCards = cardBase.CardPlayer.hand.GetAllCardSelected();
+                        if (selectedCards.Count > 0)
+                        {
+                            selectedCards.ForEach(card => card.IsSelected = false);
+                            print($"Unselect {selectedCards.Count} cards");
+                        }
+                        cardBase.IsSelected = true;
+                    }
+                    else
+                    {
+                        print(this.debug($"Card {cardBase} have been selected"));
+                    }
+                }
+                else if (cardBase is MonsterCard && (cardBase.Position == CardPosition.InSummonField || cardBase.Position == CardPosition.InFightField))
+                {
+                    print(this.debug("Select card on field"));
+
+                    //check if in pharse atk or defense --> user can select card in summon field to move this in action file
+                    if (!cardBase.IsSelected)
+                    {
+                        cardBase.IsSelected = true; //co the select nhieu monstercard trong 2 field nay 
+                    }
+                    else
+                    {
+                        cardBase.IsSelected = false;
+                    }
+                }
+            }
+            //if (cardBase is MonsterCard monsterCard)
+            //{
+            //    if (monsterCard.IsSelectAble)
+            //    {
+            //        if (monsterCard.Position == CardPosition.InHand)
+            //        {
+            //            if (!monsterCard.IsSelected)
+            //            {
+            //                var selectedCards = monsterCard.CardPlayer.hand.GetAllCardSelected();
+            //                if (selectedCards.Count > 0)
+            //                {
+            //                    selectedCards.ForEach(card => card.IsSelected = false);
+            //                    print($"Unselect {selectedCards.Count} cards");
+            //                }
+            //                monsterCard.IsSelected = true;
+            //            }
+            //            else
+            //            {
+            //                print(this.debug($"Card {monsterCard} have been selected"));
+            //            }
+            //        }
+            //        else if (monsterCard.Position == CardPosition.InSummonField || monsterCard.Position == CardPosition.InFightField)
+            //        {
+            //            print(this.debug("Select card on field"));
+
+            //            //check if in pharse atk or defense --> user can select card in summon field to move this in action file
+            //            if (!monsterCard.IsSelected)
+            //            {
+            //                monsterCard.IsSelected = true; //co the select nhieu monstercard trong 2 field nay 
+            //            }
+            //            else
+            //            {
+            //                monsterCard.IsSelected = false;
+            //            }
+            //        }
+            //    }
+            //}
+            //else
+            //{
+            //    if (cardBase is SpellCard spellCard)
+            //    {
+            //        if (spellCard.IsSelectAble)
+            //        {
+            //            if (spellCard.Position == CardPosition.InHand)
+            //            {
+            //                if (!spellCard.IsSelected)
+            //                {
+            //                    var selectedCards = spellCard.CardPlayer.hand.GetAllCardSelected();
+            //                    if (selectedCards.Count > 0)
+            //                    {
+            //                        selectedCards.ForEach(card => card.IsSelected = false);
+            //                        print($"Unselect {selectedCards.Count} cards");
+            //                    }
+            //                    spellCard.IsSelected = true;
+            //                }
+            //                else
+            //                {
+            //                    print(this.debug($"Card {spellCard} have been selected"));
+            //                }
+            //            }
+            //            else if (spellCard.Position == CardPosition.InSummonField || spellCard.Position == CardPosition.InFightField)
+            //            {
+            //                print(this.debug("Select card on field"));
+
+            //                //check if in pharse atk or defense --> user can select card in summon field to move this in action file
+            //                if (!spellCard.IsSelected)
+            //                {
+            //                    spellCard.IsSelected = true; //co the select nhieu monstercard trong 2 field nay 
+            //                }
+            //                else
+            //                {
+            //                    spellCard.IsSelected = false;
+            //                }
+            //            }
+            //        }
+            //    }
+            //}
+        }
+
+        private void OnSelectCardAction(CardBase cardBase)
         {
             print(this.debug());
             if (IsWatingPlayerSelect)
             {
                 if (!SelectTargetQueue.Contains(cardBase))
                 {
-                    if(isMatchTargetPattern(cardBase))
-                    SelectTargetQueue.Enqueue(cardBase);
+                    if (isMatchTargetPattern(cardBase)) SelectTargetQueue.Enqueue(cardBase);
+                    else cardBase.IsSelected = false;
                     print(this.debug("Select card", new { card = cardBase.ToString() }));
                 }
 

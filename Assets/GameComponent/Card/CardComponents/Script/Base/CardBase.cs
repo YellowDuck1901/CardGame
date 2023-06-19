@@ -5,10 +5,12 @@ using JetBrains.Annotations;
 using Photon.Pun;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing.Printing;
 using System.Linq;
 using System.Text;
 using UnityEngine;
+using static CardBase;
 using static EventGameHandler;
 
 
@@ -47,7 +49,7 @@ public enum RegionCard
     Gloaming
 }
 
-public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase
+public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, INotifyPropertyChanged
 {
     protected string _id;
     protected string _name;
@@ -91,8 +93,17 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase
 
     public List<AbstractEffect> EffectSContain = new();
 
+    public event PropertyChangedEventHandler PropertyChanged;
+
     public abstract void Play(MatchManager matchManager);
-    public abstract void OnClick();
+    protected void LeftClickCard() {
+        this.PostEvent(EventID.OnLeftClickCard, this);
+    }
+    protected void RightClickCard()
+    {
+        this.PostEvent(EventID.OnRightClickCard, this);
+    }
+
     public abstract void SetupCard();
     public abstract void LoadCardFromData();
     public abstract void RegistLocalEvent();
@@ -120,7 +131,7 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase
 
     public string toJson()
     {
-        return "";
+        return JsonUtility.ToJson(this as ICardBase);
     }
 
     public override string ToString()
@@ -130,7 +141,23 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase
 
     public void OnMouseDown()
     {
-        OnClick();
+        if (Input.GetKeyDown(KeyCode.Mouse0))
+        {
+            LeftClickCard();
+        }
+        else if (Input.GetKeyDown(KeyCode.Mouse1))
+        {
+            RightClickCard();
+        }
+    }
+    protected void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        PropertyChanged?.Invoke(this, e);
+    }
+
+    protected void OnPropertyChanged(string propertyName)
+    {
+        OnPropertyChanged(new PropertyChangedEventArgs(propertyName));
     }
     public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info) { }
 }

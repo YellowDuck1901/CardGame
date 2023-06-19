@@ -12,6 +12,7 @@ public interface IUICardBase
     public MeshRenderer UIAvatar { get; set; }
 
     public GameObject UIOutline { get; set; }
+    public bool Interactable { get; set; }
     //public Rarity RarityCard { get; set; }
     //public RegionCard RegionCard { get; set; }
 
