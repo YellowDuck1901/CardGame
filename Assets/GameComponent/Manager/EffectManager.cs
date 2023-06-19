@@ -404,6 +404,11 @@ public class EffectManager : MonoBehaviourPun
                 print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
                 yield return StartCoroutine(ActionSelectTarget(selectAction));
             }
+            else if (action is AllMonsterCardInYourField autoSelectInYourField)
+            {
+                print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
+                yield return StartCoroutine(ActionSelectTarget(autoSelectInYourField));
+            }
             else if (action is SelfTarget self)
             {
                 yield return StartCoroutine(ActionSelf(register, self));
@@ -447,6 +452,40 @@ public class EffectManager : MonoBehaviourPun
 
         yield return new WaitUntil(() => this.status == status);
         print(this.debug("effect status update success", new { this.status }));
+        yield return null;
+    }
+
+    private IEnumerator ActionSelectTarget(AllMonsterCardInYourField allMonsterCardInYourField)
+    {
+        print("ACTION SELECT TARGET");
+        foreach (var item in allMonsterCardInYourField.SelectTargetObjects)
+        {
+            yield return StartCoroutine(SelectManager.Instance.SelectAllCardInField(item));
+            print(this.debug("LIST COUNT: ", new
+            {
+                SelectManager.Instance.SelectTargetQueue.Count
+            }));
+
+            var count = SelectManager.Instance.SelectTargetQueue.Count;
+            for (int i = 0; i < count; i++)
+            {
+                var card = SelectManager.Instance.SelectTargetQueue.Dequeue();
+                print(this.debug("Object Card Type: ", new
+                {
+                    cardtype = card.GetType(),
+                    SelectManager.Instance.SelectTargetQueue.Count
+                }));
+                if(card is CardBase)
+                {
+                    yield return StartCoroutine(routine: ExecuteEffects(item.Effect, item.SelectTargetObject, (CardBase)card));//excute effect
+                } else
+                {
+                    print("NOT CARD BASE");
+                }
+            }
+        }
+
+
         yield return null;
     }
     private IEnumerator ActionSelectTarget(SelectTarget SelectTarget)

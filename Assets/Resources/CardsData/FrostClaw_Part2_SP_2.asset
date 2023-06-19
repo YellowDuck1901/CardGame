@@ -22,7 +22,37 @@ MonoBehaviour:
     type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 0
-  CardEffect: []
+  CardEffect:
+  - rid: 2363595294456414213
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 2363595294456414213
+      type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Action:
+        - rid: 2363595294456414214
+    - rid: 2363595294456414214
+      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        SelectTargetObjects:
+        - SelectTargetObject:
+            rid: 2363595294456414215
+          Effect:
+          - rid: 2363595294456414216
+    - rid: 2363595294456414215
+      type: {class: SelectTargetCard, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
+        asm: Assembly-CSharp}
+      data:
+        owner: 0
+        cardPosition: 3
+        cardType: 0
+        isDamed: 0
+    - rid: 2363595294456414216
+      type: {class: Gain, ns: Assets.GameComponent.Card.Logic.Effect.Gain, asm: Assembly-CSharp}
+      data:
+        _IsCharming: 0
+        _IsTreating: 1
