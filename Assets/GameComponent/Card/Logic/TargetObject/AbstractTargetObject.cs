@@ -1,4 +1,5 @@
-﻿using Assets.GameComponent.Card.Logic.TargetObject.Select;
+﻿using Assets.GameComponent.Card.Logic.Effect;
+using Assets.GameComponent.Card.Logic.TargetObject.Select;
 using Assets.GameComponent.Card.LogicCard;
 using SerializeReferenceEditor;
 using System;
@@ -12,7 +13,7 @@ using UnityEngine.Rendering;
 namespace Assets.GameComponent.Card.Logic.TargetObject
 {
     [Serializable]
-    public abstract class AbstractTargetObject : AbstractData
+    public abstract class AbstractTargetObject : AbstractAction
     {
 
         public List<SelectCardItem> SelectTargetObjects;

@@ -222,6 +222,17 @@ public class EffectManager : MonoBehaviourPun
             {
                 yield return Gain(gain, GetTargetObject(selectTargetObject, targetPhotonID));
             }
+            else if (effect is Heal heal)
+            {
+                yield return Heal(heal, GetTargetObject(selectTargetObject, targetPhotonID));
+            }
+            else
+            {
+                print(this.debug("Not found type of effect", new
+                {
+                    effect.GetType().Name
+                }));
+            }
         }
 
         yield return null;
@@ -411,6 +422,7 @@ public class EffectManager : MonoBehaviourPun
             }
             else if (action is SelfTarget self)
             {
+                print(this.debug("Self target Action", new { actionName = action.GetType().Name }));
                 yield return StartCoroutine(ActionSelf(register, self));
             }
             else
@@ -432,7 +444,10 @@ public class EffectManager : MonoBehaviourPun
     {
         if (register is CardBase cardBase)
         {
-
+            print(this.debug("Action self", new
+            {
+                cardBase
+            }));
             yield return StartCoroutine(routine: ExecuteEffects(self.Effect, new SelectTargetCard
             {
                 cardPosition = cardBase.Position,
@@ -475,10 +490,11 @@ public class EffectManager : MonoBehaviourPun
                     cardtype = card.GetType(),
                     SelectManager.Instance.SelectTargetQueue.Count
                 }));
-                if(card is CardBase)
+                if (card is CardBase)
                 {
                     yield return StartCoroutine(routine: ExecuteEffects(item.Effect, item.SelectTargetObject, (CardBase)card));//excute effect
-                } else
+                }
+                else
                 {
                     print("NOT CARD BASE");
                 }
@@ -572,6 +588,14 @@ public class EffectManager : MonoBehaviourPun
             else if (effect is Gain gain)
             {
                 ExecuteEffectEvent(gain, selectTargetObject, target);
+            }
+            else if (effect is Heal heal)
+            {
+                ExecuteEffectEvent(heal, selectTargetObject, target);
+            }
+            else
+            {
+                print(this.debug("Not found type of effect"));
             }
         }
         yield return null;
