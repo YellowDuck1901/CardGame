@@ -26,27 +26,27 @@ MonoBehaviour:
   <IsCharming>k__BackingField: 0
   <IsTreating>k__BackingField: 0
   CardEffect:
-  - rid: 2363595296916897793
+  - rid: 2363595314779127816
   references:
     version: 2
     RefIds:
-    - rid: 2363595296916897793
-      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+    - rid: 2363595314779127816
+      type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Card: {fileID: 0}
         Action:
-        - rid: 2363595296916897794
-    - rid: 2363595296916897794
-      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        - rid: 2363595314779127817
+    - rid: 2363595314779127817
+      type: {class: SelectStrongest, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
         asm: Assembly-CSharp}
       data:
         SelectTargetObjects:
         - SelectTargetObject:
-            rid: 2363595296916897795
+            rid: 2363595314779127818
           Effect:
-          - rid: 2363595296916897796
-    - rid: 2363595296916897795
+          - rid: 2363595314779127819
+    - rid: 2363595314779127818
       type: {class: SelectTargetCard, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
         asm: Assembly-CSharp}
       data:
@@ -54,7 +54,7 @@ MonoBehaviour:
         cardPosition: 3
         cardType: 0
         isDamed: 0
-    - rid: 2363595296916897796
+    - rid: 2363595314779127819
       type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
         asm: Assembly-CSharp}
       data:

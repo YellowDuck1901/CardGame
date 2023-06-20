@@ -26,7 +26,7 @@ MonoBehaviour:
   <RarityCard>k__BackingField: 3
   <RegionCard>k__BackingField: 0
   <IsCharming>k__BackingField: 0
-  <IsTreating>k__BackingField: 0
+  <IsTreating>k__BackingField: 1
   CardEffect: []
   references:
     version: 2
