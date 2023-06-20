@@ -1,4 +1,4 @@
-using Assets.GameComponent.Card.CardComponents.Script.UI;
+﻿using Assets.GameComponent.Card.CardComponents.Script.UI;
 using Assets.GameComponent.Card.Logic;
 using Assets.GameComponent.Card.Logic.Effect.Gain;
 using Assets.GameComponent.Card.Logic.TargetObject;
@@ -21,6 +21,7 @@ using System.Text.RegularExpressions;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 using static Assets.GameComponent.Card.Logic.TargetObject.Select.SelectTargetPlayer;
 //using static Assets.GameComponent.Card.Logic.TargetObject.SelectTargetObject;
 using static K_Player;
@@ -412,6 +413,10 @@ public class EffectManager : MonoBehaviourPun
             else if (action is SelfTarget self)
             {
                 yield return StartCoroutine(ActionSelf(register, self));
+            } else if(action is SelectStrongest strongest)
+            {
+                print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
+                yield return StartCoroutine(ActionSelectTarget(strongest));
             }
             else
             {
@@ -455,6 +460,67 @@ public class EffectManager : MonoBehaviourPun
         yield return null;
     }
 
+    private IEnumerator ActionSelectTarget(SelectStrongest strongest)
+    {
+        print(this.debug("SELECT STRONGEST"));
+        foreach(var item in strongest.SelectTargetObjects)
+        {
+            yield return StartCoroutine(SelectManager.Instance.SelectAllCardInField(item));
+            print(this.debug("LIST COUNT: ", new
+            {
+                SelectManager.Instance.SelectTargetQueue.Count
+            }));
+            var count = SelectManager.Instance.SelectTargetQueue.Count;
+            List<MonsterCard> monsterInSummon = new List<MonsterCard>();
+            for(int i = 0; i < count; i++) //xét qua từng card trên summon field
+            {
+                var card = SelectManager.Instance.SelectTargetQueue.Dequeue();
+                if(card is MonsterCard monsterCard)
+                {
+                    monsterInSummon.Add(monsterCard);
+                } else
+                {
+                    print(this.debug("NOT MONS CARD"));
+                }
+            }
+            int strongestAttack = monsterInSummon.Max(x => x.Attack);
+            // lấy được list monster có ATK cao nhất
+            List<MonsterCard> strongestATK = monsterInSummon.Where(x => x.Attack == strongestAttack).ToList();
+            print(this.debug("STRONGEST ATK: ", new
+            {
+                ATK = strongestAttack,
+            }));
+            // nếu có nhiều monster có ATK == nhau or not
+            MonsterCard strongestMonster;
+            if(strongestATK.Count == 1)
+            {
+                strongestMonster= strongestATK[0];
+            } else
+            { //xét đến monster có HP cao nhất
+                int strongestHp = monsterInSummon.Max(x => x.Hp);
+                List<MonsterCard> strongestHP = monsterInSummon.Where(x => x.Hp == strongestHp).ToList();
+
+                print(this.debug("STRONGEST HP", new
+                {
+                    HP = strongestHp
+                }));
+                if(strongestHP.Count == 1)
+                {
+                    strongestMonster = strongestHP[0];
+                } else
+                { // nếu có 2 mons có HP bằng nhau, thì lấy mons đầu tiên trong list
+                    strongestMonster = strongestHP[0];
+                }
+            }
+            if(strongestMonster != null)
+            {
+                print(this.debug("EXECUTE STRONGEST EFF"));
+                yield return StartCoroutine(routine: ExecuteEffects(item.Effect, item.SelectTargetObject, (CardBase)strongestMonster));//excute effect
+            }
+
+        }
+        yield return null;
+    }
     private IEnumerator ActionSelectTarget(AllMonsterCardInYourField allMonsterCardInYourField)
     {
         print("ACTION SELECT TARGET");
@@ -478,7 +544,8 @@ public class EffectManager : MonoBehaviourPun
                 if(card is CardBase)
                 {
                     yield return StartCoroutine(routine: ExecuteEffects(item.Effect, item.SelectTargetObject, (CardBase)card));//excute effect
-                } else
+                } 
+                else
                 {
                     print("NOT CARD BASE");
                 }
