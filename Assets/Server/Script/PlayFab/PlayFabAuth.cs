@@ -14,7 +14,7 @@ using System.Runtime.Remoting.Metadata.W3cXsd2001;
 public class PlayFabAuth : MonoBehaviour
 {
     public static PlayFabAuth instance;
-  
+
 
     [Header("Login")]
     [SerializeField] private TMP_InputField loginUsername;
@@ -74,19 +74,19 @@ public class PlayFabAuth : MonoBehaviour
                 StartCoroutine(CheckIfSessionIsStillValid(DeviceUniqueIdentifier));
 
 
-          
+
             },
             error =>
             {
                 Debug.Log(error.GenerateErrorReport());
                 isAuthenticated = false;
                 LoginMessage.text = error.ErrorMessage;
-             //   loginButton.interactable = true;
+                //   loginButton.interactable = true;
             }, null);
-    
+
     }
-    
-      
+
+
 
     public void Register()
     {
@@ -110,19 +110,19 @@ public class PlayFabAuth : MonoBehaviour
             error =>
             {
                 Debug.Log(error.GenerateErrorReport());
-              //  registerButton.interactable = true; ;
+                //  registerButton.interactable = true; ;
                 RegMessage.text = error.ErrorMessage;
             });
-       
+
     }
 
     // new 
-      public void RecoverUser()
+    public void RecoverUser()
     {
-       SendAccountRecoveryEmailRequest request = new SendAccountRecoveryEmailRequest
+        SendAccountRecoveryEmailRequest request = new SendAccountRecoveryEmailRequest
         {
-          Email= RecoverEmail.text,
-          TitleId ="63D1C"
+            Email = RecoverEmail.text,
+            TitleId = "63D1C"
         };
         PlayFabClientAPI.SendAccountRecoveryEmail(request,
             result =>
@@ -134,8 +134,8 @@ public class PlayFabAuth : MonoBehaviour
                 Debug.Log(error.GenerateErrorReport());
                 RegMessage.text = error.ErrorMessage;
             });
-    }    
-      
+    }
+
 
     #endregion
 
@@ -206,12 +206,32 @@ public class PlayFabAuth : MonoBehaviour
         List<string> listCard = new List<string>();
         PlayFabClientAPI.GetUserInventory(request, result =>
         {
+            print("Inventory Count: " + result.Inventory.Count());
             foreach (var item in result.Inventory)
             {
+                print(this.debug("Item in Inventory:", new
+                {
+                    item.DisplayName,
+                    item.CatalogVersion,
+                    item.ItemClass,
+                    item.RemainingUses,
+                    item.ItemId,
+                }));
+                print("CATALOG VER: " + item.CatalogVersion + " ITEM CLASS: " + item.ItemClass);
+
                 if (item.CatalogVersion == "Card" && item.ItemClass == "Card")
                 {
-                    int numberCard = (int)item.RemainingUses;
-                    listCard.Add(item.ItemId + ":" + numberCard);
+                    print("catolog and item card: CARD");
+                    if (item.RemainingUses != null)
+                    {
+                        int numberCard = (int)item.RemainingUses;
+                        listCard.Add(item.ItemId + ":" + numberCard);
+                    }
+                    else
+                    {
+                        print("remaining use is null");
+                    }
+
                 }
             }
             GameData.instance.listCard = listCard;
@@ -464,7 +484,7 @@ public class PlayFabAuth : MonoBehaviour
 
     }
 
-    
+
     public IEnumerator GetDropTable(List<string> listTableId)
     {
         GameData.instance.dropTableInforList.Clear();
@@ -511,7 +531,7 @@ public class PlayFabAuth : MonoBehaviour
             deviceId = SystemInfo.deviceUniqueIdentifier;
             return deviceId;
         }
-     
+
     }
     IEnumerator CheckIfSessionIsStillValid(string ID)
     {
@@ -535,7 +555,7 @@ public class PlayFabAuth : MonoBehaviour
             else
             {
                 string data = result.Data["DeviceUniqueIdentifier"].Value;
-                if(data.Equals("Notyet") ||data.Equals(ID))
+                if (data.Equals("Notyet") || data.Equals(ID))
                 {
                     //true
                     StartCoroutine(SetUserData("DeviceUniqueIdentifier", DeviceUniqueIdentifier));
@@ -566,7 +586,7 @@ public class PlayFabAuth : MonoBehaviour
 
 
 
-    
+
 }
 
 

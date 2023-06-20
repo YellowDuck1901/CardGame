@@ -6248,7 +6248,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &882433171
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12365,7 +12365,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -5.498871, y: -0.00079345703}
-  m_SizeDelta: {x: -11.003, y: -321.9344}
+  m_SizeDelta: {x: -11.003, y: -371.9344}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1716543938
 MonoBehaviour:
@@ -13017,7 +13017,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3cc62f62b8b344d41a78e47b70091467, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  listMonsterDataInGame: []
   listCard: []
   listDeck:
     listDeck: []
@@ -13032,11 +13031,15 @@ MonoBehaviour:
   packName: 
   MonsterCardPrefFab: {fileID: 8095802112318386926, guid: 2ee765ba06231be4fa916280783ce691,
     type: 3}
+  SpellCardPrefFab: {fileID: 8095802112318386926, guid: 43af1e8c0e65d064c8b356875e087060,
+    type: 3}
   DeckItemPrefFab: {fileID: 2997771545893213506, guid: 5735f90f0d5719a498cbb6ba4d202b2c,
     type: 3}
   CardItemPrefab: {fileID: 5883110147681763056, guid: dfc02238b28a5db4b8463d2d9d0d9d3d,
     type: 3}
-  CardInInventoryPrefab: {fileID: 2619888060288171431, guid: 737ce8a5139f70547ad5ce76dd4f70fb,
+  CardInInventoryPrefab_M: {fileID: 2619888060288171431, guid: 6db33c688432f01409ee66a29276b74a,
+    type: 3}
+  CardInInventoryPrefab_SP: {fileID: 2619888060288171431, guid: 737ce8a5139f70547ad5ce76dd4f70fb,
     type: 3}
   cardInDeckPackPrefab: {fileID: 5757847196858613534, guid: fec9f9734c864e341b683a8143702fa9,
     type: 3}

@@ -83,13 +83,20 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
         print(this.debug(player.side != null ? "player side ok" : "player side not right"));
         print(this.debug(player.hand != null ? "player hand ok" : "player hand not right"));
 
-        MonsterCard cardselectd = player.hand.getMonsterCardsInHand().SingleOrDefault(a => a.IsSelected == true);
+        var cardselected = player.hand.GetAllCardInHand().SingleOrDefault(a => a.IsSelected == true);
 
-        print(this.debug(cardselectd != null ? $"summon card {cardselectd.ToString()}" : "card selected be null", new { cardselectd }));
-        if (cardselectd != null)
+        print(this.debug(cardselected != null ? $"summon card {cardselected.ToString()}" : "card selected be null", new { cardselected }));
+        if (cardselected != null)
         {
-            //photon event throw here
-            StartCoroutine(SummonCardInZoneEvent(cardselectd));
+            if (cardselected is MonsterCard monsterCard)
+            {
+                //photon event throw here
+                StartCoroutine(SummonCardInZoneEvent(monsterCard));
+            }
+            else
+            {
+                print(this.debug("Only card monster can be summon"));
+            }
         }
     }
 

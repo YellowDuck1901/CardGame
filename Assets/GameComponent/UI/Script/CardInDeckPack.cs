@@ -23,9 +23,9 @@ public class CardInDeckPack : MonoBehaviour, IPointerClickHandler
         set
         {
             cardItem = value;
-            nameText.text = cardItem.MonsterCardData.name;
-            costText.text = cardItem.MonsterCardData.cost.ToString();
-            avatarCard.material = cardItem.MonsterCardData.material;
+            nameText.text = cardItem.cardData.Name;
+            costText.text = cardItem.cardData.Cost.ToString();
+            avatarCard.material = cardItem.cardData.Avatar;
         }
     }
 
@@ -53,7 +53,11 @@ public class CardInDeckPack : MonoBehaviour, IPointerClickHandler
         print("Click");
         if(CanRemoveCard())
         {
-            this.PostEvent(EventID.OnRemoveCardInDeck, this.cardItem.MonsterCardData.id);
+            this.PostEvent(EventID.OnRemoveCardInDeck, this.cardItem.cardData.Id);
         }
+    }
+
+    public string ToJson() {
+        return "";
     }
 }

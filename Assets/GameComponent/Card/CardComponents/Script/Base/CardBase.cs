@@ -1,14 +1,23 @@
-﻿using Assets.GameComponent.Card.LogicCard;
+﻿using Assets.GameComponent.Card.CardComponents.Script;
+using Assets.GameComponent.Card.LogicCard;
+using ExitGames.Client.Photon;
 using JetBrains.Annotations;
 using Photon.Pun;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing.Printing;
 using System.Linq;
 using System.Text;
 using UnityEngine;
+using static CardBase;
 using static EventGameHandler;
 
+
+public enum SpellType
+{
+    Slow, Fast
+}
 public enum Rarity
 {
     Normal,
@@ -19,7 +28,8 @@ public enum Rarity
 
 public enum CardPosition
 {
-    InDeck, InHand, InFightField, InSummonField, InGraveyard, All
+    InDeck, InHand, InFightField, InSummonField, InGraveyard, All,
+    InTriggerSpellField
 }
 
 public enum CardOwner
@@ -39,89 +49,89 @@ public enum RegionCard
     Gloaming
 }
 
-public abstract class CardBase : MonoBehaviourPun, IPunObservable
+public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, INotifyPropertyChanged
 {
     protected string _id;
     protected string _name;
     protected string _description;
     protected int _cost;
-    protected CardPosition _position;
-    protected bool _isSelectable;
+    protected bool _isSelectAble;
     protected bool _isSelected;
-    protected Material _avartar;
     protected bool _forcusable;
     protected bool _isFocus;
-    protected CardOwner _owner;
-    protected CardType _type;
+    protected CardPosition _position;
+    protected CardOwner _cardOwner;
+    protected CardType _cardType;
     protected CardPlayer _cardPlayer;
-    
-    // UICardBase<T> _ui;
+    protected Material _avartar;
+    protected Rarity _rarityCard;
+    protected RegionCard _regionCard;
 
-    public abstract event OnNameChange onNameChange;
-    public abstract event OnCostChange onCostChange;
-    public abstract event OnDescriptionChange onDescriptionChange;
-    public abstract event OnPositionChange onPositionChange;
-    public abstract event OnSelectChange onSelectChange;
-    public abstract event OnAvartarChange onAvartarChange;
-    public abstract event OnFocusChange onFocusChange;
+    public abstract string Id { get; set; }
+    public abstract string Name { get; set; }
+    public abstract string Description { get; set; }
+    public abstract int Cost { get; set; }
+    public abstract bool IsSelectAble { get; set; }
+    public abstract bool IsSelected { get; set; }
+    public abstract bool Forcusable { get; set; }
+    public abstract bool IsFocus { get; set; }
+    public abstract CardPosition Position { get; set; }
+    public abstract CardOwner CardOwner { get; set; }
+    public abstract CardType CardType { get; set; }
+    public abstract CardPlayer CardPlayer { get; set; }
+    public abstract Material Avatar { get; set; }
+    public abstract Rarity RarityCard { get; set; }
+    public abstract RegionCard RegionCard { get; set; }
+
+    //public abstract event OnNameChange onNameChange;
+    //public abstract event OnCostChange onCostChange;
+    //public abstract event OnDescriptionChange onDescriptionChange;
+    //public abstract event OnPositionChange onPositionChange;
+    //public abstract event OnSelectChange onSelectChange;
+    //public abstract event OnAvartarChange onAvartarChange;
+    //public abstract event OnFocusChange onFocusChange;
 
     public List<AbstractEffect> EffectSContain = new();
-    public abstract string Id
-    {
-        get; set;
-    }
-    public abstract string Name
-    {
-        get; set;
-    }
-    public abstract string Description
-    {
-        get; set;
-    }
-    public abstract int Cost
-    {
-        get; set;
-    }
 
-    public abstract bool IsSelectAble
-    {
-        get; set;
-    }
-    public abstract bool IsSelected
-    {
-        get; set;
-    }
-    public abstract bool Forcusable
-    {
-        get; set;
-    }
-    public abstract bool IsFocus
-    {
-        get; set;
-    }
-
-    public abstract CardPosition Position
-    {
-        get; set;
-    }
-
-    public abstract CardOwner CardOwner { get; set; }
-
-    public abstract CardType CardType { get; set; }
-
-    public abstract CardPlayer CardPlayer { get; set; }
-
-    public abstract Material Avartar { get; set; }
+    public event PropertyChangedEventHandler PropertyChanged;
 
     public abstract void Play(MatchManager matchManager);
+    protected void LeftClickCard() {
+        this.PostEvent(EventID.OnLeftClickCard, this);
+    }
+    protected void RightClickCard()
+    {
+        this.PostEvent(EventID.OnRightClickCard, this);
+    }
 
-    public abstract void OnClick();
+    public abstract void SetupCard();
+    public abstract void LoadCardFromData();
+    public abstract void RegistLocalEvent();
 
-    public abstract void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info);
+    public abstract void NetworkingClient_EventReceived(EventData eventData);
+    private void Awake()
+    {
+        SetupCard();
+    }
+
+    private void Start()
+    {
+        RegistLocalEvent();
+    }
+
+    private void OnEnable()
+    {
+        PhotonNetwork.NetworkingClient.EventReceived += NetworkingClient_EventReceived;
+    }
+
+    private void OnDisable()
+    {
+        PhotonNetwork.NetworkingClient.EventReceived -= NetworkingClient_EventReceived;
+    }
 
     public string toJson()
     {
-        return "";
+        return JsonUtility.ToJson(this as ICardBase);
     }
 
     public override string ToString()
@@ -131,7 +141,24 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable
 
     public void OnMouseDown()
     {
-        OnClick();
+        if (Input.GetKeyDown(KeyCode.Mouse0))
+        {
+            LeftClickCard();
+        }
+        else if (Input.GetKeyDown(KeyCode.Mouse1))
+        {
+            RightClickCard();
+        }
     }
+    protected void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        PropertyChanged?.Invoke(this, e);
+    }
+
+    protected void OnPropertyChanged(string propertyName)
+    {
+        OnPropertyChanged(new PropertyChangedEventArgs(propertyName));
+    }
+    public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info) { }
 }
 

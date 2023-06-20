@@ -17,6 +17,7 @@ using Unity.Burst.Intrinsics;
 using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UIElements;
 //using static Assets.GameComponent.Card.Logic.TargetObject.SelectTargetObject;
 using static K_Player;
 using static MatchManager;
@@ -26,6 +27,31 @@ namespace Assets.GameComponent.Manager
     public class SelectManager : MonoBehaviourPunCallbacks
     {
         public static SelectManager Instance;
+        private int _selectCount = 0;
+        public int SelectCount
+        {
+            get
+            {
+                return _selectCount;
+            }
+            set
+            {
+                _selectCount = value;
+            }
+        }
+        private int _selectMaxCount = 0;
+        public int SelectMaxCount
+        {
+            get
+            {
+                return _selectMaxCount;
+            }
+            set
+            {
+                _selectMaxCount = value;
+            }
+        }
+
         private void Awake()
         {
             //DontDestroyOnLoad(gameObject);
@@ -57,8 +83,133 @@ namespace Assets.GameComponent.Manager
         {
             this.RegisterListener(EventID.OnStartTurn, param => Instance.CheckSelectAble(param as MatchManager));
             this.RegisterListener(EventID.EndAttackAndDefensePhase, param => Instance.CheckSelectAble(param as MatchManager));
+           
+            this.RegisterListener(EventID.OnLeftClickCard, param => Instance.OnLeftClickCard(param as CardBase));
+
             this.RegisterListener(EventID.OnObjectSelected, param => Instance.ObjectSelected(param));
             print(this.debug("Regis for event EventID.OnStartTurn"));
+        }
+
+        private void OnLeftClickCard(CardBase cardBase)
+        {
+            /*
+             * kiểm tra có thể chọn được hay không(selectAble)
+             * nếu chọn được thì đã chọn đủ chưa
+             * nếu chưa đủ thì thêm vào queue
+             * nếu đủ rồi thì từ chối lựa chọn
+             */
+
+            if (cardBase.IsSelectAble)
+            {
+                if (cardBase.Position == CardPosition.InHand)
+                {
+                    if (!cardBase.IsSelected)
+                    {
+                        var selectedCards = cardBase.CardPlayer.hand.GetAllCardSelected();
+                        if (selectedCards.Count > 0)
+                        {
+                            selectedCards.ForEach(card => card.IsSelected = false);
+                            print($"Unselect {selectedCards.Count} cards");
+                        }
+                        cardBase.IsSelected = true;
+                    }
+                    else
+                    {
+                        print(this.debug($"Card {cardBase} have been selected"));
+                    }
+                }
+                else if (cardBase is MonsterCard && (cardBase.Position == CardPosition.InSummonField || cardBase.Position == CardPosition.InFightField))
+                {
+                    print(this.debug("Select card on field"));
+
+                    //check if in pharse atk or defense --> user can select card in summon field to move this in action file
+                    if (!cardBase.IsSelected)
+                    {
+                        cardBase.IsSelected = true; //co the select nhieu monstercard trong 2 field nay 
+                    }
+                    else
+                    {
+                        cardBase.IsSelected = false;
+                    }
+                }
+            }
+            //if (cardBase is MonsterCard monsterCard)
+            //{
+            //    if (monsterCard.IsSelectAble)
+            //    {
+            //        if (monsterCard.Position == CardPosition.InHand)
+            //        {
+            //            if (!monsterCard.IsSelected)
+            //            {
+            //                var selectedCards = monsterCard.CardPlayer.hand.GetAllCardSelected();
+            //                if (selectedCards.Count > 0)
+            //                {
+            //                    selectedCards.ForEach(card => card.IsSelected = false);
+            //                    print($"Unselect {selectedCards.Count} cards");
+            //                }
+            //                monsterCard.IsSelected = true;
+            //            }
+            //            else
+            //            {
+            //                print(this.debug($"Card {monsterCard} have been selected"));
+            //            }
+            //        }
+            //        else if (monsterCard.Position == CardPosition.InSummonField || monsterCard.Position == CardPosition.InFightField)
+            //        {
+            //            print(this.debug("Select card on field"));
+
+            //            //check if in pharse atk or defense --> user can select card in summon field to move this in action file
+            //            if (!monsterCard.IsSelected)
+            //            {
+            //                monsterCard.IsSelected = true; //co the select nhieu monstercard trong 2 field nay 
+            //            }
+            //            else
+            //            {
+            //                monsterCard.IsSelected = false;
+            //            }
+            //        }
+            //    }
+            //}
+            //else
+            //{
+            //    if (cardBase is SpellCard spellCard)
+            //    {
+            //        if (spellCard.IsSelectAble)
+            //        {
+            //            if (spellCard.Position == CardPosition.InHand)
+            //            {
+            //                if (!spellCard.IsSelected)
+            //                {
+            //                    var selectedCards = spellCard.CardPlayer.hand.GetAllCardSelected();
+            //                    if (selectedCards.Count > 0)
+            //                    {
+            //                        selectedCards.ForEach(card => card.IsSelected = false);
+            //                        print($"Unselect {selectedCards.Count} cards");
+            //                    }
+            //                    spellCard.IsSelected = true;
+            //                }
+            //                else
+            //                {
+            //                    print(this.debug($"Card {spellCard} have been selected"));
+            //                }
+            //            }
+            //            else if (spellCard.Position == CardPosition.InSummonField || spellCard.Position == CardPosition.InFightField)
+            //            {
+            //                print(this.debug("Select card on field"));
+
+            //                //check if in pharse atk or defense --> user can select card in summon field to move this in action file
+            //                if (!spellCard.IsSelected)
+            //                {
+            //                    spellCard.IsSelected = true; //co the select nhieu monstercard trong 2 field nay 
+            //                }
+            //                else
+            //                {
+            //                    spellCard.IsSelected = false;
+            //                }
+            //            }
+            //        }
+            //    }
+            //}
         }
 
         private void ObjectSelected(object selectedTarget)
@@ -155,7 +306,7 @@ namespace Assets.GameComponent.Manager
 
             void revokeSelectCardOnHand()
             {
-                player.hand.monsterCardsInHand.ForEach(card =>
+                player.hand._cards.ForEach(card =>
                 {
                     card.IsSelected = false; //if card selected, remote selected
                     card.IsSelectAble = false;    //revoke selectable in hand
@@ -207,7 +358,7 @@ namespace Assets.GameComponent.Manager
                     revokeSelectCardOnHand();
                     break;
             }
-            print(this.debug("Revoke select for player", new { player.side, numberCardInHand = player.hand.monsterCardsInHand.Count, }));
+            print(this.debug("Revoke select for player", new { player.side, numberCardInHand = player.hand._cards.Count, }));
         }
 #nullable enable
 
@@ -216,12 +367,12 @@ namespace Assets.GameComponent.Manager
             List<CardBase> listcard = new();
             switch (position)
             {
-                case CardPosition.InDeck:
-                    listcard = player.deck.monsterCards.Where(monsterCard => monsterCard != null).Select(monsterCard => monsterCard as CardBase).ToList();
-                    break;
+                //case CardPosition.InDeck:
+                //    listcard = player.deck.cards.Where(monsterCard => monsterCard != null).Select(monsterCard => monsterCard as CardBase).ToList();
+                //    break;
                 case CardPosition.InGraveyard: break;
                 case CardPosition.InHand:
-                    listcard = player.hand.monsterCardsInHand.Where(monsterCard => monsterCard != null).Select(monsterCard => monsterCard as CardBase).ToList();
+                    listcard = player.hand._cards.Where(monsterCard => monsterCard != null).Select(monsterCard => monsterCard as CardBase).ToList();
                     break;
                 case CardPosition.InFightField:
                     listcard = player.fightZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
@@ -418,6 +569,46 @@ namespace Assets.GameComponent.Manager
             yield return null;
         }
 
+        public IEnumerator SelectAllCardInField(AbstractTargetObject.SelectCardItem item)
+        {
+            print(this.debug());
+            SelectTargetQueue.Clear();
+            List<MonsterCard> cardList = new List<MonsterCard>();
+            if(item.SelectTargetObject is SelectTargetCard selectCard)
+            {
+                CardPlayer CardOwner = null;
+                switch (selectCard.owner)
+                {
+                    case global::CardOwner.You:
+                        CardOwner = MatchManager.instance.localPlayer;
+                        break;
+
+                    case global::CardOwner.Opponent:
+                        CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
+                        break;
+                }
+                var cardPosition = selectCard.cardPosition;
+                switch(cardPosition)
+                {
+                    case CardPosition.All:
+                        break;
+
+                    case CardPosition.InFightField:
+                        break;
+
+                    case CardPosition.InSummonField:
+                        cardList = CardOwner.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard).ToList();
+                        break;
+                    case CardPosition.InHand:
+                        break;
+                }
+                foreach (var card in cardList)
+                {
+                    SelectTargetQueue.Enqueue(card);
+                }
+            }
+            yield return null;
+        }
         public IEnumerator SelectAny()
         {
             var red = MatchManager.instance.redPlayer;

@@ -124,7 +124,7 @@ public static class ListExtensions
             case RaiseEvent.DRAW_CARD_EVENT:
                 Console.WriteLine("Draw a card");
                 return new { };
-            case RaiseEvent.SET_DATA_MONSTER_EVENT:
+            case RaiseEvent.SET_DATA_CARD_EVENT:
                 datas = (object[])obj.CustomData;
                 cardDataId = (string)datas[0];
                 photonviewID = (int)datas[1];
@@ -142,6 +142,11 @@ public static class ListExtensions
                 cardID = (int)datas[1];
                 playerSide = (string)datas[2];
                 return new { zoneID, cardID, playerSide };
+            case RaiseEvent.MoveCardInTriggerSpell:
+                Console.WriteLine("MoveCardInTriggerSpell monster");
+                playerSide = datas[0] as string;
+                cardID = (int)datas[1];
+                return new { playerSide, cardID };
             case RaiseEvent.SKIP_TURN:
                 playerSide = (string)datas[0];
 
@@ -191,6 +196,9 @@ public static class ListExtensions
                         break;
                     case "Gain":
                         typeEffect = typeof(Gain);
+                        break;
+                    case "Heal":
+                        typeEffect = typeof(Heal);
                         break;
                 }
 
@@ -252,5 +260,34 @@ public static class DebugHelper
             }
         }
         return stringBuilder.ToString();
+    }
+}
+
+public static class DataExtension
+{
+    public static void CopyAttributes(this object source, object destination)
+    {
+        // Get the type of the source object
+        Type sourceType = source.GetType();
+        // Get the type of the destination object
+        Type destinationType = destination.GetType();
+        // Loop through all the properties of the source object
+        foreach (PropertyInfo property in sourceType.GetProperties())
+        {
+            // Check if the property can be read and written
+            if (property.CanRead && property.CanWrite)
+            {
+                // Get the value of the property from the source object
+                object value = property.GetValue(source, null);
+                // Find the matching property in the destination object by name and type
+                PropertyInfo destinationProperty = destinationType.GetProperty(property.Name, property.PropertyType);
+                // Check if the matching property exists and can be written
+                if (destinationProperty != null && destinationProperty.CanWrite)
+                {
+                    // Set the value of the property to the destination object
+                    destinationProperty.SetValue(destination, value, null);
+                }
+            }
+        }
     }
 }

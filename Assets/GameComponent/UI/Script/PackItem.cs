@@ -43,9 +43,15 @@ namespace Assets.GameComponent.UI.CreateDeck.UI.Script
 
         public IEnumerator LoadDataDropTable()
         {
-            yield return StartCoroutine(PlayFabAuth.instance.GetDropTable(data.dropTableId));
-            UIManager.instance.ShowPopupPackDetailed(this);
-
+            if(data != null && data.dropTableId.Count() > 0) 
+            {
+                yield return StartCoroutine(PlayFabAuth.instance.GetDropTable(data.dropTableId));
+                UIManager.instance.ShowPopupPackDetailed(this);
+            } else
+            {
+                print("LOAD DATA DROP TABLE EMPTY");
+            }
+            yield return null;
         }
     }
 }

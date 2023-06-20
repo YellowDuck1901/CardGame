@@ -1,4 +1,4 @@
-using Assets.GameComponent.Card.CardComponents.Script.UI;
+﻿using Assets.GameComponent.Card.CardComponents.Script.UI;
 using Assets.GameComponent.Card.Logic;
 using Assets.GameComponent.Card.Logic.Effect.Gain;
 using Assets.GameComponent.Card.Logic.TargetObject;
@@ -21,6 +21,7 @@ using System.Text.RegularExpressions;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 using static Assets.GameComponent.Card.Logic.TargetObject.Select.SelectTargetPlayer;
 //using static Assets.GameComponent.Card.Logic.TargetObject.SelectTargetObject;
 using static K_Player;
@@ -181,14 +182,14 @@ public class EffectManager : MonoBehaviourPun
             switch (selectCard.cardPosition)
             {
                 case CardPosition.InDeck:
-                    CardTarget = CardOwner.deck.monsterCards.Where(monsterCard => monsterCard != null && monsterCard.photonView.ViewID == targetPhotonID).FirstOrDefault();
-
+                    //CardTarget = CardOwner.deck._cards.Where(monsterCard => monsterCard != null && monsterCard.photonView.ViewID == targetPhotonID).FirstOrDefault();
+                    CardTarget = CardOwner.deck.PeekWithPhoton(targetPhotonID);
                     break;
                 case CardPosition.InGraveyard:
                     //TODO: get card from Graveyard
                     break;
                 case CardPosition.InHand:
-                    CardTarget = CardOwner.hand.monsterCardsInHand.Where(monsterCard => monsterCard != null && monsterCard.photonView.ViewID == targetPhotonID).FirstOrDefault();
+                    CardTarget = CardOwner.hand._cards.Where(monsterCard => monsterCard != null && monsterCard.photonView.ViewID == targetPhotonID).FirstOrDefault();
                     break;
                 case CardPosition.InFightField:
                     CardTarget = CardOwner.fightZones.Where(zone => zone.monsterCard != null && zone.monsterCard.photonView.ViewID == targetPhotonID).Select(zone => zone.monsterCard).FirstOrDefault();
@@ -221,6 +222,17 @@ public class EffectManager : MonoBehaviourPun
             else if (effect is Gain gain)
             {
                 yield return Gain(gain, GetTargetObject(selectTargetObject, targetPhotonID));
+            }
+            else if (effect is Heal heal)
+            {
+                yield return Heal(heal, GetTargetObject(selectTargetObject, targetPhotonID));
+            }
+            else
+            {
+                print(this.debug("Not found type of effect", new
+                {
+                    effect.GetType().Name
+                }));
             }
         }
 
@@ -283,14 +295,14 @@ public class EffectManager : MonoBehaviourPun
         if (isObjectRegised(typeof(BeforeSummon).Name, register, out var abstractData))
         {
             status = EffectStatus.running;
-            if (register is MonsterCard monsterCard)
+            if (register is CardBase cardBase)
             {
                 /*
                  * card summoned be own by localPlayer
                  * then excute action and effect
                  * else wait until all effect have been run from the owner
                  */
-                if (monsterCard.CardPlayer == MatchManager.instance.localPlayer)
+                if (cardBase.CardPlayer == MatchManager.instance.localPlayer)
                 {
                     var Actions = abstractData.Action; //get all action in after summon event
                     print(this.debug("Object registed", new
@@ -298,7 +310,7 @@ public class EffectManager : MonoBehaviourPun
                         NumberAction = Actions.Count,
                     }));
 
-                    yield return StartCoroutine(ExcuteAction(Actions)); //excute all action
+                    yield return StartCoroutine(ExcuteAction(register, Actions)); //excute all action
                 }
                 else
                 {
@@ -358,7 +370,7 @@ public class EffectManager : MonoBehaviourPun
         if (isObjectRegised(typeof(AfterSummon).Name, register, out var abstractData))
         {
             status = EffectStatus.running;
-            if (register is MonsterCard monsterCard)
+            if (register is CardBase cardBase)
             {
                 print(this.debug("register is monster card"));
                 /*
@@ -366,7 +378,7 @@ public class EffectManager : MonoBehaviourPun
                   * then excute action and effect
                   * else wait until all effect have been run from the owner
                   */
-                if (monsterCard.CardPlayer == MatchManager.instance.localPlayer)
+                if (cardBase.CardPlayer == MatchManager.instance.localPlayer)
                 {
                     print(this.debug("player is the owner of card registed for after summon"));
 
@@ -376,7 +388,7 @@ public class EffectManager : MonoBehaviourPun
                         NumberAction = Actions.Count,
                     }));
 
-                    yield return StartCoroutine(ExcuteAction(Actions)); //excute all action
+                    yield return StartCoroutine(ExcuteAction(register, Actions)); //excute all action
                 }
                 else
                 {
@@ -384,12 +396,17 @@ public class EffectManager : MonoBehaviourPun
                     yield return new WaitUntil(() => this.status != EffectStatus.running);
                     print(this.debug("Status at effect after summon done", new { status }));
                 }
+
+                if (cardBase is SpellCard spellCard)
+                {
+                    Destroy(spellCard.gameObject); //destroy spell card after use
+                }
             }//else not monster card then use without doing any effect
         } //else continue;
         yield return null;
     }
 
-    private IEnumerator ExcuteAction(List<AbstractData> Actions)
+    private IEnumerator ExcuteAction(object register, List<AbstractData> Actions)
     {
         foreach (var action in Actions)
         {
@@ -398,6 +415,20 @@ public class EffectManager : MonoBehaviourPun
 
                 print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
                 yield return StartCoroutine(ActionSelectTarget(selectAction));
+            }
+            else if (action is AllMonsterCardInYourField autoSelectInYourField)
+            {
+                print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
+                yield return StartCoroutine(ActionSelectTarget(autoSelectInYourField));
+            }
+            else if (action is SelfTarget self)
+            {
+                print(this.debug("Self target Action", new { actionName = action.GetType().Name }));
+                yield return StartCoroutine(ActionSelf(register, self));
+            } else if(action is SelectStrongest strongest)
+            {
+                print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
+                yield return StartCoroutine(ActionSelectTarget(strongest));
             }
             else
             {
@@ -413,6 +444,25 @@ public class EffectManager : MonoBehaviourPun
             yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.success));
         }
     }
+
+    private IEnumerator ActionSelf(object register, SelfTarget self)
+    {
+        if (register is CardBase cardBase)
+        {
+            print(this.debug("Action self", new
+            {
+                cardBase
+            }));
+            yield return StartCoroutine(routine: ExecuteEffects(self.Effect, new SelectTargetCard
+            {
+                cardPosition = cardBase.Position,
+                cardType = CardType.Monster,
+                owner = CardOwner.You
+            }, cardBase));//excute effect
+        }
+        yield return null;
+    }
+
     IEnumerator UpdateEffectStatusEvent(EffectStatus status)
     {
         print(this.debug("send Update effect status to", new { status }));
@@ -422,6 +472,102 @@ public class EffectManager : MonoBehaviourPun
 
         yield return new WaitUntil(() => this.status == status);
         print(this.debug("effect status update success", new { this.status }));
+        yield return null;
+    }
+
+    private IEnumerator ActionSelectTarget(SelectStrongest strongest)
+    {
+        print(this.debug("SELECT STRONGEST"));
+        foreach(var item in strongest.SelectTargetObjects)
+        {
+            yield return StartCoroutine(SelectManager.Instance.SelectAllCardInField(item));
+            print(this.debug("LIST COUNT: ", new
+            {
+                SelectManager.Instance.SelectTargetQueue.Count
+            }));
+            var count = SelectManager.Instance.SelectTargetQueue.Count;
+            List<MonsterCard> monsterInSummon = new List<MonsterCard>();
+            for(int i = 0; i < count; i++) //xét qua từng card trên summon field
+            {
+                var card = SelectManager.Instance.SelectTargetQueue.Dequeue();
+                if(card is MonsterCard monsterCard)
+                {
+                    monsterInSummon.Add(monsterCard);
+                } else
+                {
+                    print(this.debug("NOT MONS CARD"));
+                }
+            }
+            int strongestAttack = monsterInSummon.Max(x => x.Attack);
+            // lấy được list monster có ATK cao nhất
+            List<MonsterCard> strongestATK = monsterInSummon.Where(x => x.Attack == strongestAttack).ToList();
+            print(this.debug("STRONGEST ATK: ", new
+            {
+                ATK = strongestAttack,
+            }));
+            // nếu có nhiều monster có ATK == nhau or not
+            MonsterCard strongestMonster;
+            if(strongestATK.Count == 1)
+            {
+                strongestMonster= strongestATK[0];
+            } else
+            { //xét đến monster có HP cao nhất
+                int strongestHp = monsterInSummon.Max(x => x.Hp);
+                List<MonsterCard> strongestHP = monsterInSummon.Where(x => x.Hp == strongestHp).ToList();
+
+                print(this.debug("STRONGEST HP", new
+                {
+                    HP = strongestHp
+                }));
+                if(strongestHP.Count == 1)
+                {
+                    strongestMonster = strongestHP[0];
+                } else
+                { // nếu có 2 mons có HP bằng nhau, thì lấy mons đầu tiên trong list
+                    strongestMonster = strongestHP[0];
+                }
+            }
+            if(strongestMonster != null)
+            {
+                print(this.debug("EXECUTE STRONGEST EFF"));
+                yield return StartCoroutine(routine: ExecuteEffects(item.Effect, item.SelectTargetObject, (CardBase)strongestMonster));//excute effect
+            }
+
+        }
+        yield return null;
+    }
+    private IEnumerator ActionSelectTarget(AllMonsterCardInYourField allMonsterCardInYourField)
+    {
+        print("ACTION SELECT TARGET");
+        foreach (var item in allMonsterCardInYourField.SelectTargetObjects)
+        {
+            yield return StartCoroutine(SelectManager.Instance.SelectAllCardInField(item));
+            print(this.debug("LIST COUNT: ", new
+            {
+                SelectManager.Instance.SelectTargetQueue.Count
+            }));
+
+            var count = SelectManager.Instance.SelectTargetQueue.Count;
+            for (int i = 0; i < count; i++)
+            {
+                var card = SelectManager.Instance.SelectTargetQueue.Dequeue();
+                print(this.debug("Object Card Type: ", new
+                {
+                    cardtype = card.GetType(),
+                    SelectManager.Instance.SelectTargetQueue.Count
+                }));
+                if (card is CardBase)
+                {
+                    yield return StartCoroutine(routine: ExecuteEffects(item.Effect, item.SelectTargetObject, (CardBase)card));//excute effect
+                }
+                else
+                {
+                    print("NOT CARD BASE");
+                }
+            }
+        }
+
+
         yield return null;
     }
     private IEnumerator ActionSelectTarget(SelectTarget SelectTarget)
@@ -516,6 +662,14 @@ public class EffectManager : MonoBehaviourPun
             else if (effect is Gain gain)
             {
                 ExecuteEffectEvent(gain, selectTargetObject, target);
+            }
+            else if (effect is Heal heal)
+            {
+                ExecuteEffectEvent(heal, selectTargetObject, target);
+            }
+            else
+            {
+                print(this.debug("Not found type of effect"));
             }
         }
         yield return null;
@@ -638,6 +792,7 @@ public class EffectManager : MonoBehaviourPun
             {
                 print(this.debug($"Gain effect for {monster}"));
                 gain.GainEffect(monster, this);
+
             }
         }
         else

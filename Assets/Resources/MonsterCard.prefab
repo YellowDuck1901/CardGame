@@ -871,8 +871,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8095802112318386927}
-  - component: {fileID: 4957424157297917504}
   - component: {fileID: 7837817553540820749}
+  - component: {fileID: 4957424157297917504}
   - component: {fileID: 4685803943699505061}
   - component: {fileID: 5666491351795295998}
   - component: {fileID: 509619172358960326}
@@ -905,21 +905,6 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4957424157297917504
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8095802112318386926}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c76e92206e953dd4ab8e93edc035361d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  hand: {fileID: 0}
-  deck: {fileID: 0}
-  charmingCount: 0
 --- !u!114 &7837817553540820749
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -932,15 +917,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb6bb1b66956a1e4895decc215b8f365, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  isSelected: 0
-  isEnter: 0
-  isSelectedCard: 0
-  isForcus: 0
-  outlineCard: {fileID: 6134649663254466838}
+  _name: {fileID: 0}
+  _cost: {fileID: 0}
+  _description: {fileID: 0}
+  _avatar: {fileID: 0}
+  _cardTarget: {fileID: 0}
   OriginPostion: {x: 0, y: 0, z: 0}
   OriginRotation: {x: 0, y: 0, z: 0}
   offsetPostionEnter: {x: 0, y: 0, z: 0}
   RotationEnter: {x: 0, y: 0, z: 0}
+  _uiAttack: {fileID: 0}
+  _uiHp: {fileID: 0}
+--- !u!114 &4957424157297917504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8095802112318386926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1f860f9c47398846955808ec6d3ccd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Hand: {fileID: 0}
+  Deck: {fileID: 0}
+  charmingCount: 0
 --- !u!65 &4685803943699505061
 BoxCollider:
   m_ObjectHideFlags: 0

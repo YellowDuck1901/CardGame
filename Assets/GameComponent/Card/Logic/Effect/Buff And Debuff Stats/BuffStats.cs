@@ -11,7 +11,7 @@ namespace Assets.GameComponent.Card.LogicCard.ListLogic.Effect
     [SRName("Logic/Effect/BuffStats")]
     public class BuffStats : AbstractEffect, IInturnEffect
     {
-        public int number;
+        public int Attack, Hp;
         public bool InTurn;
 
         public override void GainEffect(object register, EffectManager match)
@@ -26,8 +26,8 @@ namespace Assets.GameComponent.Card.LogicCard.ListLogic.Effect
                 {
                     register
                 }));
-                monster.Attack += number;
-                monster.Hp += number;
+                monster.Attack += Attack;
+                monster.Hp += Hp;
                 monster.EffectSContain.Add(this);
 
             }
@@ -35,23 +35,23 @@ namespace Assets.GameComponent.Card.LogicCard.ListLogic.Effect
 
         public override void RevokeEffect(object register, MatchManager match)
         {
-            MonoBehaviour.print(match.debug("RevokeEffect Buffstart", new
+            if (InTurn)
             {
-                register
-            }));
-            if (register is MonsterCard monster)
-            {
-                monster.Attack -= number;
-                monster.Hp -= number;
-                monster.EffectSContain.Remove(this);
                 MonoBehaviour.print(match.debug("RevokeEffect Buffstart", new
                 {
                     register
                 }));
+                if (register is MonsterCard monster)
+                {
+                    monster.Attack -= Attack;
+                    monster.Hp -= Hp;
+                    monster.EffectSContain.Remove(this);
+                    MonoBehaviour.print(match.debug("RevokeEffect Buffstart", new
+                    {
+                        register
+                    }));
+                }
             }
         }
-
-
-        //public bool inTurn;
     }
 }

@@ -51,7 +51,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5096ffc6312a5a5419a72185db8ca435, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  monsterCardsInHand: []
+  _cards: []
   deck: {fileID: 6920447902460668289}
   distanceBetweenCard: {x: 12, y: -0.2, z: 0}
   rotationBetweenCard: {x: 0, y: 0, z: 0}
@@ -426,10 +426,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78cb63bcbaf073a4f931538296963547, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  monsterDatas: []
-  monsterCards: []
-  MonsterCard: {fileID: 8095802112318386926, guid: 2ee765ba06231be4fa916280783ce691,
-    type: 3}
   finishCardDataLoad: 1
   offsetInstantiate: {x: 0, y: 0, z: 0}
 --- !u!114 &3997341026325527261
@@ -516,6 +512,7 @@ MonoBehaviour:
   tokken: 0
   summonZones: []
   fightZones: []
+  spellZone: {fileID: 0}
   playerAction: 0
   matchManager: {fileID: 0}
 --- !u!114 &4816257468929269256
