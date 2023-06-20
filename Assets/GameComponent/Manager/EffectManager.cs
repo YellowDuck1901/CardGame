@@ -298,7 +298,7 @@ public class EffectManager : MonoBehaviourPun
                         NumberAction = Actions.Count,
                     }));
 
-                    yield return StartCoroutine(ExcuteAction(Actions)); //excute all action
+                    yield return StartCoroutine(ExcuteAction(register, Actions)); //excute all action
                 }
                 else
                 {
@@ -376,7 +376,7 @@ public class EffectManager : MonoBehaviourPun
                         NumberAction = Actions.Count,
                     }));
 
-                    yield return StartCoroutine(ExcuteAction(Actions)); //excute all action
+                    yield return StartCoroutine(ExcuteAction(register, Actions)); //excute all action
                 }
                 else
                 {
@@ -394,7 +394,7 @@ public class EffectManager : MonoBehaviourPun
         yield return null;
     }
 
-    private IEnumerator ExcuteAction(List<AbstractData> Actions)
+    private IEnumerator ExcuteAction(object register, List<AbstractData> Actions)
     {
         foreach (var action in Actions)
         {
@@ -408,6 +408,10 @@ public class EffectManager : MonoBehaviourPun
             {
                 print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
                 yield return StartCoroutine(ActionSelectTarget(autoSelectInYourField));
+            }
+            else if (action is SelfTarget self)
+            {
+                yield return StartCoroutine(ActionSelf(register, self));
             }
             else
             {
@@ -423,6 +427,22 @@ public class EffectManager : MonoBehaviourPun
             yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.success));
         }
     }
+
+    private IEnumerator ActionSelf(object register, SelfTarget self)
+    {
+        if (register is CardBase cardBase)
+        {
+
+            yield return StartCoroutine(routine: ExecuteEffects(self.Effect, new SelectTargetCard
+            {
+                cardPosition = cardBase.Position,
+                cardType = CardType.Monster,
+                owner = CardOwner.You
+            }, cardBase));//excute effect
+        }
+        yield return null;
+    }
+
     IEnumerator UpdateEffectStatusEvent(EffectStatus status)
     {
         print(this.debug("send Update effect status to", new { status }));
@@ -674,6 +694,7 @@ public class EffectManager : MonoBehaviourPun
             {
                 print(this.debug($"Gain effect for {monster}"));
                 gain.GainEffect(monster, this);
+
             }
         }
         else

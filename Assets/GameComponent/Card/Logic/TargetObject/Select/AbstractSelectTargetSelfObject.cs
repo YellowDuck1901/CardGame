@@ -6,11 +6,15 @@ using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace Assets.GameComponent.Card.Logic.TargetObject.SelfObject
+namespace Assets.GameComponent.Card.Logic.TargetObject.Select
 {
     [Serializable]
-    public abstract class AbstractTargetSelfObject : AbstractData
+    public class AbstractSelectTargetSelfObject : AbstractData
     {
+        public AbstractSelectTargetSelfObject()
+        {
+        }
+
         [SerializeReference]
         [SRLogicCard(typeof(AbstractEffect))]
         public List<AbstractEffect> Effect = null;

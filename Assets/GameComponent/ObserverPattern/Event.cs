@@ -44,4 +44,5 @@ public enum EventID
     OnMoveCardInTriggerSpell,
     OnLeftClickCard,
     OnRightClickCard,
+    OnGainedAttribute,
 }
