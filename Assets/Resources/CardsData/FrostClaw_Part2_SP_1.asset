@@ -55,5 +55,6 @@ MonoBehaviour:
       type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
         asm: Assembly-CSharp}
       data:
-        number: 2
+        Attack: 2
+        Hp: 2
         InTurn: 0
