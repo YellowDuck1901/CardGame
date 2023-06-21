@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Assets.GameComponent.Card.Logic.Effect.Gain
@@ -16,6 +17,8 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
 
         public bool _IsTreating;
         public bool IsTreating { get; set; }
+        public bool _IsDominating;
+        public bool IsDominating { get; set; }
 
         public override void GainEffect(object register, EffectManager match)
         {
@@ -35,6 +38,13 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                     this.debug("monster is treating: " + monster.IsTreating);
                 }
             }
+            if( _IsDominating)
+            {
+                if(register is MonsterCard monster)
+                {
+                    monster.IsDominating = true;
+                }    
+            }    
         }
 
         public override void RevokeEffect(object register, MatchManager match)
