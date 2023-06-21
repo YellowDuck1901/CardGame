@@ -197,6 +197,9 @@ public static class ListExtensions
                     case "Gain":
                         typeEffect = typeof(Gain);
                         break;
+                    case "Heal":
+                        typeEffect = typeof(Heal);
+                        break;
                 }
 
                 switch (selectType)

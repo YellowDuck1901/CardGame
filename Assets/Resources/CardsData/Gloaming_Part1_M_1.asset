@@ -26,26 +26,24 @@ MonoBehaviour:
   <IsCharming>k__BackingField: 0
   <IsTreating>k__BackingField: 0
   CardEffect:
-  - rid: 9168627790434533376
+  - rid: 9168627810346729472
   references:
     version: 2
     RefIds:
-    - rid: 9168627790434533376
+    - rid: 9168627810346729472
       type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Card: {fileID: 0}
         Action:
-        - rid: 9168627790434533381
-    - rid: 9168627790434533381
+        - rid: 9168627810346729473
+    - rid: 9168627810346729473
       type: {class: SelfTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
         asm: Assembly-CSharp}
       data:
         Effect:
-        - rid: 9168627790434533382
-    - rid: 9168627790434533382
-      type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
-        asm: Assembly-CSharp}
+        - rid: 9168627810346729474
+    - rid: 9168627810346729474
+      type: {class: Heal, ns: , asm: Assembly-CSharp}
       data:
-        number: 10
-        InTurn: 0
+        number: 1
