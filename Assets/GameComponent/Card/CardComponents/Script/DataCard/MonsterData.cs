@@ -52,6 +52,12 @@ public class MonsterData : ScriptableObject, IMonsterData, IEffectAttributes
     [field: SerializeField]
     public bool IsDominating { get ; set ; }
 
+    [field: SerializeField]
+    public bool IsBlockAttack { get; set; }
+
+    [field: SerializeField]
+    public bool IsBlockDefend { get ; set ; }
+
     [SerializeReference]
     [SRLogicCard(typeof(AbstractCondition))]
     public AbstractCondition[] CardEffect;

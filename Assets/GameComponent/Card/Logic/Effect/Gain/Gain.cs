@@ -17,8 +17,11 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
 
         public bool _IsTreating;
         public bool IsTreating { get; set; }
+
         public bool _IsDominating;
         public bool IsDominating { get; set; }
+        public bool IsBlockAttack { get ; set ; }
+        public bool IsBlockDefend { get; set; }
 
         public override void GainEffect(object register, EffectManager match)
         {
