@@ -202,6 +202,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 
             //onAttackChange?.Invoke(value);
         }
+
     }
     public int Hp
     {
@@ -307,6 +308,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 
     public override Rarity RarityCard { get; set; }
     public override RegionCard RegionCard { get; set; }
+    public bool IsDominating { get; set; }
 
 
     #endregion
@@ -393,7 +395,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 
         effDestination.IsCharming = effsource.IsCharming;
         effDestination.IsTreating = effsource.IsTreating;
-
+        effDestination.IsDominating = effsource.IsDominating;
         //load data form monster data
         //this.Id = _baseMonsterData.Id;
         //this.Name = _baseMonsterData.Name;
@@ -544,6 +546,12 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     {
         opponentCard.Hp -= this.Attack;
         print(Hp);
+        if(Attack > opponentCard.Hp)
+        {
+            var offset = Attack - opponentCard.Hp;
+            opponentCard.CardPlayer.hp.decrease(offset);
+            
+        }    
     }
 
     public override void Play(MatchManager matchManager)

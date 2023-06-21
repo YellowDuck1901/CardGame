@@ -11,5 +11,7 @@ namespace Assets.GameComponent.Card.Logic.Effect
         public bool IsCharming { get; set; }
         public bool IsTreating { get; set; }
 
+        public bool IsDominating { get; set; }
+
     }
 }

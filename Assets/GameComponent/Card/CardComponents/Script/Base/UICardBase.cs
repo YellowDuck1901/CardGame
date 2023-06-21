@@ -258,7 +258,7 @@ public abstract class UICardBase<T> : MonoBehaviour, IUICardBase where T : CardB
             this._isForcus = true;
             this._outline.SetActive(true);
         }
-        return this._outline.activeSelf;
+        return this.IsForcus;
     }
     public bool UnFocusCard()
     {
@@ -268,7 +268,7 @@ public abstract class UICardBase<T> : MonoBehaviour, IUICardBase where T : CardB
             this._isForcus = false;
             if (!_cardTarget.IsSelected) this._outline.SetActive(false);
         }
-        return this._outline.activeSelf;
+        return this.IsForcus;
     }
 
     Color originalColor;

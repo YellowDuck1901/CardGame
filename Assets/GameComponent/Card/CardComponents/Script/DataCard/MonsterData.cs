@@ -49,6 +49,8 @@ public class MonsterData : ScriptableObject, IMonsterData, IEffectAttributes
 
     [field: SerializeField]
     public bool IsTreating { get; set; }
+    [field: SerializeField]
+    public bool IsDominating { get ; set ; }
 
     [SerializeReference]
     [SRLogicCard(typeof(AbstractCondition))]
