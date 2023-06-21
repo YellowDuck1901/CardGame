@@ -1,6 +1,9 @@
 ﻿using Assets.GameComponent.Card.CardComponents.Script.UI;
 using Assets.GameComponent.Card.Logic;
+using Assets.GameComponent.Card.Logic.ConditionTrigger.Round;
+using Assets.GameComponent.Card.Logic.Effect.Destroy;
 using Assets.GameComponent.Card.Logic.Effect.Gain;
+using Assets.GameComponent.Card.Logic.RegisterLocalEvent;
 using Assets.GameComponent.Card.Logic.TargetObject;
 using Assets.GameComponent.Card.Logic.TargetObject.Select;
 using Assets.GameComponent.Card.LogicCard;
@@ -9,6 +12,7 @@ using Assets.GameComponent.Card.LogicCard.ListLogic.Effect;
 using Assets.GameComponent.Manager;
 using Card;
 using ExitGames.Client.Photon;
+using Microsoft.Win32;
 using Photon.Pun;
 using Photon.Realtime;
 using PlayFab.GroupsModels;
@@ -60,6 +64,32 @@ public class EffectManager : MonoBehaviourPun
     private void OnDisable()
     {
         PhotonNetwork.NetworkingClient.EventReceived -= NetworkingClient_EventReceived;
+    }
+
+    private void Start()
+    {
+        this.RegisterListener(EventID.OnEndRound, param => StartCoroutine(OnEndRound(param as MatchManager)));
+    }
+
+    private IEnumerator OnEndRound(MatchManager matchManager)
+    {
+        Debug.Log("da vao OnEndRound");
+        print(string.Join(", ", ObjectRegisteds.Keys));
+        if (ObjectRegisteds.ContainsKey(nameof(End))){
+            var list = ObjectRegisteds[nameof(End)];
+
+            foreach (var RegisterEndRound in list)
+            {
+                Debug.Log("da vao OnEndRound 1");
+                (var abstractData, var register) = RegisterEndRound;
+                var Actions = abstractData.Action;
+                yield return StartCoroutine(ExcuteAction(register, Actions));
+            }
+        }
+        else
+        {
+            print(this.debug("No register for end "));
+        }
     }
 
     private void NetworkingClient_EventReceived(EventData obj)
@@ -226,6 +256,10 @@ public class EffectManager : MonoBehaviourPun
             else if (effect is Heal heal)
             {
                 yield return Heal(heal, GetTargetObject(selectTargetObject, targetPhotonID));
+            }
+            else if (effect is DestroyObject destroy)
+            {
+                yield return DestroyObject(destroy, GetTargetObject(selectTargetObject, targetPhotonID));
             }
             else
             {
@@ -406,6 +440,8 @@ public class EffectManager : MonoBehaviourPun
         yield return null;
     }
 
+
+
     private IEnumerator ExcuteAction(object register, List<AbstractData> Actions)
     {
         foreach (var action in Actions)
@@ -423,13 +459,18 @@ public class EffectManager : MonoBehaviourPun
             }
             else if (action is SelfTarget self)
             {
-                print(this.debug("Self target Action", new { actionName = action.GetType().Name }));
+                print(this.debug("Self target Action", new { actionName = action.GetType().Name, register}));
                 yield return StartCoroutine(ActionSelf(register, self));
             }
             else if (action is SelectStrongest strongest)
             {
                 print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
                 yield return StartCoroutine(ActionSelectTarget(strongest));
+            }
+            else if (action is RegisterLocalEvent registerLocalEvent)
+            {
+                print(this.debug("is RegisterLocalEvent Action", new { actionName = action.GetType().Name }));
+                yield return StartCoroutine(ActionRegisterLocalEvent(register, registerLocalEvent));
             }
             else
             {
@@ -444,6 +485,21 @@ public class EffectManager : MonoBehaviourPun
         {
             yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.success));
         }
+    }
+
+    private IEnumerator ActionRegisterLocalEvent(object register, RegisterLocalEvent registerLocalEvent)
+    {
+        if (register is CardBase cardBase)
+        {
+            if(registerLocalEvent.EventID == EventID.OnEndRound)
+            {
+                List<AbstractData> abstractDatas = new List<AbstractData>();
+                abstractDatas.Add(new SelfTarget { Effect = registerLocalEvent.Effect });
+                var abstracCondition = new End { Action = abstractDatas};
+                EffectRegistor(abstracCondition, register);
+            }
+        }
+        yield return null;
     }
 
     private IEnumerator ActionSelf(object register, SelfTarget self)
@@ -687,6 +743,9 @@ public class EffectManager : MonoBehaviourPun
             else if (effect is Heal heal)
             {
                 ExecuteEffectEvent(heal, selectTargetObject, target);
+            }else if (effect is DestroyObject destroy)
+            {
+                ExecuteEffectEvent(destroy, selectTargetObject, target);
             }
             else
             {
@@ -822,6 +881,24 @@ public class EffectManager : MonoBehaviourPun
         }
         yield return null;
     }
+
+    private IEnumerator DestroyObject(DestroyObject destroy, object target)
+    {
+        if (destroy != null && target != null)
+        {
+            if (target is MonsterCard monster)
+            {
+                print(this.debug($"Gain effect for {monster}"));
+                destroy.GainEffect(monster, this);
+
+            }
+        }
+        else
+        {
+            print(this.debug("not avaiable"));
+        }
+        yield return null;
+    }
     #region Setup
 
     /// <summary>
@@ -844,6 +921,11 @@ public class EffectManager : MonoBehaviourPun
             print(this.debug("Event registed, add registor", new { eventName = key, registor = registor.ToString() }));
             // The key already exists, add to the list
             list.Add(new Tuple<AbstractCondition, object>(@event, registor));
+            print(this.debug("add into keys,", new
+            {
+                key,
+                list.Count
+            }));
         }
         else
         {
@@ -854,6 +936,11 @@ public class EffectManager : MonoBehaviourPun
                 new Tuple<AbstractCondition, object>(@event, registor)
             };
             ObjectRegisteds.Add(key, list);
+            print(this.debug("create keys,", new
+            {
+                key,
+                list.Count
+            }));
         }
     }
     //tool manager
