@@ -6,6 +6,7 @@ using UnityEngine;
 [SRName("Logic/Effect/Heal")]
 public class Heal : AbstractEffect
 {
+    [UnityEngine.Header("Effect Value")]
     public int number;
 
     public override void GainEffect(object register, EffectManager match)

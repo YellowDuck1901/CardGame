@@ -11,6 +11,7 @@ using Card;
 using ExitGames.Client.Photon;
 using Photon.Pun;
 using Photon.Realtime;
+using PlayFab.ClientModels;
 using PlayFab.GroupsModels;
 using System;
 using System.Collections;
@@ -672,25 +673,96 @@ public class EffectManager : MonoBehaviourPun
     {
         foreach (var effect in effects)
         {
-            if (effect is BuffStats buffStats)
+            if (effect.pitch != null)
             {
-                ExecuteEffectEvent(buffStats, selectTargetObject, target);
-            }
-            else if (effect is Dame dame)
-            {
-                ExecuteEffectEvent(dame, selectTargetObject, target);
-            }
-            else if (effect is Gain gain)
-            {
-                ExecuteEffectEvent(gain, selectTargetObject, target);
-            }
-            else if (effect is Heal heal)
-            {
-                ExecuteEffectEvent(heal, selectTargetObject, target);
+                for (int i = 0; i < effect.pitch.Length; i++)
+                {
+                    var pitch = effect.pitch[i];
+                    //var listObjectPitch = new List<MonoBehaviourPun>();
+                    var owner = pitch.owner;
+                    var position = pitch.position;
+                    var type = pitch.cardType;
+                    var region = pitch.regionCard;
+                    CardPlayer CardOwner = null;
+                    List<MonsterCard> cardList = new List<MonsterCard>();
+
+                    switch (owner)
+                    {
+                        case global::CardOwner.You:
+                            CardOwner = MatchManager.instance.localPlayer;
+                            break;
+
+                        case global::CardOwner.Opponent:
+                            CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
+                            break;
+                    }
+
+                    switch (position)
+                    {
+                        case CardPosition.All:
+                            break;
+
+                        case CardPosition.InFightField:
+                            break;
+
+                        case CardPosition.InSummonField:
+                            cardList = CardOwner.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard).ToList();
+                            break;
+                        case CardPosition.InHand:
+                            break;
+                    }
+
+                    if (region != RegionCard.Any)
+                    {
+                        cardList.RemoveAll(card => card.RegionCard != region);
+                    }
+                    foreach (var il in cardList)
+                    {
+                        if (effect is BuffStats buffStats)
+                        {
+                            ExecuteEffectEvent(buffStats, selectTargetObject, target);
+                        }
+                        else if (effect is Dame dame)
+                        {
+                            ExecuteEffectEvent(dame, selectTargetObject, target);
+                        }
+                        else if (effect is Gain gain)
+                        {
+                            ExecuteEffectEvent(gain, selectTargetObject, target);
+                        }
+                        else if (effect is Heal heal)
+                        {
+                            ExecuteEffectEvent(heal, selectTargetObject, target);
+                        }
+                        else
+                        {
+                            print(this.debug("Not found type of effect"));
+                        }
+                    }
+                }
             }
             else
             {
-                print(this.debug("Not found type of effect"));
+                if (effect is BuffStats buffStats)
+                {
+                    ExecuteEffectEvent(buffStats, selectTargetObject, target);
+                }
+                else if (effect is Dame dame)
+                {
+                    ExecuteEffectEvent(dame, selectTargetObject, target);
+                }
+                else if (effect is Gain gain)
+                {
+                    ExecuteEffectEvent(gain, selectTargetObject, target);
+                }
+                else if (effect is Heal heal)
+                {
+                    ExecuteEffectEvent(heal, selectTargetObject, target);
+                }
+                else
+                {
+                    print(this.debug("Not found type of effect"));
+                }
             }
         }
         yield return null;

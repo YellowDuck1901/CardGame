@@ -46,7 +46,8 @@ public enum RegionCard
 {
     FrostClaw,
     ForestBeast,
-    Gloaming
+    Gloaming,
+    Any
 }
 
 public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, INotifyPropertyChanged
