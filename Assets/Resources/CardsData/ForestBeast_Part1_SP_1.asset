@@ -48,7 +48,7 @@ MonoBehaviour:
         asm: Assembly-CSharp}
       data:
         owner: 0
-        cardPosition: 3
+        cardPosition: 1
         cardType: 0
         isDamed: 0
     - rid: 1249108341597667331

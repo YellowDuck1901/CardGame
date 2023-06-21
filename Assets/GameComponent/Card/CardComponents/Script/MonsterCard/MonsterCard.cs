@@ -309,6 +309,8 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     public override Rarity RarityCard { get; set; }
     public override RegionCard RegionCard { get; set; }
     public bool IsDominating { get; set; }
+    public bool IsBlockAttack { get ; set ; }
+    public bool IsBlockDefend { get; set; }
 
 
     #endregion
@@ -396,6 +398,8 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         effDestination.IsCharming = effsource.IsCharming;
         effDestination.IsTreating = effsource.IsTreating;
         effDestination.IsDominating = effsource.IsDominating;
+        effDestination.IsBlockAttack = effsource.IsBlockAttack;
+        effDestination.IsBlockDefend = effsource.IsBlockDefend;
         //load data form monster data
         //this.Id = _baseMonsterData.Id;
         //this.Name = _baseMonsterData.Name;
