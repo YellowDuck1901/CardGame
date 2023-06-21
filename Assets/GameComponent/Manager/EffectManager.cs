@@ -425,7 +425,8 @@ public class EffectManager : MonoBehaviourPun
             {
                 print(this.debug("Self target Action", new { actionName = action.GetType().Name }));
                 yield return StartCoroutine(ActionSelf(register, self));
-            } else if(action is SelectStrongest strongest)
+            }
+            else if (action is SelectStrongest strongest)
             {
                 print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
                 yield return StartCoroutine(ActionSelectTarget(strongest));
@@ -478,7 +479,7 @@ public class EffectManager : MonoBehaviourPun
     private IEnumerator ActionSelectTarget(SelectStrongest strongest)
     {
         print(this.debug("SELECT STRONGEST"));
-        foreach(var item in strongest.SelectTargetObjects)
+        foreach (var item in strongest.SelectTargetObjects)
         {
             yield return StartCoroutine(SelectManager.Instance.SelectAllCardInField(item));
             print(this.debug("LIST COUNT: ", new
@@ -487,13 +488,14 @@ public class EffectManager : MonoBehaviourPun
             }));
             var count = SelectManager.Instance.SelectTargetQueue.Count;
             List<MonsterCard> monsterInSummon = new List<MonsterCard>();
-            for(int i = 0; i < count; i++) //xét qua từng card trên summon field
+            for (int i = 0; i < count; i++) //xét qua từng card trên summon field
             {
                 var card = SelectManager.Instance.SelectTargetQueue.Dequeue();
-                if(card is MonsterCard monsterCard)
+                if (card is MonsterCard monsterCard)
                 {
                     monsterInSummon.Add(monsterCard);
-                } else
+                }
+                else
                 {
                     print(this.debug("NOT MONS CARD"));
                 }
@@ -507,10 +509,11 @@ public class EffectManager : MonoBehaviourPun
             }));
             // nếu có nhiều monster có ATK == nhau or not
             MonsterCard strongestMonster;
-            if(strongestATK.Count == 1)
+            if (strongestATK.Count == 1)
             {
-                strongestMonster= strongestATK[0];
-            } else
+                strongestMonster = strongestATK[0];
+            }
+            else
             { //xét đến monster có HP cao nhất
                 int strongestHp = monsterInSummon.Max(x => x.Hp);
                 List<MonsterCard> strongestHP = monsterInSummon.Where(x => x.Hp == strongestHp).ToList();
@@ -519,15 +522,16 @@ public class EffectManager : MonoBehaviourPun
                 {
                     HP = strongestHp
                 }));
-                if(strongestHP.Count == 1)
+                if (strongestHP.Count == 1)
                 {
                     strongestMonster = strongestHP[0];
-                } else
+                }
+                else
                 { // nếu có 2 mons có HP bằng nhau, thì lấy mons đầu tiên trong list
                     strongestMonster = strongestHP[0];
                 }
             }
-            if(strongestMonster != null)
+            if (strongestMonster != null)
             {
                 print(this.debug("EXECUTE STRONGEST EFF"));
                 yield return StartCoroutine(routine: ExecuteEffects(item.Effect, item.SelectTargetObject, (CardBase)strongestMonster));//excute effect
@@ -625,7 +629,24 @@ public class EffectManager : MonoBehaviourPun
                         yield return StartCoroutine(SelectManager.Instance.SelectAny());
                         if (SelectManager.Instance.SelectTargetQueue.Count >= 1)
                         {
-                            yield return StartCoroutine(routine: ExecuteEffects(selectitem.Effect, selectitem.SelectTargetObject, (MonoBehaviourPun)SelectManager.Instance.SelectTargetQueue.Dequeue()));//excute effect
+                            var targetSelected = SelectManager.Instance.SelectTargetQueue.Dequeue();
+
+                            if (targetSelected is CardBase CardSelected)
+                            {
+                                var positionCardSelected = CardSelected.Position;
+                                var ownerCardSelected = MatchManager.instance.localPlayer == CardSelected.CardPlayer ? CardOwner.You : CardOwner.Opponent;
+                                var TypeCardSelected = CardSelected is MonsterCard ? CardType.Monster : CardType.Spell;
+                                yield return StartCoroutine(routine: ExecuteEffects(selectitem.Effect, new SelectTargetCard { cardPosition = positionCardSelected, cardType = TypeCardSelected, owner = ownerCardSelected }, CardSelected));//excute effect
+                            }
+                            else if (targetSelected is CardPlayer PlayerSelected)
+                            {
+                                //TODO: effect with player selected
+                                print(this.debug("player selected!"));
+                            }
+                        }
+                        else
+                        {
+                            print(this.debug("select fail !"));
                         }
                     }
                     else
