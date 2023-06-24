@@ -30,12 +30,24 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 2363595314779127808
       type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Card: {fileID: 0}
         Action:
-        - rid: -2
+        - rid: 2363595314779127824
+    - rid: 2363595314779127824
+      type: {class: SelfTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        Effect:
+        - rid: 2363595314779127826
+    - rid: 2363595314779127826
+      type: {class: BuffStatsCondition, ns: Assets.GameComponent.Card.Logic.Effect.Buff_And_Debuff_Stats,
+        asm: Assembly-CSharp}
+      data:
+        Attack: 1
+        Hp: 1
+        buffCondition: 0
+        InTurn: 0

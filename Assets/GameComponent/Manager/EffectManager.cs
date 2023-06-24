@@ -1,5 +1,6 @@
 ﻿using Assets.GameComponent.Card.CardComponents.Script.UI;
 using Assets.GameComponent.Card.Logic;
+using Assets.GameComponent.Card.Logic.Effect.Buff_And_Debuff_Stats;
 using Assets.GameComponent.Card.Logic.ConditionTrigger.Round;
 using Assets.GameComponent.Card.Logic.Effect.Destroy;
 using Assets.GameComponent.Card.Logic.Effect.Gain;
