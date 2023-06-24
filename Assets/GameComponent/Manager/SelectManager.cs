@@ -83,9 +83,10 @@ namespace Assets.GameComponent.Manager
         {
             this.RegisterListener(EventID.OnStartTurn, param => Instance.CheckSelectAble(param as MatchManager));
             this.RegisterListener(EventID.EndAttackAndDefensePhase, param => Instance.CheckSelectAble(param as MatchManager));
-            this.RegisterListener(EventID.OnSelectCard, param => Instance.OnSelectCardAction(param as CardBase));
+           
             this.RegisterListener(EventID.OnLeftClickCard, param => Instance.OnLeftClickCard(param as CardBase));
 
+            this.RegisterListener(EventID.OnObjectSelected, param => Instance.ObjectSelected(param));
             print(this.debug("Regis for event EventID.OnStartTurn"));
         }
 
@@ -211,23 +212,30 @@ namespace Assets.GameComponent.Manager
             //}
         }
 
-        private void OnSelectCardAction(CardBase cardBase)
+        private void ObjectSelected(object selectedTarget)
         {
             print(this.debug());
-            if (IsWatingPlayerSelect)
+            if(selectedTarget is CardBase cardBase)
             {
-                if (!SelectTargetQueue.Contains(cardBase))
+                if (IsWatingPlayerSelect)
                 {
-                    if (isMatchTargetPattern(cardBase)) SelectTargetQueue.Enqueue(cardBase);
-                    else cardBase.IsSelected = false;
-                    print(this.debug("Select card", new { card = cardBase.ToString() }));
-                }
+                    if (!SelectTargetQueue.Contains(cardBase))
+                    {
+                        if (isMatchTargetPattern(cardBase)) //fix looix
+                            SelectTargetQueue.Enqueue(cardBase);
+                        print(this.debug("Select card", new { card = cardBase.ToString() }));
+                    }
 
-                print(this.debug("SelectTargetQueue count", new
-                {
-                    SelectTargetQueue.Count
-                }));
+                    print(this.debug("SelectTargetQueue count", new
+                    {
+                        SelectTargetQueue.Count
+                    }));
+                }
+            }else if(selectedTarget is CardPlayer cardPlayer)
+            {
+                SelectTargetQueue.Enqueue(cardPlayer);
             }
+
         }
 
         private bool isMatchTargetPattern(CardBase cardBase)
@@ -471,6 +479,15 @@ namespace Assets.GameComponent.Manager
             yield return null;
         }
 
+        private IEnumerator WaitingSelectTargetAny()
+        {
+            int offset = SelectTargetQueue.Count;
+            IsWatingPlayerSelect = true;
+            yield return new WaitUntil(() => offset < SelectTargetQueue.Count);
+            IsWatingPlayerSelect = false;
+            yield return null;
+        }
+
         public IEnumerator SelectTargets(List<AbstractTargetObject.SelectCardItem> selectTargetObjects)
         {
             /*
@@ -505,6 +522,10 @@ namespace Assets.GameComponent.Manager
                         }));
                         root.insert(root, string.Format("{0},{1},{2}", selectCard.owner.ToString(), selectCard.cardPosition.ToString(), selectCard.cardType.ToString()));
                         print(this.debug("After insert to Node"));
+                    }
+                    else if (selectitem.SelectTargetObject is SelectTargetAny selectAny)
+                    {
+                        continue;
                     }
                     else
                     {
@@ -586,6 +607,21 @@ namespace Assets.GameComponent.Manager
                     SelectTargetQueue.Enqueue(card);
                 }
             }
+            yield return null;
+        }
+        public IEnumerator SelectAny()
+        {
+            var red = MatchManager.instance.redPlayer;
+            var blue = MatchManager.instance.bluePlayer;
+            var CardCanBeSelect_red_summon = provideSelectCard<CardBase>(red, CardPosition.InSummonField, card => card.IsSelected == false);
+            var CardCanBeSelect_blue_summon = provideSelectCard<CardBase>(blue, CardPosition.InSummonField, card => card.IsSelected == false);
+            var CardCanBeSelect_red_FightField = provideSelectCard<CardBase>(red, CardPosition.InFightField, card => card.IsSelected == false);
+            var CardCanBeSelect_blue_FightField = provideSelectCard<CardBase>(blue, CardPosition.InFightField, card => card.IsSelected == false);
+            //còn player
+
+
+            yield return StartCoroutine(WaitingSelectTargetAny());
+
             yield return null;
         }
 

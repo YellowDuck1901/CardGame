@@ -21,6 +21,8 @@ public class UIMatchManager : MonoBehaviour
     [Space(5)]
     [SerializeField] GameObject PanelResult;
     [SerializeField] GameObject PanelLoading;
+    [SerializeField] GameObject PanelSaviorLogicOption;
+
 
 
     [Space(10)]

@@ -147,7 +147,7 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                             if (monsterZone.monsterCard.IsSelected)
                             {
                                 print(this.debug($"Fight zone process for {monsterZone.monsterCard}", new { monsterZone.monsterCard.IsCharming }));
-                                if ((player.tokken == EnumDefine.GameTokken.Attack && !monsterZone.monsterCard.IsCharming) || player.tokken == EnumDefine.GameTokken.Defend)
+                                if ((player.tokken == EnumDefine.GameTokken.Attack && !monsterZone.monsterCard.IsCharming && !monsterZone.monsterCard.IsBlockAttack) || player.tokken == EnumDefine.GameTokken.Defend)
                                 {
                                     print("5");
                                     monsterCard = monsterZone.monsterCard;
@@ -192,7 +192,7 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                             if (monsterZone.monsterCard.IsSelected)
                             {
                                 print(this.debug($"Fight zone process for n{monsterZone.monsterCard}", new { monsterZone.monsterCard.IsCharming }));
-                                if ((player.tokken == EnumDefine.GameTokken.Attack && !monsterZone.monsterCard.IsCharming) || player.tokken == EnumDefine.GameTokken.Defend)
+                                if ((player.tokken == EnumDefine.GameTokken.Attack && !monsterZone.monsterCard.IsCharming ) || ( player.tokken == EnumDefine.GameTokken.Defend && !monsterZone.monsterCard.IsBlockDefend ))
                                 {
                                     print("5");
                                     monsterCard = monsterZone.monsterCard;

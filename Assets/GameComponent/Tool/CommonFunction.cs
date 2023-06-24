@@ -1,3 +1,4 @@
+using Assets.GameComponent.Card.Logic.Effect.Destroy;
 using Assets.GameComponent.Card.Logic.Effect.Gain;
 using Assets.GameComponent.Card.Logic.TargetObject.Select;
 using Assets.GameComponent.Card.LogicCard;
@@ -199,6 +200,9 @@ public static class ListExtensions
                         break;
                     case "Heal":
                         typeEffect = typeof(Heal);
+                        break;
+                    case "DestroyObject":
+                        typeEffect = typeof(DestroyObject);
                         break;
                 }
 

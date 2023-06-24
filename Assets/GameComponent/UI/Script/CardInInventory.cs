@@ -22,6 +22,8 @@ public class CardInInventory : MonoBehaviour, IPointerClickHandler
 
     [SerializeField] private int numberCard;
 
+    public bool isClickEnable = true;
+
     private void Start()
     {
     }
@@ -51,6 +53,30 @@ public class CardInInventory : MonoBehaviour, IPointerClickHandler
         }
     }
 
+    public void SetDataCard(CardBase card, string Optionlogic)
+    {
+        nameText.text = card.Name;
+
+        descriptionText.text = Optionlogic;
+
+        //if card split Logic into DefaultLogic and Option Logic. It can have a sentence like
+        //
+        //==================Card Name==========
+        //Default Logic, Option Logic
+        //
+        // ===================================
+
+        //descriptionText.text = card.DefaultLogic + ", " + Optionlogic;
+
+        costText.text = card.Cost.ToString();
+        //avatarCard.material = card.Avatar;
+        //amount.text = "X" + numberCard;
+        if (cardItem.cardData is MonsterData monsterData)
+        {
+            atkText.text = monsterData.Attack.ToString();
+            hpText.text = monsterData.Hp.ToString();
+        }
+    }
 
     public int NumberCard
     {
@@ -71,15 +97,21 @@ public class CardInInventory : MonoBehaviour, IPointerClickHandler
     }
     public void OnPointerClick(PointerEventData eventData)
     {
-        print("Click");
-        if (gameObject.transform.parent.name.Equals("Inventory"))
+        if (isClickEnable)
         {
-            if (PutInDeck())
+            print("Click");
+            if (gameObject.transform.parent.name.Equals("Inventory"))
             {
-                this.PostEvent(EventID.OnPutCardInDeck, this.cardItem.cardData.Id);
+                if (PutInDeck())
+                {
+                    this.PostEvent(EventID.OnPutCardInDeck, this.cardItem.cardData.Id);
+                }
+            }
+            else if (gameObject.transform.parent.name.Equals("SelectLogicOption")) //THUAN
+            {
+                //////////////////////////Choose Logic
             }
         }
-
     }
 
 }
