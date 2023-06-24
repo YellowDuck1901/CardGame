@@ -140,7 +140,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
             
     }
 
-    private void MoveCardInTriggerSpellEvent(MoveCardInTriggerSpellArgs args)
+    public void MoveCardInTriggerSpellEvent(MoveCardInTriggerSpellArgs args)
     {
         object[] datas = new object[] { this.localPlayerSide, args.card.photonView.ViewID };
 

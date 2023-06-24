@@ -26,6 +26,8 @@ MonoBehaviour:
   <IsCharming>k__BackingField: 0
   <IsTreating>k__BackingField: 0
   <IsDominating>k__BackingField: 0
+  <IsBlockAttack>k__BackingField: 0
+  <IsBlockDefend>k__BackingField: 0
   CardEffect:
   - rid: 9168627810346729472
   references:
@@ -42,4 +44,17 @@ MonoBehaviour:
       type: {class: SelfTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
         asm: Assembly-CSharp}
       data:
-        Effect: []
+        Effect:
+        - rid: 9168627902230822912
+    - rid: 9168627902230822912
+      type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
+        asm: Assembly-CSharp}
+      data:
+        pitch:
+        - owner: 0
+          position: 3
+          regionCard: 2
+          cardType: 0
+        Attack: 1
+        Hp: 1
+        InTurn: 0

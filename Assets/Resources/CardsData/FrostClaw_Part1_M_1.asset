@@ -25,7 +25,34 @@ MonoBehaviour:
   <RegionCard>k__BackingField: 0
   <IsCharming>k__BackingField: 0
   <IsTreating>k__BackingField: 0
-  CardEffect: []
+  <IsDominating>k__BackingField: 0
+  CardEffect:
+  - rid: 2366611302447579139
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 2366611302447579139
+      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Action:
+        - rid: 2366611302447579141
+    - rid: 2366611302447579141
+      type: {class: RegisterLocalEvent, ns: Assets.GameComponent.Card.Logic.RegisterLocalEvent,
+        asm: Assembly-CSharp}
+      data:
+        Effect:
+        - rid: 2366611302447579142
+        - rid: 2366611302447579143
+        EventID: 15
+    - rid: 2366611302447579142
+      type: {class: DestroyObject, ns: Assets.GameComponent.Card.Logic.Effect.Destroy,
+        asm: Assembly-CSharp}
+    - rid: 2366611302447579143
+      type: {class: CreateCard, ns: Assets.GameComponent.Card.Logic.Effect.CreateCard,
+        asm: Assembly-CSharp}
+      data:
+        CardTarget: {fileID: 11400000, guid: 90028db4da1f7024a8157a38d57e056f, type: 2}
+        onwer: 0
+        CardPos: 6
