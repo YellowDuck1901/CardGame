@@ -1,5 +1,6 @@
 ﻿using Assets.GameComponent.Card.CardComponents.Script.UI;
 using Assets.GameComponent.Card.Logic;
+using Assets.GameComponent.Card.Logic.Effect.Buff_And_Debuff_Stats;
 using Assets.GameComponent.Card.Logic.Effect.Gain;
 using Assets.GameComponent.Card.Logic.TargetObject;
 using Assets.GameComponent.Card.Logic.TargetObject.Select;
@@ -658,6 +659,15 @@ public class EffectManager : MonoBehaviourPun
             else if (effect is Heal heal)
             {
                 ExecuteEffectEvent(heal, selectTargetObject, target);
+            }
+            else if(effect is BuffStatsCondition buffCondition)
+            {
+                if(buffCondition.buffCondition == BuffCondition.EachAllyInSummonField)
+                {
+                    AllMonsterCardInField allMonsterInYourField = new AllMonsterCardInField { 
+                        SelectTargetObjects = null
+                    };
+                }
             }
             else
             {
