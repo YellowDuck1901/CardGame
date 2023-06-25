@@ -32,6 +32,9 @@ using static Assets.GameComponent.Card.Logic.TargetObject.Select.SelectTargetPla
 //using static Assets.GameComponent.Card.Logic.TargetObject.SelectTargetObject;
 using static K_Player;
 using static UnityEngine.Rendering.DebugUI;
+using Assets.GameComponent.Card.Logic.Effect;
+using Assets.GameComponent.Card.Logic.Have;
+using UnityEngine.Rendering.VirtualTexturing;
 
 public class EffectManager : MonoBehaviourPun
 {
@@ -71,6 +74,16 @@ public class EffectManager : MonoBehaviourPun
     private void Start()
     {
         this.RegisterListener(EventID.OnEndRound, param => StartCoroutine(OnEndRound(param as MatchManager)));
+        this.RegisterListener(EventID.OnGainedAttribute, AttributeName => OnGainedAttribute(AttributeName as string));
+
+    }
+
+    private void OnGainedAttribute(string attributeName)
+    {
+        if (attributeName.Equals(nameof(IEffectAttributes.IsCharming)))
+        {
+
+        }
     }
 
     private IEnumerator OnEndRound(MatchManager matchManager)
@@ -475,6 +488,11 @@ public class EffectManager : MonoBehaviourPun
                 print(this.debug("is RegisterLocalEvent Action", new { actionName = action.GetType().Name }));
                 yield return StartCoroutine(ActionRegisterLocalEvent(register, registerLocalEvent));
             }
+            else if (action is Have have)
+            {
+                print(this.debug("is RegisterLocalEvent Action", new { actionName = action.GetType().Name }));
+                yield return StartCoroutine(ActionHaveCondition(register, have));
+            }
             else
             {
                 print(this.debug("Action dose not available"));
@@ -488,6 +506,95 @@ public class EffectManager : MonoBehaviourPun
         {
             yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.success));
         }
+    }
+
+    public IEnumerator ActionHaveCondition(object register, Have have)
+    {
+        if (have.SelectTargetObject is SelectTargetCard targetCard)
+        {
+            var owner = targetCard.owner;
+            var position = targetCard.cardPosition;
+            var cardType = targetCard.cardType;
+
+            CardPlayer CardOwner = null;
+
+            switch (owner)
+            {
+                case global::CardOwner.You:
+                    CardOwner = MatchManager.instance.localPlayer;
+                    break;
+
+                case global::CardOwner.Opponent:
+                    CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
+                    break;
+            }
+
+            List<CardBase> listcard = null;
+            if (CardOwner != null)
+            {
+
+                switch (position)
+                {
+                    case CardPosition.InDeck:
+
+                        break;
+                    case CardPosition.InGraveyard:
+                        //TODO: get card from Graveyard
+                        break;
+                    case CardPosition.InHand:
+                        break;
+                    case CardPosition.InFightField:
+                        break;
+                    case CardPosition.InSummonField:
+                        listcard = CardOwner.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
+                        break;
+                    default: print(this.debug("not found card position")); break;
+                }
+            }
+
+            var countCard = listcard.Where(card => compareCardEffectAttributes(card as IEffectAttributes, targetCard as IEffectAttributes)).Count();
+
+            bool result = false;
+            switch (have.compare)
+            {
+                case Have.compareType.more:
+                    break;
+                case Have.compareType.less:
+                    break;
+                case Have.compareType.equal:
+                    break;
+                case Have.compareType.moreEqual:
+                    result = countCard >= have.number;
+                    break;
+                case Have.compareType.lessEqual:
+                    break;
+                default:
+                    break;
+            }
+            if (result)
+            {
+                yield return StartCoroutine(routine: ExecuteEffects(have.Effect, targetCard, register as CardBase));//excute effect
+            }
+            else
+            {
+                print(this.debug("not enough condition", new
+                {
+                    result,
+                    countCard
+                }));
+            }
+        }
+        yield return null;
+    }
+
+    private bool compareCardEffectAttributes(IEffectAttributes obj1, IEffectAttributes obj2)
+    {
+        return
+        obj1.IsCharming == obj2.IsCharming &&
+        obj1.IsTreating == obj2.IsTreating &&
+        obj1.IsDominating == obj2.IsDominating &&
+        obj1.IsBlockAttack == obj2.IsBlockAttack &&
+        obj1.IsBlockDefend == obj2.IsBlockDefend;
     }
 
     private IEnumerator ActionRegisterLocalEvent(object register, RegisterLocalEvent registerLocalEvent)
@@ -815,8 +922,9 @@ public class EffectManager : MonoBehaviourPun
                 }
                 pitchCount += cardList.Count;
             }
-            print(this.debug("Pitch: ", new {
-            pitchCount
+            print(this.debug("Pitch: ", new
+            {
+                pitchCount
             }));
             do
             {

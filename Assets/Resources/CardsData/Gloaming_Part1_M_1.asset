@@ -29,32 +29,43 @@ MonoBehaviour:
   <IsBlockAttack>k__BackingField: 0
   <IsBlockDefend>k__BackingField: 0
   CardEffect:
-  - rid: 9168627810346729472
+  - rid: 9168627902230822924
   references:
     version: 2
     RefIds:
-    - rid: 9168627810346729472
+    - rid: 9168627902230822924
       type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Card: {fileID: 0}
         Action:
-        - rid: 9168627836727590912
-    - rid: 9168627836727590912
-      type: {class: SelfTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
-        asm: Assembly-CSharp}
+        - rid: 9168627902230822925
+    - rid: 9168627902230822925
+      type: {class: Have, ns: Assets.GameComponent.Card.Logic.Have, asm: Assembly-CSharp}
       data:
         Effect:
-        - rid: 9168627902230822912
-    - rid: 9168627902230822912
+        - rid: 9168627924799848454
+        number: 1
+        compare: 3
+        SelectTargetObject:
+          rid: 9168627924799848452
+    - rid: 9168627924799848452
+      type: {class: SelectTargetCard, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
+        asm: Assembly-CSharp}
+      data:
+        owner: 0
+        cardPosition: 3
+        cardType: 0
+        _isCharming: 1
+        _isTreating: 0
+        _isDominating: 0
+        _isBlockAttack: 0
+        _isBlockDefend: 0
+    - rid: 9168627924799848454
       type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
         asm: Assembly-CSharp}
       data:
-        pitch:
-        - owner: 0
-          position: 3
-          regionCard: 2
-          cardType: 0
-        Attack: 1
-        Hp: 1
+        pitch: []
+        Attack: 2
+        Hp: 0
         InTurn: 0

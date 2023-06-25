@@ -24,37 +24,34 @@ MonoBehaviour:
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 2
   CardEffect:
-  - rid: 9168627768910938112
+  - rid: 9168627924799848449
   references:
     version: 2
     RefIds:
-    - rid: 9168627768910938112
-      type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+    - rid: 9168627924799848449
+      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Card: {fileID: 0}
         Action:
-        - rid: 9168627768910938113
-    - rid: 9168627768910938113
-      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
-        asm: Assembly-CSharp}
+        - rid: 9168627924799848450
+    - rid: 9168627924799848450
+      type: {class: Have, ns: Assets.GameComponent.Card.Logic.Have, asm: Assembly-CSharp}
       data:
-        SelectTargetObjects:
-        - SelectTargetObject:
-            rid: 9168627768910938114
-          Effect:
-          - rid: 9168627768910938115
-    - rid: 9168627768910938114
+        Effect: []
+        number: 0
+        compare: 0
+        SelectTargetObject:
+          rid: 9168627924799848451
+    - rid: 9168627924799848451
       type: {class: SelectTargetCard, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
         asm: Assembly-CSharp}
       data:
-        owner: 0
+        owner: 1
         cardPosition: 3
         cardType: 0
-        isDamed: 0
-    - rid: 9168627768910938115
-      type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
-        asm: Assembly-CSharp}
-      data:
-        number: 1
-        InTurn: 1
+        _isCharming: 1
+        _isTreating: 0
+        _isDominating: 0
+        _isBlockAttack: 0
+        _isBlockDefend: 0
