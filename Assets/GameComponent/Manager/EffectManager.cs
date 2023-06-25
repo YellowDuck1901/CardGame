@@ -35,6 +35,8 @@ using static UnityEngine.Rendering.DebugUI;
 using Assets.GameComponent.Card.Logic.Effect;
 using Assets.GameComponent.Card.Logic.Have;
 using UnityEngine.Rendering.VirtualTexturing;
+using Assets.GameComponent.Card.Logic.Effect.CreateCard;
+using Assets.GameComponent.Card.Logic.ConditionTrigger.CardStatus;
 
 public class EffectManager : MonoBehaviourPun
 {
@@ -74,8 +76,36 @@ public class EffectManager : MonoBehaviourPun
     private void Start()
     {
         this.RegisterListener(EventID.OnEndRound, param => StartCoroutine(OnEndRound(param as MatchManager)));
+        this.RegisterListener(EventID.OnCardDamaged, param => StartCoroutine(OnCardDamaged(param as MonsterCard)));
+
         this.RegisterListener(EventID.OnGainedAttribute, AttributeName => OnGainedAttribute(AttributeName as string));
 
+    }
+
+    private IEnumerator OnCardDamaged(MonsterCard monsterCard)
+    {
+        Debug.Log("OnCardDamaged");
+        if (isObjectRegised(typeof(CardDamaged).Name, monsterCard, out var abstractData))
+        {
+            var Actions = abstractData.Action;
+            yield return StartCoroutine(ExcuteAction(monsterCard, Actions));
+        }
+        //print(string.Join(", ", ObjectRegisteds.Keys));
+        //if (ObjectRegisteds.ContainsKey(nameof(CardDamaged)))
+        //{
+        //    var list = ObjectRegisteds[nameof(CardDamaged)];
+
+        //    foreach (var RegisterCardDamaged in list)
+        //    {
+        //        Debug.Log("OnCardDamaged 2 ");
+        //        (var abstractData, var register) = RegisterCardDamaged;
+        //        var Actions = abstractData.Action;
+        //        yield return StartCoroutine(ExcuteAction(register, Actions));
+        //    }
+        else
+        {
+            print(this.debug("No register for OnCardDamaged "));
+        }
     }
 
     private void OnGainedAttribute(string attributeName)
@@ -145,6 +175,10 @@ public class EffectManager : MonoBehaviourPun
                             else if (selectTarget is SelectTargetCard selectCard)
                             {
                                 selectCard.owner = selectCard.owner == CardOwner.You ? CardOwner.Opponent : CardOwner.You;
+                            }
+                            if (effect is CreateCard createCard)
+                            {
+                                createCard.owner = createCard.owner == CardOwner.You ? CardOwner.Opponent : CardOwner.You;
                             }
                         }
                     }
@@ -277,6 +311,10 @@ public class EffectManager : MonoBehaviourPun
             {
                 yield return DestroyObject(destroy, GetTargetObject(selectTargetObject, targetPhotonID));
             }
+            //else if (effect is CreateCard createCard)
+            //{
+            //    yield return CreateCard(createCard, GetTargetObject(selectTargetObject, targetPhotonID));
+            //}
             else
             {
                 print(this.debug("Not found type of effect", new
@@ -466,12 +504,12 @@ public class EffectManager : MonoBehaviourPun
             {
 
                 print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
-                yield return StartCoroutine(ActionSelectTarget(selectAction));
+                yield return StartCoroutine(ActionSelectTarget(register, selectAction));
             }
             else if (action is AllMonsterCardInYourField autoSelectInYourField)
             {
                 print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
-                yield return StartCoroutine(ActionSelectTarget(autoSelectInYourField));
+                yield return StartCoroutine(ActionSelectTarget(register, autoSelectInYourField));
             }
             else if (action is SelfTarget self)
             {
@@ -481,7 +519,7 @@ public class EffectManager : MonoBehaviourPun
             else if (action is SelectStrongest strongest)
             {
                 print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
-                yield return StartCoroutine(ActionSelectTarget(strongest));
+                yield return StartCoroutine(ActionSelectTarget(register, strongest));
             }
             else if (action is RegisterLocalEvent registerLocalEvent)
             {
@@ -573,7 +611,7 @@ public class EffectManager : MonoBehaviourPun
             }
             if (result)
             {
-                yield return StartCoroutine(routine: ExecuteEffects(have.Effect, targetCard, register as CardBase));//excute effect
+                yield return StartCoroutine(routine: ExecuteEffects(register,have.Effect, targetCard, (CardBase)register ));//excute effect
             }
             else
             {
@@ -608,6 +646,13 @@ public class EffectManager : MonoBehaviourPun
                 var abstracCondition = new End { Action = abstractDatas };
                 EffectRegistor(abstracCondition, register);
             }
+            if (registerLocalEvent.EventID == EventID.OnCardDamaged)
+            {
+                List<AbstractData> abstractDatas = new List<AbstractData>();
+                abstractDatas.Add(new SelfTarget { Effect = registerLocalEvent.Effect });
+                var abstracCondition = new CardDamaged { Action = abstractDatas };
+                EffectRegistor(abstracCondition, register);
+            }
         }
         yield return null;
     }
@@ -620,7 +665,7 @@ public class EffectManager : MonoBehaviourPun
             {
                 cardBase
             }));
-            yield return StartCoroutine(routine: ExecuteEffects(self.Effect, new SelectTargetCard
+            yield return StartCoroutine(routine: ExecuteEffects(register, self.Effect, new SelectTargetCard
             {
                 cardPosition = cardBase.Position,
                 cardType = CardType.Monster,
@@ -642,7 +687,7 @@ public class EffectManager : MonoBehaviourPun
         yield return null;
     }
 
-    private IEnumerator ActionSelectTarget(SelectStrongest strongest)
+    private IEnumerator ActionSelectTarget(object register, SelectStrongest strongest)
     {
         print(this.debug("SELECT STRONGEST"));
         foreach (var item in strongest.SelectTargetObjects)
@@ -700,13 +745,13 @@ public class EffectManager : MonoBehaviourPun
             if (strongestMonster != null)
             {
                 print(this.debug("EXECUTE STRONGEST EFF"));
-                yield return StartCoroutine(routine: ExecuteEffects(item.Effect, item.SelectTargetObject, (CardBase)strongestMonster));//excute effect
+                yield return StartCoroutine(routine: ExecuteEffects(register, item.Effect, item.SelectTargetObject, (CardBase)strongestMonster));//excute effect
             }
 
         }
         yield return null;
     }
-    private IEnumerator ActionSelectTarget(AllMonsterCardInYourField allMonsterCardInYourField)
+    private IEnumerator ActionSelectTarget(object register, AllMonsterCardInYourField allMonsterCardInYourField)
     {
         print("ACTION SELECT TARGET");
         foreach (var item in allMonsterCardInYourField.SelectTargetObjects)
@@ -728,7 +773,7 @@ public class EffectManager : MonoBehaviourPun
                 }));
                 if (card is CardBase)
                 {
-                    yield return StartCoroutine(routine: ExecuteEffects(item.Effect, item.SelectTargetObject, (CardBase)card));//excute effect
+                    yield return StartCoroutine(routine: ExecuteEffects(register, item.Effect, item.SelectTargetObject, (CardBase)card));//excute effect
                 }
                 else
                 {
@@ -740,7 +785,7 @@ public class EffectManager : MonoBehaviourPun
 
         yield return null;
     }
-    private IEnumerator ActionSelectTarget(SelectTarget SelectTarget)
+    private IEnumerator ActionSelectTarget(object register, SelectTarget SelectTarget)
     {
         print(this.debug());
         if (SelectTarget != null)
@@ -763,7 +808,7 @@ public class EffectManager : MonoBehaviourPun
                      */
                     if (selectitem.SelectTargetObject is SelectTargetPlayer selectPlayer)
                     {
-                        yield return StartCoroutine(routine: ExecuteEffects(selectitem.Effect, selectitem.SelectTargetObject, GetTargetPlayer(selectPlayer)));//excute effect
+                        yield return StartCoroutine(routine: ExecuteEffects(register, selectitem.Effect, selectitem.SelectTargetObject, GetTargetPlayer(selectPlayer)));//excute effect
                     }
                     else if (selectitem.SelectTargetObject is SelectTargetCard selectCard)
                     {
@@ -776,7 +821,7 @@ public class EffectManager : MonoBehaviourPun
 
                         if (SelectManager.Instance.SelectTargetQueue.Count >= 1)
                         {
-                            yield return StartCoroutine(routine: ExecuteEffects(selectitem.Effect, selectitem.SelectTargetObject, (CardBase)SelectManager.Instance.SelectTargetQueue.Dequeue()));//excute effect
+                            yield return StartCoroutine(routine: ExecuteEffects(register, selectitem.Effect, selectitem.SelectTargetObject, (CardBase)SelectManager.Instance.SelectTargetQueue.Dequeue()));//excute effect
                         }
                         else
                         {
@@ -802,7 +847,7 @@ public class EffectManager : MonoBehaviourPun
                                 var positionCardSelected = CardSelected.Position;
                                 var ownerCardSelected = MatchManager.instance.localPlayer == CardSelected.CardPlayer ? CardOwner.You : CardOwner.Opponent;
                                 var TypeCardSelected = CardSelected is MonsterCard ? CardType.Monster : CardType.Spell;
-                                yield return StartCoroutine(routine: ExecuteEffects(selectitem.Effect, new SelectTargetCard { cardPosition = positionCardSelected, cardType = TypeCardSelected, owner = ownerCardSelected }, CardSelected));//excute effect
+                                yield return StartCoroutine(routine: ExecuteEffects(register, selectitem.Effect, new SelectTargetCard { cardPosition = positionCardSelected, cardType = TypeCardSelected, owner = ownerCardSelected }, CardSelected));//excute effect
                             }
                             else if (targetSelected is CardPlayer PlayerSelected)
                             {
@@ -834,7 +879,7 @@ public class EffectManager : MonoBehaviourPun
         yield return null;
     }
 
-    private IEnumerator ExecuteEffects<T>(List<AbstractEffect> effects, AbstractSelectTargetObject selectTargetObject, T target) where T : MonoBehaviourPun
+    public IEnumerator ExecuteEffects<T>(object register, List<AbstractEffect> effects, AbstractSelectTargetObject selectTargetObject, T target) where T : MonoBehaviourPun
     {
         foreach (var effect in effects)
         {
@@ -896,6 +941,11 @@ public class EffectManager : MonoBehaviourPun
                         cardList.RemoveAll(card => card.RegionCard != region);
                     }
 
+                    if (cardList.Contains(register)) //nếu cardlist chứa thằng đki, remove it
+                    {
+                        cardList.Remove(register as MonsterCard);
+                    }
+
                     //foreach (var il in cardList)
                     //{
                     //    if (effect is BuffStats buffStats)
@@ -947,6 +997,15 @@ public class EffectManager : MonoBehaviourPun
                 else if (effect is DestroyObject destroy)
                 {
                     ExecuteEffectEvent(destroy, selectTargetObject, target);
+                }
+                else if (effect is CreateCard createCard)
+                {
+                    //createCard.GainEffect(register, this);
+                    yield return StartCoroutine(CreateCard(createCard, this));
+                    print(this.debug("CREATE CARD SUCCESS"));
+                    //ExecuteEffectEvent(createCard, selectTargetObject, target);
+                    //StartCoroutine(EffectAction(effect, selectTarget, targetType, targetID));
+
                 }
                 else
                 {
@@ -1098,6 +1157,42 @@ public class EffectManager : MonoBehaviourPun
         else
         {
             print(this.debug("not avaiable"));
+        }
+        yield return null;
+    }
+
+    public enum CreateCardStatus
+    {
+        None, Success, Running, Failed
+    }
+    public IEnumerator CreateCard(CreateCard createCard, object target)
+    {
+        print(this.debug("IE CreateCard", new
+        {
+            createCard,
+            target
+        }));
+        if (createCard != null && target != null)
+        {
+            print(this.debug("1", new
+            {
+                createCard,
+                target
+            }));
+
+            createCard.GainEffect(target, this);
+        }
+        //if(target is MonsterCard monster)
+        //} else
+        //{
+        //    print(this.debug("not monster card", new
+        //    {
+        //        target.GetType().Name
+        //    }));
+        //}
+        else
+        {
+            print(this.debug(" create card not avaiable"));
         }
         yield return null;
     }

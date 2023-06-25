@@ -28,7 +28,9 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
 
     [HideInInspector] public MatchManager matchManager;
 
-    [HideInInspector] public bool isFill;
+    [HideInInspector] public bool isFill = false;
+    
+    [HideInInspector] public bool isSelected = false;
 
     [HideInInspector] public bool isSelectable;
 
@@ -100,6 +102,12 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
         }
     }
 
+
+    public bool isFilled()
+    {
+        print(this.debug("children count: " + this.gameObject.transform.childCount));
+        return this.gameObject.transform.childCount > 0;
+    }
     public IEnumerator SummonCardInZoneEvent(MonsterCard monsterCardInHand)
     {
         print(this.debug());
@@ -114,9 +122,11 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                        new SummonArgs
                        {
                            card = monsterCardInHand,
-                           summonZone = this
+                           summonZone = this,
+                           cardPosition = monsterCardInHand.Position,
+                           isSpecialSummon = false
                        }
-                       );
+                       ) ;
             }));
         }
     }
