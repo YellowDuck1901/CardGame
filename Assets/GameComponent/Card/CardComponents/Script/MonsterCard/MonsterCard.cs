@@ -33,9 +33,9 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 
     [Space(10)]
     [Header("Stats")]
-    private int _attack;
-    private int _hp;
-    private int _defaultHp;
+    [SerializeField] private int _attack;
+    [SerializeField] private int _hp;
+    [SerializeField] private int _defaultHp;
 
     [Space(10)]
     [Header("State Card")]
@@ -196,7 +196,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         set
         {
             this._attack = value;
-            OnPropertyChanged(nameof(Attack));
+            //OnPropertyChanged(nameof(Attack));
 
             //this.PostEvent(EventID.OnCardUpdate, this);
 
@@ -209,6 +209,10 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get { return this._hp; }
         set
         {
+            if (value < this._hp)
+            {
+                this.PostEvent(EventID.OnCardDamaged, this);
+            }
             this._hp = value;
             //onHpChange?.Invoke(value);
             OnPropertyChanged(nameof(Hp));
@@ -285,6 +289,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         }
     }
     public int charmingCount = 0;
+    [SerializeField] 
     private bool _IsCharming;
 
     public bool IsCharming
@@ -352,7 +357,13 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         {
             if (args.photonviewID.Equals(photonView.ViewID))
             {
+                print(this.debug("set data for monster", new
+                {
+                    args.photonviewID,
+                    args.cardDataId
+                }));
                 BaseMonsterData = (MonsterData)GameData.instance.listCardDataInGame.First(a => a.Id.Equals(args.cardDataId));
+
                 LoadCardFromData();
             }
         }

@@ -44,7 +44,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
     public CardPlayer localPlayer;
     private CardPlayer currentInTurnPlayer;
-    
+
     public Dictionary<int, List<string>> AttributeGained = new();
 
     public Vector3 positionBlue;
@@ -134,10 +134,11 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
     public void StoreGainedAttributeAction(string attributeName)
     {
-        if (!AttributeGained.ContainsKey(round)) {
+        if (!AttributeGained.ContainsKey(round))
+        {
             AttributeGained[round].Add(attributeName);
         }
-            
+
     }
 
     public void MoveCardInTriggerSpellEvent(MoveCardInTriggerSpellArgs args)
@@ -831,13 +832,36 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
                     if (zoneRequest != null)
                     {
-                        MonsterCard card = zoneRequest.player.hand.PeekWithPhoton(args.cardID);
+                        MonsterCard card = null;
+                        switch ((CardPosition)args.cardPosition)
+                        {
+                            case CardPosition.InDeck:
+                                card = zoneRequest.player.deck.PeekWithPhoton(args.cardID);
+                                break;
+                            case CardPosition.InHand:
+                                card = zoneRequest.player.hand.PeekWithPhoton(args.cardID);
+                                break;
+                            case CardPosition.InFightField:
+                                break;
+                            case CardPosition.InSummonField:
+                                break;
+                            case CardPosition.InGraveyard:
+                                break;
+                            case CardPosition.All:
+                                break;
+                            case CardPosition.InTriggerSpellField:
+                                break;
+                            default:
+                                break;
+                        }
+
                         /*zoneRequest.player.hand.GetAllCardInHand().Find(a => a.photonView.ViewID.Equals(args.cardID));*/
 
                         if (card != null)
                         {
                             print(this.debug("", new { zoneid = zoneRequest.photonView.ViewID, nameCard = card.ToString() }));
-                            StartCoroutine(SummonCardAction(zoneRequest, card));
+                            ExecuteSummonCardAction(zoneRequest, card);
+
                         }
                         else
                         {
@@ -873,6 +897,20 @@ public class MatchManager : MonoBehaviourPunCallbacks
         }
     }
 
+    public void ExecuteSummonCardAction(SummonZone zoneRequest, MonsterCard card)
+    {
+        print(this.debug("execute summon ", new
+        {
+            zoneRequest,
+            card,
+            card.CardPlayer.side
+        }));
+        if (zoneRequest != null && card != null)
+        {
+            StartCoroutine(SummonCardAction(zoneRequest, card));
+        }
+    }
+
     #region SUMMON Event - Action
     /// <summary>
     /// Raise event summon cho phep hai nguoi choi cung dong bo su kien
@@ -884,7 +922,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
         print(this.debug("Summon card to summon zone", new
         {
             args.card,
-            args.summonZone.isFill
+            args.summonZone.isFill,
+            args.cardPosition
         }));
         //player select card -> player select summon field -> invoke summon even
         //TODO: check condition summon
@@ -901,8 +940,14 @@ public class MatchManager : MonoBehaviourPunCallbacks
             return false;
         }
         // ID zone, ID cardTarget
-        object[] datas = new object[] { args.summonZone.photonView.ViewID, args.card.photonView.ViewID, args.summonZone.player.side };
-
+        object[] datas = new object[] { args.summonZone.photonView.ViewID, args.card.photonView.ViewID, args.summonZone.player.side, (int)args.cardPosition };
+        print(this.debug("zone and target id", new
+        {
+            zoneID = args.summonZone.photonView.ViewID,
+            //args.card.photonView.ViewID,
+            cardID = args.card.photonView.ViewID,
+            playerSide = args.summonZone.player.side
+        }));
         RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
         PhotonNetwork.RaiseEvent((byte)RaiseEvent.SUMMON_MONSTER, datas, raiseEventOptions, SendOptions.SendUnreliable);
 

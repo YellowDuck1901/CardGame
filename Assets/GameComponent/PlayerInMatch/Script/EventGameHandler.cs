@@ -37,6 +37,7 @@ public class EventGameHandler
     {
         public MonsterCard card;
         public SummonZone summonZone;
+        public CardPosition cardPosition;
     }
     #endregion
     public class PlayArgs

@@ -716,6 +716,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c27e1a75ce38dd247a6ca752e5111626, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _id: 
+  _name: 
+  _description: 
+  _cost: 0
+  _isSelectAble: 0
+  _isSelected: 0
+  _forcusable: 0
+  _isFocus: 0
+  _position: 0
+  _cardOwner: 0
+  _cardType: 0
+  _cardPlayer: {fileID: 0}
+  _avartar: {fileID: 0}
+  _rarityCard: 0
+  _regionCard: 0
   hand: {fileID: 0}
   deck: {fileID: 0}
 --- !u!114 &5666491351795295998

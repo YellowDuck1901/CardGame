@@ -52,21 +52,21 @@ public enum RegionCard
 
 public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, INotifyPropertyChanged
 {
-    protected string _id;
-    protected string _name;
-    protected string _description;
-    protected int _cost;
-    protected bool _isSelectAble;
-    protected bool _isSelected;
-    protected bool _forcusable;
-    protected bool _isFocus;
-    protected CardPosition _position;
-    protected CardOwner _cardOwner;
-    protected CardType _cardType;
-    protected CardPlayer _cardPlayer;
-    protected Material _avartar;
-    protected Rarity _rarityCard;
-    protected RegionCard _regionCard;
+    [SerializeField] protected string _id;
+    [SerializeField] protected string _name;
+    [SerializeField] protected string _description;
+    [SerializeField] protected int _cost;
+    [SerializeField] protected bool _isSelectAble;
+    [SerializeField] protected bool _isSelected;
+    [SerializeField] protected bool _forcusable;
+    [SerializeField] protected bool _isFocus;
+    [SerializeField] protected CardPosition _position;
+    [SerializeField] protected CardOwner _cardOwner;
+    [SerializeField] protected CardType _cardType;
+    [SerializeField] protected CardPlayer _cardPlayer;
+    [SerializeField] protected Material _avartar;
+    [SerializeField] protected Rarity _rarityCard;
+    [SerializeField] protected RegionCard _regionCard;
 
     public abstract string Id { get; set; }
     public abstract string Name { get; set; }

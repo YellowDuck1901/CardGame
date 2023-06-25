@@ -1,3 +1,4 @@
+using Assets.GameComponent.Card.Logic.Effect.CreateCard;
 using Assets.GameComponent.Card.Logic.Effect.Destroy;
 using Assets.GameComponent.Card.Logic.Effect.Gain;
 using Assets.GameComponent.Card.Logic.TargetObject.Select;
@@ -120,6 +121,7 @@ public static class ListExtensions
         int summonZoneID;
         string cardDataId;
         int photonviewID;
+        CardPosition cardPosition;
         switch ((RaiseEvent)obj.Code)
         {
             case RaiseEvent.DRAW_CARD_EVENT:
@@ -142,7 +144,8 @@ public static class ListExtensions
                 zoneID = (int)datas[0];
                 cardID = (int)datas[1];
                 playerSide = (string)datas[2];
-                return new { zoneID, cardID, playerSide };
+                cardPosition = (CardPosition)datas[3];
+                return new { zoneID, cardID, playerSide , cardPosition};
             case RaiseEvent.MoveCardInTriggerSpell:
                 Console.WriteLine("MoveCardInTriggerSpell monster");
                 playerSide = datas[0] as string;
@@ -203,6 +206,9 @@ public static class ListExtensions
                         break;
                     case "DestroyObject":
                         typeEffect = typeof(DestroyObject);
+                        break;
+                    case "CreateCard":
+                        typeEffect = typeof(CreateCard);
                         break;
                 }
 
