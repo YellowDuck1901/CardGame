@@ -90,6 +90,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
             }
         }
         print(this.debug(this.ToString(), new { IsCharming, charmingCount }));
+        
     }
 
     #region Get Set
@@ -548,14 +549,20 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 
     public void attack(MonsterCard opponentCard)
     {
+      
+
+        if (this.IsDominating && this.CardPlayer.tokken == EnumDefine.GameTokken.Attack)
+        {
+
+            if (Attack > opponentCard.Hp)
+            {
+                var offset = Attack - opponentCard.Hp;
+                opponentCard.CardPlayer.hp.decrease(offset);
+            }
+        }
         opponentCard.Hp -= this.Attack;
         print(Hp);
-        if(Attack > opponentCard.Hp)
-        {
-            var offset = Attack - opponentCard.Hp;
-            opponentCard.CardPlayer.hp.decrease(offset);
-            
-        }    
+
     }
 
     public override void Play(MatchManager matchManager)

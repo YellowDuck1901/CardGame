@@ -3180,7 +3180,7 @@ MonoBehaviour:
   manaIncreasePerRound: 1
   minHP: 0
   maxHP: 1000
-  initialHP: 2
+  initialHP: 10
   gamePhase: 0
   blueSideGameObjectName: 
   redSideGameObjectName: 
