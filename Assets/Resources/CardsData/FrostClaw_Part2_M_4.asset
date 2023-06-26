@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <Id>k__BackingField: FrostClaw_Part2_M_4
   <Name>k__BackingField: Undauted
-  <Cost>k__BackingField: 6
+  <Cost>k__BackingField: 3
   <Attack>k__BackingField: 2
   <Hp>k__BackingField: 1
   <Description>k__BackingField: When I'm summoned, deal 3 to enemy BackBone. Summon
@@ -26,7 +26,50 @@ MonoBehaviour:
   <RegionCard>k__BackingField: 0
   <IsCharming>k__BackingField: 0
   <IsTreating>k__BackingField: 0
-  CardEffect: []
+  <IsDominating>k__BackingField: 0
+  <IsBlockAttack>k__BackingField: 0
+  <IsBlockDefend>k__BackingField: 0
+  CardEffect:
+  - rid: 2363595314779127820
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 2363595314779127820
+      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Action:
+        - rid: 2363595314779127821
+    - rid: 2363595314779127821
+      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        SelectTargetObjects:
+        - SelectTargetObject:
+            rid: 2363595314779127822
+          Effect:
+          - rid: 2363595314779127823
+          - rid: 2363595429406572546
+    - rid: 2363595314779127822
+      type: {class: SelectTargetPlayer, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
+        asm: Assembly-CSharp}
+      data:
+        SelectTarget: 1
+    - rid: 2363595314779127823
+      type: {class: Dame, ns: , asm: Assembly-CSharp}
+      data:
+        pitch: []
+        number: 3
+    - rid: 2363595429406572546
+      type: {class: CreateCard, ns: Assets.GameComponent.Card.Logic.Effect.CreateCard,
+        asm: Assembly-CSharp}
+      data:
+        pitch:
+        - owner: 1
+          position: 3
+          regionCard: 3
+          cardType: 0
+        CardTarget: {fileID: 11400000, guid: 58982a56fd741164882ca136250586b5, type: 2}
+        owner: 0
+        CardPosition: 3

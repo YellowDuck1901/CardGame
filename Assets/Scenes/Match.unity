@@ -928,6 +928,7 @@ MonoBehaviour:
   matchManager: {fileID: 1292098098}
   PanelResult: {fileID: 1223002298}
   PanelLoading: {fileID: 1938145942}
+  PanelSaviorLogicOption: {fileID: 0}
   T_Turn: {fileID: 1295192387}
   T_RightAttack: {fileID: 1628692606}
   T_ACT_SkipTurn: {fileID: 1259252391}
@@ -3180,7 +3181,7 @@ MonoBehaviour:
   manaIncreasePerRound: 1
   minHP: 0
   maxHP: 1000
-  initialHP: 10
+  initialHP: 20
   gamePhase: 0
   blueSideGameObjectName: 
   redSideGameObjectName: 
@@ -3584,6 +3585,86 @@ Transform:
   m_Father: {fileID: 816274065}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1473602369
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1473602370}
+  - component: {fileID: 1473602372}
+  - component: {fileID: 1473602371}
+  m_Layer: 5
+  m_Name: SelectLogicOption
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1473602370
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473602369}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2070216785}
+  m_RootOrder: -1
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 25}
+  m_SizeDelta: {x: 382.2156, y: 176.0975}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1473602371
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473602369}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 004924c560a8f5d458479b5d9b6f337b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabMC_UI: {fileID: 2619888060288171431, guid: 6db33c688432f01409ee66a29276b74a,
+    type: 3}
+  prefabSPELL_UI: {fileID: 2619888060288171431, guid: 737ce8a5139f70547ad5ce76dd4f70fb,
+    type: 3}
+--- !u!114 &1473602372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473602369}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 4
+  m_Spacing: 0
+  m_ChildForceExpandWidth: 1
+  m_ChildForceExpandHeight: 1
+  m_ChildControlWidth: 0
+  m_ChildControlHeight: 0
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!1 &1480300205
 GameObject:
   m_ObjectHideFlags: 0
@@ -4923,6 +5004,7 @@ RectTransform:
   - {fileID: 1628692605}
   - {fileID: 1223002299}
   - {fileID: 1938145943}
+  - {fileID: 1473602370}
   m_Father: {fileID: 0}
   m_RootOrder: 5
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

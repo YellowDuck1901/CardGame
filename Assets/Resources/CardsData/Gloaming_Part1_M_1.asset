@@ -25,25 +25,10 @@ MonoBehaviour:
   <RegionCard>k__BackingField: 2
   <IsCharming>k__BackingField: 0
   <IsTreating>k__BackingField: 0
-  CardEffect:
-  - rid: 9168627810346729472
+  <IsDominating>k__BackingField: 0
+  <IsBlockAttack>k__BackingField: 0
+  <IsBlockDefend>k__BackingField: 0
+  CardEffect: []
   references:
     version: 2
-    RefIds:
-    - rid: 9168627810346729472
-      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
-        asm: Assembly-CSharp}
-      data:
-        Card: {fileID: 0}
-        Action:
-        - rid: 9168627810346729473
-    - rid: 9168627810346729473
-      type: {class: SelfTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
-        asm: Assembly-CSharp}
-      data:
-        Effect:
-        - rid: 9168627810346729474
-    - rid: 9168627810346729474
-      type: {class: Heal, ns: , asm: Assembly-CSharp}
-      data:
-        number: 1
+    RefIds: []

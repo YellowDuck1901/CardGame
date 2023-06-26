@@ -25,17 +25,36 @@ MonoBehaviour:
   <RegionCard>k__BackingField: 0
   <IsCharming>k__BackingField: 0
   <IsTreating>k__BackingField: 0
+  <IsDominating>k__BackingField: 0
+  <IsBlockAttack>k__BackingField: 0
+  <IsBlockDefend>k__BackingField: 0
   CardEffect:
   - rid: 2363595314779127808
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 2363595314779127808
       type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Card: {fileID: 0}
         Action:
-        - rid: -2
+        - rid: 2363595314779127824
+    - rid: 2363595314779127824
+      type: {class: SelfTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        Effect:
+        - rid: 2363595407306260480
+    - rid: 2363595407306260480
+      type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
+        asm: Assembly-CSharp}
+      data:
+        pitch:
+        - owner: 0
+          position: 3
+          regionCard: 0
+          cardType: 0
+        Attack: 1
+        Hp: 1
+        InTurn: 0

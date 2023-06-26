@@ -940,9 +940,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1f860f9c47398846955808ec6d3ccd8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _id: 
+  _name: 
+  _description: 
+  _cost: 0
+  _isSelectAble: 0
+  _isSelected: 0
+  _forcusable: 0
+  _isFocus: 0
+  _position: 0
+  _cardOwner: 0
+  _cardType: 0
+  _cardPlayer: {fileID: 0}
+  _avartar: {fileID: 0}
+  _rarityCard: 0
+  _regionCard: 0
+  _attack: 0
+  _hp: 0
+  _defaultHp: 0
   Hand: {fileID: 0}
   Deck: {fileID: 0}
   charmingCount: 0
+  _IsCharming: 0
 --- !u!65 &4685803943699505061
 BoxCollider:
   m_ObjectHideFlags: 0

@@ -37,6 +37,8 @@ public class EventGameHandler
     {
         public MonsterCard card;
         public SummonZone summonZone;
+        public CardPosition cardPosition;
+        public bool isSpecialSummon = false; //not minus cost
     }
     #endregion
     public class PlayArgs

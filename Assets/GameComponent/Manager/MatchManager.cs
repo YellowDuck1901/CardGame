@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Security.Policy;
 using System.Threading.Tasks;
 using TMPro;
 using Unity.VisualScripting;
@@ -44,7 +45,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
     public CardPlayer localPlayer;
     private CardPlayer currentInTurnPlayer;
-    
+
     public Dictionary<int, List<string>> AttributeGained = new();
 
     public Vector3 positionBlue;
@@ -134,13 +135,14 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
     public void StoreGainedAttributeAction(string attributeName)
     {
-        if (!AttributeGained.ContainsKey(round)) {
+        if (!AttributeGained.ContainsKey(round))
+        {
             AttributeGained[round].Add(attributeName);
         }
-            
+
     }
 
-    private void MoveCardInTriggerSpellEvent(MoveCardInTriggerSpellArgs args)
+    public void MoveCardInTriggerSpellEvent(MoveCardInTriggerSpellArgs args)
     {
         object[] datas = new object[] { this.localPlayerSide, args.card.photonView.ViewID };
 
@@ -812,32 +814,51 @@ public class MatchManager : MonoBehaviourPunCallbacks
                 }
             case RaiseEvent.SUMMON_MONSTER:
                 {
-                    // //Start debug
-                    print(this.debug("SUMMON_MONSTER"));
-                    print(this.debug("Raise Event: SUMMON_MONSTER"));
-                    print(this.debug("turn present>>" + turnPresent));
-                    print(this.debug($"summon to Zone", new { args.zoneID }));
+                    print(this.debug("Start Summon Monster Execute", new
+                    {
+                        args.zoneID,
+                        args.cardID,
+                        args.playerSide,
+                        args.cardPosition,
+                        args.isSpecialSummon
+                    }));
 
-                    print(this.debug("Blue summonzone"));
-
-                    bluePlayer.summonZones.ForEach(item => print($"{bluePlayer.summonZones.IndexOf(item)}: " + item.photonView.ViewID));
-
-                    print(this.debug("Red summonzone"));
-                    redPlayer.summonZones.ForEach(item => print($"{redPlayer.summonZones.IndexOf(item)}: " + item.photonView.ViewID));
-                    // //End debug
-
-
-                    var zoneRequest = turnPresent == K_PlayerSide.Blue ? bluePlayer.summonZones.Find(a => a.photonView.ViewID.Equals(args.zoneID)) : redPlayer.summonZones.Find(a => a.photonView.ViewID.Equals(args.zoneID));
+                    var zoneRequest = args.playerSide == K_PlayerSide.Blue ? bluePlayer.summonZones.Find(a => a.photonView.ViewID.Equals(args.zoneID)) : redPlayer.summonZones.Find(a => a.photonView.ViewID.Equals(args.zoneID));
+                    print(this.debug("Zone request", new { zoneRequest = zoneRequest }));
 
                     if (zoneRequest != null)
                     {
-                        MonsterCard card = zoneRequest.player.hand.PeekWithPhoton(args.cardID);
+                        MonsterCard card = null;
+                        switch ((CardPosition)args.cardPosition)
+                        {
+                            case CardPosition.InDeck:
+                                card = zoneRequest.player.deck.PeekWithPhoton(args.cardID);
+                                break;
+                            case CardPosition.InHand:
+                                card = zoneRequest.player.hand.PeekWithPhoton(args.cardID);
+                                break;
+                            case CardPosition.InFightField:
+                                break;
+                            case CardPosition.InSummonField:
+                                break;
+                            case CardPosition.InGraveyard:
+                                break;
+                            case CardPosition.All:
+                                break;
+                            case CardPosition.InTriggerSpellField:
+                                break;
+                            default:
+                                break;
+                        }
+
                         /*zoneRequest.player.hand.GetAllCardInHand().Find(a => a.photonView.ViewID.Equals(args.cardID));*/
+                        print(this.debug("Card selected", new { card }));
 
                         if (card != null)
                         {
                             print(this.debug("", new { zoneid = zoneRequest.photonView.ViewID, nameCard = card.ToString() }));
-                            StartCoroutine(SummonCardAction(zoneRequest, card));
+                            ExecuteSummonCardAction(zoneRequest, card, args.isSpecialSummon);
+
                         }
                         else
                         {
@@ -849,6 +870,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
                     {
                         print(this.debug("Zone null", zoneRequest));
                     }
+                    print(this.debug("End Summon Monster Execute"));
                     break;
                 }
             case RaiseEvent.MoveCardInTriggerSpell:
@@ -873,6 +895,21 @@ public class MatchManager : MonoBehaviourPunCallbacks
         }
     }
 
+    public void ExecuteSummonCardAction(SummonZone zoneRequest, MonsterCard card, bool isSpecialSummon)
+    {
+        print(this.debug("execute summon ", new
+        {
+            zoneRequest,
+            card,
+            card.CardPlayer.side,
+            isSpecialSummon
+        }));
+        if (zoneRequest != null && card != null)
+        {
+            StartCoroutine(SummonCardAction(zoneRequest, card, isSpecialSummon));
+        }
+    }
+
     #region SUMMON Event - Action
     /// <summary>
     /// Raise event summon cho phep hai nguoi choi cung dong bo su kien
@@ -884,25 +921,43 @@ public class MatchManager : MonoBehaviourPunCallbacks
         print(this.debug("Summon card to summon zone", new
         {
             args.card,
-            args.summonZone.isFill
+            args.summonZone.isFill,
+            args.cardPosition,
+            args.isSpecialSummon
         }));
         //player select card -> player select summon field -> invoke summon even
         //TODO: check condition summon
         //TODO: summon
         //TODO: raise even for oppoence player to update UI
-        if (args.card == null && args.summonZone.isFill)
+        if (args.card == null || args.summonZone.isFill)
         {
+            print(this.debug("not valid card or summon zone is fill", new
+            {
+                card = args.card,
+                isFill = args.summonZone.isFill
+            }));
             return false;
         }
-
-        //tru mana
-        if (args.card.Cost > args.summonZone.player.mana.Number)
+        print(this.debug("check enough mana to summon", new
         {
+            args.card.Cost,
+            args.summonZone.player.mana.Number
+        }));
+        //tru mana
+        if (!args.isSpecialSummon && args.card.Cost > args.summonZone.player.mana.Number)
+        {
+            print(this.debug("not enough mana to summon"));
             return false;
         }
         // ID zone, ID cardTarget
-        object[] datas = new object[] { args.summonZone.photonView.ViewID, args.card.photonView.ViewID, args.summonZone.player.side };
-
+        object[] datas = new object[] { args.summonZone.photonView.ViewID, args.card.photonView.ViewID, args.summonZone.player.side, (int)args.cardPosition, args.isSpecialSummon ? 1 : 0 };
+        print(this.debug("zone and target id", new
+        {
+            zoneID = args.summonZone.photonView.ViewID,
+            //args.card.photonView.ViewID,
+            cardID = args.card.photonView.ViewID,
+            playerSide = args.summonZone.player.side
+        }));
         RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
         PhotonNetwork.RaiseEvent((byte)RaiseEvent.SUMMON_MONSTER, datas, raiseEventOptions, SendOptions.SendUnreliable);
 
@@ -919,7 +974,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
     /// <param name="zoneRequest"></param>
     /// <param name="card"></param>
     /// <returns></returns>
-    public IEnumerator SummonCardAction(SummonZone zoneRequest, MonsterCard card)
+    public IEnumerator SummonCardAction(SummonZone zoneRequest, MonsterCard card, bool isSpecialSummon)
     {
         print(this.debug());
         card.IsSelected = false;
@@ -932,11 +987,17 @@ public class MatchManager : MonoBehaviourPunCallbacks
         card.MoveCardIntoNewParent(zoneRequest.transform);
 
         zoneRequest.monsterCard = card;
-        zoneRequest.player.mana.Number -= card.Cost;
+        zoneRequest.isSelected = false;
+        if (!isSpecialSummon) zoneRequest.player.mana.Number -= card.Cost;
         /*
          * just local player get and excute effect first, after that async player opposite
          */
         yield return StartCoroutine(EffectManager.Instance.OnAfterSummon(card));
+
+        print(this.debug("End Summon Monster Action", new
+        {
+            card
+        }));
         SwitchTurnAction();
     }
     #endregion

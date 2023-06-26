@@ -45,4 +45,5 @@ public enum EventID
     OnLeftClickCard,
     OnRightClickCard,
     OnGainedAttribute,
+    OnCardDamaged
 }

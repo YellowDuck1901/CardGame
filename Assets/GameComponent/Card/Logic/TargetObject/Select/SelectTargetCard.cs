@@ -1,4 +1,5 @@
-﻿using SerializeReferenceEditor;
+﻿using Assets.GameComponent.Card.Logic.Effect;
+using SerializeReferenceEditor;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,15 +8,29 @@ using System.Threading.Tasks;
 
 namespace Assets.GameComponent.Card.Logic.TargetObject.Select
 {
-    [SRName("SelectFilter/Target/Card")]
-    public class SelectTargetCard : AbstractSelectTargetObject
+    [SRName("SelectFilter/Target/Card"), Serializable]
+    public class SelectTargetCard : AbstractSelectTargetObject, IEffectAttributes
     {
         public CardOwner owner;
 
         public CardPosition cardPosition;
 
         public CardType cardType;
-        public bool isDamed;
+
+        public bool _isCharming;
+        public bool IsCharming { get { return _isCharming; } set { _isCharming = value; } }
+
+        public bool _isTreating;
+        public bool IsTreating { get { return _isTreating; } set { _isTreating = value; } }
+
+        public bool _isDominating;
+        public bool IsDominating { get { return _isDominating; } set { _isDominating = value; } }
+
+        public bool _isBlockAttack;
+        public bool IsBlockAttack { get { return _isBlockAttack; } set { _isBlockAttack = value; } }
+
+        public bool _isBlockDefend;
+        public bool IsBlockDefend { get { return _isBlockDefend; } set { _isBlockDefend = value; } }
 
         public SelectTargetCard()
         {
@@ -39,6 +54,8 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
                 throw new ArgumentException("Invalid input format");
             }
         }
+
+       
 
         public override string ToString()
         {
