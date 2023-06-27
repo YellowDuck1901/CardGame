@@ -37,6 +37,7 @@ using Assets.GameComponent.Card.Logic.Have;
 using UnityEngine.Rendering.VirtualTexturing;
 using Assets.GameComponent.Card.Logic.Effect.CreateCard;
 using Assets.GameComponent.Card.Logic.ConditionTrigger.CardStatus;
+using static EventGameHandler;
 
 public class EffectManager : MonoBehaviourPun
 {
@@ -611,7 +612,7 @@ public class EffectManager : MonoBehaviourPun
             }
             if (result)
             {
-                yield return StartCoroutine(routine: ExecuteEffects(register,have.Effect, targetCard, (CardBase)register ));//excute effect
+                yield return StartCoroutine(routine: ExecuteEffects(register, have.Effect, targetCard, (CardBase)register));//excute effect
             }
             else
             {
@@ -689,7 +690,7 @@ public class EffectManager : MonoBehaviourPun
 
     private IEnumerator ActionSelectTarget(object register, SelectStrongest strongest)
     {
-        print(this.debug("SELECT STRONGEST"));
+        print(this.debug("AuTo SELECT STRONGEST"));
         foreach (var item in strongest.SelectTargetObjects)
         {
             yield return StartCoroutine(SelectManager.Instance.SelectAllCardInField(item));
@@ -701,16 +702,38 @@ public class EffectManager : MonoBehaviourPun
             List<MonsterCard> monsterInSummon = new List<MonsterCard>();
             for (int i = 0; i < count; i++) //xét qua từng card trên summon field
             {
+                print(this.debug($"CARD IN FIELD {i}"));
                 var card = SelectManager.Instance.SelectTargetQueue.Dequeue();
                 if (card is MonsterCard monsterCard)
                 {
-                    monsterInSummon.Add(monsterCard);
+                    if (monsterCard != register as MonsterCard)
+                    {
+                        monsterInSummon.Add(monsterCard);
+
+                        print(this.debug($"Add Successful {monsterCard.Name}"));
+                    }
+                    else
+                    {
+                        print(this.debug($"Add Failed {monsterCard.Name}"));
+                    }
                 }
                 else
                 {
                     print(this.debug("NOT MONS CARD"));
                 }
             }
+            //if (monsterInSummon.Contains(register)) //nếu cardlist chứa thằng đki, remove it
+            //{
+            //    monsterInSummon.Remove(register as MonsterCard);
+            //    print(this.debug("remove monster register", new
+            //    {
+            //        register, monsterInSummon.Count
+            //    }));
+            //}
+            print(this.debug("monster in summon list: ", new
+            {
+                monsterInSummon.Count
+            }));
             int strongestAttack = monsterInSummon.Max(x => x.Attack);
             // lấy được list monster có ATK cao nhất
             List<MonsterCard> strongestATK = monsterInSummon.Where(x => x.Attack == strongestAttack).ToList();
@@ -980,6 +1003,12 @@ public class EffectManager : MonoBehaviourPun
             {
                 if (effect is BuffStats buffStats)
                 {
+                    MonsterCard monster = (MonsterCard)register;
+                    print(this.debug("ID card", new
+                    {
+                        monster.photonView.ViewID
+
+                    }));
                     ExecuteEffectEvent(buffStats, selectTargetObject, target);
                 }
                 else if (effect is Dame dame)
@@ -1002,6 +1031,8 @@ public class EffectManager : MonoBehaviourPun
                 {
                     //createCard.GainEffect(register, this);
                     yield return StartCoroutine(CreateCard(createCard, this));
+                   
+
                     print(this.debug("CREATE CARD SUCCESS"));
                     //ExecuteEffectEvent(createCard, selectTargetObject, target);
                     //StartCoroutine(EffectAction(effect, selectTarget, targetType, targetID));
@@ -1161,10 +1192,6 @@ public class EffectManager : MonoBehaviourPun
         yield return null;
     }
 
-    public enum CreateCardStatus
-    {
-        None, Success, Running, Failed
-    }
     public IEnumerator CreateCard(CreateCard createCard, object target)
     {
         print(this.debug("IE CreateCard", new
@@ -1181,7 +1208,82 @@ public class EffectManager : MonoBehaviourPun
             }));
 
             createCard.GainEffect(target, this);
+
+            yield return new WaitUntil(() =>
+                   createCard.cardCreated != null &&
+                   createCard.cardCreated.Id != null &&
+                   createCard.cardCreated.Name != null &&
+                   createCard.cardCreated.Description != null &&
+                   createCard.cardCreated.Cost != 0 &&
+                   createCard.cardCreated.CardPlayer != null &&
+                   createCard.cardCreated.Avatar != null
+           );
+            CardPlayer CardOwner = null;
+            Debug.Log($"CARD OWNER is {createCard.owner}");
+            switch (createCard.owner)
+            {
+                case global::CardOwner.You:
+                    CardOwner = MatchManager.instance.localPlayer;
+                    break;
+
+                case global::CardOwner.Opponent:
+                    CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
+                    break;
+            }
+            if (createCard.CardPosition == CardPosition.InSummonField)
+            {
+                Debug.Log(MatchManager.instance.debug("Create into summon field", new { createCard.cardCreated }));
+                if (createCard.cardCreated != null)
+                {
+                    Debug.Log("CREATE CARD ~ CHECK POSITION");
+                    SummonZone zone = CardOwner.summonZones.FirstOrDefault(zone => !zone.isFilled() && !zone.isSelected);
+                    Debug.Log(MatchManager.instance.debug("Zone to put card into", new { zone }));
+
+                    if (zone != null)
+                    {
+                        zone.isSelected = true;
+                        Debug.Log("zone target: " + zone.photonView.ViewID);
+                        Debug.Log(MatchManager.instance.debug("Start call to SummonCardEvent", new
+                        {
+                            card = createCard.cardCreated as MonsterCard,
+                            summonZone = zone,
+                            cardPosition = CardPosition.InDeck
+                        }));
+                        MatchManager.instance.SummonCardEvent(new SummonArgs
+                        {
+                            card = createCard.cardCreated as MonsterCard,
+                            summonZone = zone,
+                            cardPosition = CardPosition.InDeck,
+                            isSpecialSummon = true
+                        });
+
+                        Debug.Log(MatchManager.instance.debug("End call to SummonCardEvent"));
+                        //MatchManager.instance.ExecuteSummonCardAction(zone, Card as MonsterCard);
+                    }
+                    else
+                    {
+                        Debug.Log("destroy object ~ not enough zone: " + createCard.cardCreated.Name);
+                        GameObject.Destroy(createCard.cardCreated.gameObject);
+                    }
+                }
+                else
+                {
+                    Debug.Log("Card is NULL");
+                }
+                //yield return StartCoroutine(EffectManager.Instance.OnBeforeSummon(monsterCardInHand, () =>
+                //    {
+                //        print(this.debug($"Summon {monsterCardInHand.ToString()}"));
+                //        this.PostEvent(EventID.OnSummonMonster,
+                //               new SummonArgs
+                //               {
+                //                   card = monsterCardInHand,
+                //                   summonZone = this
+                //               }
+                //               );
+                //    }));
+            }
         }
+    //}
         //if(target is MonsterCard monster)
         //} else
         //{
