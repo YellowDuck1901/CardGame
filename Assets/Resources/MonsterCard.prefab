@@ -962,6 +962,7 @@ MonoBehaviour:
   Deck: {fileID: 0}
   charmingCount: 0
   _IsCharming: 0
+  _IsDominating: 0
 --- !u!65 &4685803943699505061
 BoxCollider:
   m_ObjectHideFlags: 0

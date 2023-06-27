@@ -55,30 +55,33 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
 
         public override void RevokeEffect(object register, MatchManager match)
         {
-            throw new NotImplementedException();
-            if (_IsCharming)
+            if(InTurn)
             {
-                if (register is MonsterCard monster)
+                if (_IsCharming)
                 {
-                    monster.IsCharming = false;
+                    if (register is MonsterCard monster)
+                    {
+                        monster.IsCharming = false;
+                    }
                 }
-            }
 
-            if (_IsTreating)
-            {
-                if (register is MonsterCard monster)
+                if (_IsTreating)
                 {
-                    monster.IsTreating = false;
-                    this.debug("monster is treating: " + monster.IsTreating);
+                    if (register is MonsterCard monster)
+                    {
+                        monster.IsTreating = false;
+                        this.debug("monster is treating: " + monster.IsTreating);
+                    }
                 }
-            }
-            if (_IsDominating)
-            {
-                if (register is MonsterCard monster)
+                if (_IsDominating)
                 {
-                    monster.IsDominating = false;
+                    if (register is MonsterCard monster)
+                    {
+                        monster.IsDominating = false;
+                    }
                 }
-            }
+            }    
+            
 
         
     }

@@ -29,36 +29,7 @@ MonoBehaviour:
   <IsDominating>k__BackingField: 0
   <IsBlockAttack>k__BackingField: 0
   <IsBlockDefend>k__BackingField: 0
-  CardEffect:
-  - rid: 1249108362492903436
+  CardEffect: []
   references:
     version: 2
-    RefIds:
-    - rid: 1249108362492903436
-      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
-        asm: Assembly-CSharp}
-      data:
-        Card: {fileID: 0}
-        Action:
-        - rid: 1249108362492903437
-    - rid: 1249108362492903437
-      type: {class: SelfTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
-        asm: Assembly-CSharp}
-      data:
-        Effect:
-        - rid: 1249108362492903438
-        - rid: 1249108362492903439
-    - rid: 1249108362492903438
-      type: {class: Gain, ns: Assets.GameComponent.Card.Logic.Effect.Gain, asm: Assembly-CSharp}
-      data:
-        _IsCharming: 0
-        _IsTreating: 0
-        _IsDominating: 1
-        InTurn: 1
-    - rid: 1249108362492903439
-      type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
-        asm: Assembly-CSharp}
-      data:
-        Attack: 2
-        Hp: 0
-        InTurn: 1
+    RefIds: []
