@@ -18,7 +18,6 @@ namespace Assets.GameComponent.Card.LogicCard
         [Serializable]
         public class EffectPitch
         {
-
             public CardOwner owner;
             public CardPosition position;
             public RegionCard regionCard;

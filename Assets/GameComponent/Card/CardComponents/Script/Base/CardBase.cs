@@ -97,8 +97,10 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, IN
     public event PropertyChangedEventHandler PropertyChanged;
 
     public abstract void Play(MatchManager matchManager);
-    protected void LeftClickCard() {
+    protected void LeftClickCard()
+    {
         this.PostEvent(EventID.OnLeftClickCard, this);
+        print(this.ToString());
     }
     protected void RightClickCard()
     {
@@ -135,10 +137,7 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, IN
         return JsonUtility.ToJson(this as ICardBase);
     }
 
-    public override string ToString()
-    {
-        return $"{Name}";
-    }
+    public abstract override string ToString();
 
     public void OnMouseDown()
     {

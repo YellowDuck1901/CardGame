@@ -29,7 +29,70 @@ MonoBehaviour:
   <IsDominating>k__BackingField: 1
   <IsBlockAttack>k__BackingField: 0
   <IsBlockDefend>k__BackingField: 0
-  CardEffect: []
+  CardEffect:
+  - rid: 9168627947616600074
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 9168627947616600074
+      type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Action:
+        - rid: 9168627947616600079
+        - rid: 9168627956920352770
+    - rid: 9168627947616600079
+      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        SelectTargetObjects:
+        - SelectTargetObject:
+            rid: 9168627947616600080
+          Effect:
+          - rid: 9168627947616600081
+    - rid: 9168627947616600080
+      type: {class: SelectTargetCard, ns: Assets.GameComponent.Card.Logic.TargetObject.Select,
+        asm: Assembly-CSharp}
+      data:
+        owner: 1
+        cardPosition: 3
+        cardType: 0
+        _isCharming: 1
+        _isTreating: 0
+        _isDominating: 0
+        _isBlockAttack: 0
+        _isBlockDefend: 0
+    - rid: 9168627947616600081
+      type: {class: TempStore, ns: Assets.GameComponent.Card.Logic.Effect.Store, asm: Assembly-CSharp}
+      data:
+        pitch: []
+    - rid: 9168627956920352770
+      type: {class: SelfTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        Effect:
+        - rid: 9168627956920352771
+    - rid: 9168627956920352771
+      type: {class: Gain, ns: Assets.GameComponent.Card.Logic.Effect.Gain, asm: Assembly-CSharp}
+      data:
+        pitch: []
+        _Gain:
+          rid: 9168627970729574400
+    - rid: 9168627970729574400
+      type: {class: Gain/GainData/GainMonsterStats, ns: Assets.GameComponent.Card.Logic.Effect.Gain,
+        asm: Assembly-CSharp}
+      data:
+        _Stats:
+          rid: 9168627970729574401
+    - rid: 9168627970729574401
+      type: {class: Gain/GainData/GainMonsterStats/GainMonsterStatsData/GainMonsterStatsHP,
+        ns: Assets.GameComponent.Card.Logic.Effect.Gain, asm: Assembly-CSharp}
+      data:
+        _HP:
+          rid: 9168627970729574405
+    - rid: 9168627970729574405
+      type: {class: Gain/GainData/GainMonsterStats/GainMonsterStatsData/GainMonsterStatsValue/GainMonsterStatsValueStore,
+        ns: Assets.GameComponent.Card.Logic.Effect.Gain, asm: Assembly-CSharp}
+      data:
+        RemoveAfterUse: 1

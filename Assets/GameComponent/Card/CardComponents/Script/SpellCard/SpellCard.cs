@@ -7,7 +7,10 @@ using Photon.Pun;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class SpellCard : CardBase, ISpellCard
 {
@@ -266,4 +269,10 @@ public class SpellCard : CardBase, ISpellCard
             transform.Rotate(0f, 180f, 0f);
     }
 
+    public override string ToString()
+    {
+        StringBuilder builder = new StringBuilder();
+        builder.AppendLine($"[SPELL] {Name}{{{Cost}}} - {Description}");
+        return builder.ToString();
+    }
 }

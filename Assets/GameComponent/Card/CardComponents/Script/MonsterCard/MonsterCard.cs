@@ -297,11 +297,11 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get { return _IsCharming; }
         set
         {
-            if (value && Position == CardPosition.InSummonField)
+            if (value /*&& Position == CardPosition.InSummonField*/)
             {
                 charmingCount = 2;
-                _IsCharming = value;
-                this.PostEvent(EventID.OnGainedAttribute, nameof(IsCharming));
+                _IsCharming = true;
+                //this.PostEvent(EventID.OnGainedAttribute, nameof(IsCharming));
             }
             else
             {
@@ -716,7 +716,18 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 
     public override string ToString()
     {
-        return $"{Name}{{{Cost}}} {Attack}|{Hp}";
+        StringBuilder builder = new StringBuilder();
+        builder.AppendLine($"[MONSTER] {Name}{{{Cost}}} {Attack}|{Hp}");
+        IEffectAttributes effectAttributes = this;
+        builder.AppendLine(this.debug("-", new
+        {
+            IsCharming,
+            IsTreating,
+            IsDominating,
+            IsBlockAttack,
+            IsBlockDefend
+        }));
+        return builder.ToString();
     }
 
     //public override void LeftClickCard()

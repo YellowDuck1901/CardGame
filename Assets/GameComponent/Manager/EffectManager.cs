@@ -37,6 +37,7 @@ using Assets.GameComponent.Card.Logic.Have;
 using UnityEngine.Rendering.VirtualTexturing;
 using Assets.GameComponent.Card.Logic.Effect.CreateCard;
 using Assets.GameComponent.Card.Logic.ConditionTrigger.CardStatus;
+using Assets.GameComponent.Card.Logic.Effect.Store;
 
 public class EffectManager : MonoBehaviourPun
 {
@@ -548,11 +549,20 @@ public class EffectManager : MonoBehaviourPun
 
     public IEnumerator ActionHaveCondition(object register, Have have)
     {
+        print(this.debug("Have Action condition check"));
         if (have.SelectTargetObject is SelectTargetCard targetCard)
         {
+
             var owner = targetCard.owner;
             var position = targetCard.cardPosition;
             var cardType = targetCard.cardType;
+
+            print(this.debug("Execute have action", new
+            {
+                owner,
+                position,
+                cardType
+            }));
 
             CardPlayer CardOwner = null;
 
@@ -566,6 +576,12 @@ public class EffectManager : MonoBehaviourPun
                     CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
                     break;
             }
+
+            print(this.debug("Get card owner", new
+            {
+                CardOwner,
+                CardOwner.side
+            }));
 
             List<CardBase> listcard = null;
             if (CardOwner != null)
@@ -590,7 +606,18 @@ public class EffectManager : MonoBehaviourPun
                 }
             }
 
-            var countCard = listcard.Where(card => compareCardEffectAttributes(card as IEffectAttributes, targetCard as IEffectAttributes)).Count();
+            print(this.debug("Listcard after filter", new
+            {
+                listcard.Count
+            }));
+
+            var ListCardAvailable = listcard.Select(card => card as MonsterCard).Where(card => compareCardEffectAttributes(card as IEffectAttributes, targetCard as IEffectAttributes)).ToList();
+            var countCard = ListCardAvailable.Count;
+            print(this.debug("Count card available", new
+            {
+                ListCardAvailable.Count
+            }));
+
 
             bool result = false;
             switch (have.compare)
@@ -609,9 +636,31 @@ public class EffectManager : MonoBehaviourPun
                 default:
                     break;
             }
+
+            print(this.debug("Result compare", new
+            {
+                result,
+                have.number,
+                have.compare
+            }));
+
             if (result)
             {
-                yield return StartCoroutine(routine: ExecuteEffects(register,have.Effect, targetCard, (CardBase)register ));//excute effect
+                print(this.debug("Start excute effects"));
+                if (register is CardBase cardBase)
+                {
+                    yield return StartCoroutine(routine: ExecuteEffects(register, have.Effect, new SelectTargetCard
+                    {
+                        cardPosition = cardBase.Position,
+                        cardType = CardType.Monster,
+                        owner = global::CardOwner.You
+                    }, (CardBase)register));//excute effect
+                }
+                else
+                {
+                    print(this.debug("register is not CardBase type"));
+                }
+                print(this.debug("End excute effects"));
             }
             else
             {
@@ -627,6 +676,19 @@ public class EffectManager : MonoBehaviourPun
 
     private bool compareCardEffectAttributes(IEffectAttributes obj1, IEffectAttributes obj2)
     {
+        print(this.debug("compare Attribute", new
+        {
+            obj1_IsCharming = obj1.IsCharming,
+            obj2_IsCharming = obj2.IsCharming,
+            obj1_IsTreating = obj1.IsTreating,
+            obj2_IsTreating = obj2.IsTreating,
+            obj1_IsDominating = obj1.IsDominating,
+            obj2_IsDominating = obj2.IsDominating,
+            obj1_IsBlockAttack = obj1.IsBlockAttack,
+            obj2_IsBlockAttack = obj2.IsBlockAttack,
+            obj1_IsBlockDefend = obj1.IsBlockDefend,
+            obj2_IsBlockDefend = obj2.IsBlockDefend
+        }));
         return
         obj1.IsCharming == obj2.IsCharming &&
         obj1.IsTreating == obj2.IsTreating &&
@@ -1007,6 +1069,15 @@ public class EffectManager : MonoBehaviourPun
                     //StartCoroutine(EffectAction(effect, selectTarget, targetType, targetID));
 
                 }
+                else if (effect is TempStore tempStore)
+                {
+                    //createCard.GainEffect(register, this);
+                    yield return StartCoroutine(TempStoreAction(tempStore, register, target, this));
+                    print(this.debug("CREATE CARD SUCCESS"));
+                    //ExecuteEffectEvent(createCard, selectTargetObject, target);
+                    //StartCoroutine(EffectAction(effect, selectTarget, targetType, targetID));
+
+                }
                 else
                 {
                     print(this.debug("Not found type of effect"));
@@ -1016,8 +1087,26 @@ public class EffectManager : MonoBehaviourPun
         yield return null;
     }
 
+    private IEnumerator TempStoreAction<T>(TempStore tempStore, object register, T target, EffectManager effectManager)
+    {
+        if (register is MonoBehaviourPun pun)
+        {
+            print(this.debug("Need an pun object Id to store "));
+            TempStore.AddToStore(pun.photonView.ViewID, target);
+        }
+        else
+        {
+            print(this.debug("Need an pun object Id to store "));
+        }
+        yield return null;
+    }
+
     public void ExecuteEffectEvent<T>(AbstractEffect AbstractEffect, AbstractSelectTargetObject selectTargetObject, T target) where T : MonoBehaviourPun
     {
+        print(this.debug("Excute an effect", new
+        {
+            AbstractEffect.GetType().Name
+        }));
         var sender = MatchManager.instance.localPlayer.side;
         var effectType = AbstractEffect.GetType().Name;
         var effectData = JsonUtility.ToJson(AbstractEffect);
@@ -1285,10 +1374,7 @@ public class EffectManager : MonoBehaviourPun
             return false;
         }
     }
-    private static class EffectTracker
-    {
 
-    }
 
 }
 #endregion
