@@ -146,7 +146,7 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
         {
             //// Throw an exception or return null
             //throw new InvalidOperationException("The list of cards is empty.");
-             return null;
+            return null;
         }
         // Otherwise, proceed as before
         CardBase card = _cards[0];
@@ -220,6 +220,10 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
         return card;
     }
 
+    public List<CardBase> GetAll()
+    {
+        return _cards;
+    }
 
     #endregion
 

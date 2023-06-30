@@ -9,6 +9,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using static Assets.GameComponent.Card.Logic.Have.Have.AbstractHaveTargetData.HavePlayerTarget;
+using static Assets.GameComponent.Card.Logic.TargetObject.Select.SelectTargetPlayer;
 
 namespace Assets.GameComponent.Card.Logic.Have
 {
@@ -16,9 +18,11 @@ namespace Assets.GameComponent.Card.Logic.Have
     public class Have : AbstractTargetSelfObject
     {
 
-       
+
         public int number;
         public compareType compare;
+        public GameCircle circle;
+
         public enum compareType
         {
             more,
@@ -28,10 +32,123 @@ namespace Assets.GameComponent.Card.Logic.Have
             lessEqual
         }
 
-        [Header("Position")]
+        public enum GameCircle
+        {
+            Match, Round
+        }
+
+
         [SerializeReference]
-        [SRLogicCard(typeof(AbstractSelectTargetObject))]
-        public AbstractSelectTargetObject SelectTargetObject = null;
+        [SRLogicCard(typeof(AbstractHaveTargetData))]
+        public AbstractHaveTargetData target = null;
+
+        [Serializable]
+        public abstract class AbstractHaveTargetData
+        {
+            /*
+             * Player:
+             * HavePlayerTarget
+             * * Value
+             * * * HP
+             * Card:
+             * * HaveCardTarget
+             * * * Owner
+             * * * Position
+             * * * CardType
+             * * Attribute
+             * * Value
+             * * * HP
+             * * * ATTACK
+             */
+
+            [SRName("Target/Player")]
+            public class HavePlayerTarget : AbstractHaveTargetData
+            {
+                public PlayerTarget playerTarget;
+                [SerializeReference]
+                [SRLogicCard(typeof(AbstractHavePlayerTargetData))]
+                public AbstractHavePlayerTargetData data = null;
+
+                [Serializable]
+                public abstract class AbstractHavePlayerTargetData
+                {
+                    [SRName("Values")]
+                    public class HavePlayerTargetValue : AbstractHavePlayerTargetData
+                    {
+                        [SerializeReference]
+                        [SRLogicCard(typeof(HavePlayerTargetValueData))]
+                        public HavePlayerTargetValueData value = null;
+
+                        [Serializable]
+                        public abstract class HavePlayerTargetValueData
+                        {
+                            [SRName("HP")]
+                            public class HavePlayerTargetValueHP : HavePlayerTargetValueData
+                            {
+                            }
+                        }
+                    }
+                }
+
+            }
+
+            [SRName("Target/Card")]
+            public class HaveCardTarget : AbstractHaveTargetData
+            {
+                public CardOwner owner;
+                public CardPosition position;
+                public CardType type;
+
+                [SerializeReference]
+                [SRLogicCard(typeof(AbstractHaveCardTargetData))]
+                public AbstractHaveCardTargetData data = null;
+
+                [Serializable]
+                public abstract class AbstractHaveCardTargetData
+                {
+                    [SRName("Values")]
+                    public class HaveCardTargetValue : AbstractHaveCardTargetData
+                    {
+                        [SerializeReference]
+                        [SRLogicCard(typeof(HaveCardTargetValueData))]
+                        public HaveCardTargetValueData value = null;
+
+                        [Serializable]
+                        public abstract class HaveCardTargetValueData
+                        {
+                            [SRName("HP")] public class HaveCardTargetValueHP : HaveCardTargetValueData { }
+                            [SRName("ATTACK")] public class HaveCardTargetValueATTACK : HaveCardTargetValueData { }
+
+                        }
+                    }
+
+                    [SRName("Attribute")]
+                    public class HaveCardTargetAttribute : AbstractHaveCardTargetData, IEffectAttributes
+                    {
+                        public bool _IsCharming;
+                        public bool IsCharming { get; set; }
+
+                        public bool _IsTreating;
+                        public bool IsTreating { get; set; }
+
+                        public bool _IsDominating;
+                        public bool IsDominating { get; set; }
+
+                        public bool _IsBlockAttack;
+                        public bool IsBlockAttack { get; set; }
+
+                        public bool _IsBlockDefend;
+                        public bool IsBlockDefend { get; set; }
+                    }
+
+
+                }
+
+
+
+            }
+
+        }
 
     }
 }

@@ -83,7 +83,7 @@ namespace Assets.GameComponent.Manager
         {
             this.RegisterListener(EventID.OnStartTurn, param => Instance.CheckSelectAble(param as MatchManager));
             this.RegisterListener(EventID.EndAttackAndDefensePhase, param => Instance.CheckSelectAble(param as MatchManager));
-           
+
             this.RegisterListener(EventID.OnLeftClickCard, param => Instance.OnLeftClickCard(param as CardBase));
 
             this.RegisterListener(EventID.OnObjectSelected, param => Instance.ObjectSelected(param));
@@ -215,7 +215,7 @@ namespace Assets.GameComponent.Manager
         private void ObjectSelected(object selectedTarget)
         {
             print(this.debug());
-            if(selectedTarget is CardBase cardBase)
+            if (selectedTarget is CardBase cardBase)
             {
                 if (IsWatingPlayerSelect)
                 {
@@ -231,7 +231,8 @@ namespace Assets.GameComponent.Manager
                         SelectTargetQueue.Count
                     }));
                 }
-            }else if(selectedTarget is CardPlayer cardPlayer)
+            }
+            else if (selectedTarget is CardPlayer cardPlayer)
             {
                 SelectTargetQueue.Enqueue(cardPlayer);
             }
@@ -407,6 +408,7 @@ namespace Assets.GameComponent.Manager
                     }
                 }
             }
+
             return listcard!.Count;
         }
 
@@ -574,7 +576,7 @@ namespace Assets.GameComponent.Manager
             print(this.debug());
             SelectTargetQueue.Clear();
             List<MonsterCard> cardList = new List<MonsterCard>();
-            if(item.SelectTargetObject is SelectTargetCard selectCard)
+            if (item.SelectTargetObject is SelectTargetCard selectCard)
             {
                 CardPlayer CardOwner = null;
                 switch (selectCard.owner)
@@ -588,7 +590,7 @@ namespace Assets.GameComponent.Manager
                         break;
                 }
                 var cardPosition = selectCard.cardPosition;
-                switch(cardPosition)
+                switch (cardPosition)
                 {
                     case CardPosition.All:
                         break;
