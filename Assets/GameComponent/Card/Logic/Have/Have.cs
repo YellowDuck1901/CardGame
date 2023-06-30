@@ -126,19 +126,19 @@ namespace Assets.GameComponent.Card.Logic.Have
                     public class HaveCardTargetAttribute : AbstractHaveCardTargetData, IEffectAttributes
                     {
                         public bool _IsCharming;
-                        public bool IsCharming { get; set; }
+                        public bool IsCharming { get { return _IsCharming; } set { _IsCharming = value; } }
 
                         public bool _IsTreating;
-                        public bool IsTreating { get; set; }
+                        public bool IsTreating { get { return _IsTreating; } set { _IsTreating = value; } }
 
                         public bool _IsDominating;
-                        public bool IsDominating { get; set; }
+                        public bool IsDominating { get { return _IsDominating; } set { _IsDominating = value; } }
 
                         public bool _IsBlockAttack;
-                        public bool IsBlockAttack { get; set; }
+                        public bool IsBlockAttack { get { return _IsBlockAttack; } set { _IsBlockAttack = value; } }
 
                         public bool _IsBlockDefend;
-                        public bool IsBlockDefend { get; set; }
+                        public bool IsBlockDefend { get { return _IsBlockDefend; } set { _IsBlockDefend = value; } }
                     }
 
 

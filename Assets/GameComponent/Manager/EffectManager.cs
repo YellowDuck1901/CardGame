@@ -582,9 +582,17 @@ public class EffectManager : MonoBehaviourPun
         }
         else if (have.target is HaveCardTarget cardTarget)
         {
+
             CardOwner owner = cardTarget.owner;
             CardPosition position = cardTarget.position;
             CardType type = cardTarget.type;
+
+            print(this.debug("Have Card Target", new
+            {
+                owner,
+                position,
+                type
+            }));
 
             List<CardBase> CardTargets = null;
             CardPlayer CardOwner = null;
@@ -598,6 +606,11 @@ public class EffectManager : MonoBehaviourPun
                     CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
                     break;
             }
+
+            print(this.debug("Card Owner is", new
+            {
+                CardOwner
+            }));
 
             if (CardOwner != null)
             {
@@ -623,19 +636,30 @@ public class EffectManager : MonoBehaviourPun
                 }
             }
 
+            print(this.debug("List card target", new
+            {
+                CardTargets.Count
+            }));
 
             if (cardTarget.data is HaveCardTargetValue values)
             {
                 if (values.value is HaveCardTargetValueHP hp)
                 {
+                    print(this.debug("Card HP"));
                 }
                 else if (values.value is HaveCardTargetValueATTACK attack)
                 {
+                    print(this.debug("Card ATTACK"));
                 }
             }
             else if (cardTarget.data is HaveCardTargetAttribute attr)
             {
+
                 number = CardTargets.Where(card => compareCardEffectAttributes(card as IEffectAttributes, attr as IEffectAttributes)).Count();
+                print(this.debug("Card Attribute", new
+                {
+                    number
+                }));
             }
         }
 
@@ -682,6 +706,12 @@ public class EffectManager : MonoBehaviourPun
         //    }
 
         //    var countCard = listcard.Where(card => compareCardEffectAttributes(card as IEffectAttributes, targetCard as IEffectAttributes)).Count();
+        print(this.debug("Process check condition", new
+        {
+            have.compare,
+            respone = number,
+            request = have.number
+        }));
 
         bool result = false;
         switch (have.compare)
@@ -708,6 +738,10 @@ public class EffectManager : MonoBehaviourPun
             default:
                 break;
         }
+        print(this.debug("result check", new
+        {
+            result
+        }));
         if (result)
         {
             if (register is CardBase cardBase)
