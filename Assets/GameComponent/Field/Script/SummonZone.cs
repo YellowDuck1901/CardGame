@@ -65,6 +65,11 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                         FightZone fightZone = matchManager.bluePlayer.fightZones.Single(a => a.photonView.ViewID.Equals(args.fightZoneID));
                         MonsterCard monsterCard = fightZone.monsterCard;
                         monsterCard.MoveToSummonZone(fightZone, this);
+                        print(this.debug("MOVE_SUMMONZONE", new
+                        {
+                            fightZone,
+                            monsterCard
+                        }));
                     }
                     else if (args.playerSide.Equals(K_Player.K_PlayerSide.Red))
                     {

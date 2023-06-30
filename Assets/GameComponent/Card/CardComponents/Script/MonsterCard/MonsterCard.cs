@@ -313,7 +313,19 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 
     public override Rarity RarityCard { get; set; }
     public override RegionCard RegionCard { get; set; }
-    public bool IsDominating { get; set; }
+    [SerializeField]
+    private bool _IsDominating;
+    public bool IsDominating
+    {
+        get
+        {
+            return _IsDominating;
+        }
+        set
+        {
+            _IsDominating = value;
+        }
+    }
     public bool IsBlockAttack { get; set; }
     public bool IsBlockDefend { get; set; }
 
@@ -559,10 +571,13 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 
     public void attack(MonsterCard opponentCard)
     {
-        opponentCard.Hp -= this.Attack;
+       
         print(Hp);
         if (IsDominating && CardPlayer.tokken == EnumDefine.GameTokken.Attack)
         {
+            print(this.debug("Attack with IsDominating", new {
+               card = this.ToString()
+            }));
             if (Attack > opponentCard.Hp)
             {
                 var offset = Attack - opponentCard.Hp;
@@ -570,6 +585,8 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 
             }
         }
+        opponentCard.Hp -= this.Attack;
+        print(this.debug($"Attact {this} -> {opponentCard}"));
     }
 
     public override void Play(MatchManager matchManager)
@@ -782,7 +799,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 this.transform.Rotate(new Vector3(180f, 0f, 0f));
 
             }
-        }
+        }                                               
         else
         {
             if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))

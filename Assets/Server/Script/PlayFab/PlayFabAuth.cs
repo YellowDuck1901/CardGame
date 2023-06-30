@@ -34,12 +34,13 @@ public class PlayFabAuth : MonoBehaviour
     //public Button loginButton;
     //public Button registerButton;
     //public Button Recovery;
-
+    private bool isAuthented = false;
     [Space(10f)]
     public MPManager mPManager;
 
     private void Awake()
     {
+        Application.wantsToQuit += wait;
         DontDestroyOnLoad(gameObject);
     }
 
@@ -551,6 +552,7 @@ public class PlayFabAuth : MonoBehaviour
 
                 //connect
                 mPManager.ConnectToMaster();
+                isAuthented=true;
             }
             else
             {
@@ -565,6 +567,7 @@ public class PlayFabAuth : MonoBehaviour
 
                     //connect
                     mPManager.ConnectToMaster();
+                    isAuthented = true;
                 }
                 else
                 {
@@ -585,6 +588,16 @@ public class PlayFabAuth : MonoBehaviour
     }
 
 
+    bool wait()
+    {
+        print("wait");
+        if (isAuthented)
+        {
+            StartCoroutine(SetUserData("DeviceUniqueIdentifier", "Notyet"));
+            print("SetUserData");
+        }
+        return true;
+    }
 
 
 }
