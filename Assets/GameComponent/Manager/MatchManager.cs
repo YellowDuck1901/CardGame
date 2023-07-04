@@ -43,7 +43,33 @@ public class MatchManager : MonoBehaviourPunCallbacks
     public CardPlayer redPlayer;
     public CardPlayer bluePlayer;
 
-    public CardPlayer localPlayer;
+    private CardPlayer _LocalPlayer;
+    private CardPlayer _OppnentPlayer;
+
+    public CardPlayer LocalPlayer
+    {
+        get
+        {
+            return _LocalPlayer;
+        }
+        set
+        {
+            _LocalPlayer = value;
+        }
+    }
+    public CardPlayer OppnentPlayer
+    {
+        get
+        {
+            if (_OppnentPlayer != null)
+            {
+                return _OppnentPlayer;
+            }
+            _OppnentPlayer = LocalPlayer == redPlayer ? bluePlayer : redPlayer;
+            return _OppnentPlayer;
+        }
+    }
+
     private CardPlayer currentInTurnPlayer;
 
     public Dictionary<int, List<string>> AttributeGained = new();
@@ -216,11 +242,11 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
         if (localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
         {
-            localPlayer = PhotonNetwork.Instantiate("CardPlayer", positionBlue, Quaternion.Euler(rotationBlue)).GetComponent<CardPlayer>();
+            LocalPlayer = PhotonNetwork.Instantiate("CardPlayer", positionBlue, Quaternion.Euler(rotationBlue)).GetComponent<CardPlayer>();
         }
         else if (localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
         {
-            localPlayer = PhotonNetwork.Instantiate("CardPlayer", positionRed, Quaternion.Euler(rotationRed)).GetComponent<CardPlayer>();
+            LocalPlayer = PhotonNetwork.Instantiate("CardPlayer", positionRed, Quaternion.Euler(rotationRed)).GetComponent<CardPlayer>();
         }
         yield return null;
     }
@@ -842,7 +868,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
                                 break;
                             case CardPosition.InGraveyard:
                                 break;
-                            case CardPosition.All:
+                            case CardPosition.Any:
                                 break;
                             case CardPosition.InTriggerSpellField:
                                 break;
@@ -1005,7 +1031,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
     public void AttackEvent()
     {
         print("OnclickAttack");
-        if (localPlayer.tokken == GameTokken.Attack)
+        if (LocalPlayer.tokken == GameTokken.Attack)
         {
             object[] datas = new object[] { localPlayerSide };
             RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
@@ -1015,8 +1041,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
         {
             print(this.debug("You can not attack", new
             {
-                tokken = Enum.GetName(typeof(GameTokken), localPlayer.tokken),
-                NumberMonsterInAttackZone = localPlayer.fightZones.Where(zone => zone.monsterCard != null)
+                tokken = Enum.GetName(typeof(GameTokken), LocalPlayer.tokken),
+                NumberMonsterInAttackZone = LocalPlayer.fightZones.Where(zone => zone.monsterCard != null)
             })); ;
         }
         //code raise event
@@ -1058,7 +1084,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
          * when attack Event have been processed 
          * set denfense Event to local player
          */
-        if (localPlayer.tokken == GameTokken.Defend)
+        if (LocalPlayer.tokken == GameTokken.Defend)
         {
             /*
              * Change the skip button to defense button
@@ -1113,7 +1139,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
         {
             islocalPlayerSideInAttack = localPlayerSide.Equals(turnPresent),
             turnPresent,
-            tokken = Enum.GetName(typeof(GameTokken), localPlayer.tokken)
+            tokken = Enum.GetName(typeof(GameTokken), LocalPlayer.tokken)
         }));
         ActionInTurn = PlayerAction.SwitchTurn;
     }
@@ -1122,7 +1148,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
     #region SKIP_TURN Event - Action
     public void SkipTurnEvent()
     {
-        print(this.debug($"{localPlayer.side} click skip turn"));
+        print(this.debug($"{LocalPlayer.side} click skip turn"));
         object[] datas = new object[] { localPlayerSide };
         RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
         PhotonNetwork.RaiseEvent((byte)RaiseEvent.SKIP_TURN, datas, raiseEventOptions, SendOptions.SendUnreliable);
@@ -1270,10 +1296,10 @@ public class MatchManager : MonoBehaviourPunCallbacks
             localPlayerSide
         }));
         //UI
-        if (localPlayer.tokken == GameTokken.Attack)
-            UIMatchManager.instance.RightAttack = $"{localPlayer.side} Your Attack";
+        if (LocalPlayer.tokken == GameTokken.Attack)
+            UIMatchManager.instance.RightAttack = $"{LocalPlayer.side} Your Attack";
         else
-            UIMatchManager.instance.RightAttack = $"{localPlayer.side} Your Defense";
+            UIMatchManager.instance.RightAttack = $"{LocalPlayer.side} Your Defense";
 
         //if (localPlayerSide.Equals(K_PlayerSide.Blue))
         //{

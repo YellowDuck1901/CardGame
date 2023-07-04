@@ -29,7 +29,55 @@ MonoBehaviour:
   <IsDominating>k__BackingField: 0
   <IsBlockAttack>k__BackingField: 0
   <IsBlockDefend>k__BackingField: 0
-  CardEffect: []
+  CardEffects:
+  - rid: 1073282838587768874
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 1073282838587768874
+      type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Actions:
+        - rid: 1073282838587768875
+    - rid: 1073282838587768875
+      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        selectTargets:
+        - target:
+            rid: 1073282838587768876
+          Effects:
+          - rid: 1073282838587768879
+    - rid: 1073282838587768876
+      type: {class: CardTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget,
+        asm: Assembly-CSharp}
+      data:
+        owner: 1
+        cardPosition: 4
+        Rarity: 0
+        region: 0
+        CardType:
+          rid: 1073282838587768877
+        match: {fileID: 0}
+    - rid: 1073282838587768877
+      type: {class: CardTarget/TargetCardType/TargetCardMonster, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget,
+        asm: Assembly-CSharp}
+      data:
+        monsterOptions:
+        - rid: 1073282838587768878
+    - rid: 1073282838587768878
+      type: {class: CardTarget/TargetCardType/TargetCardMonster/TargetCardMonsterOption/TargetCardMonsterOptAttribute,
+        ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget, asm: Assembly-CSharp}
+      data:
+        attributes:
+          _IsCharming: 1
+          _IsTreating: 0
+          _IsDominating: 0
+          _IsBlockAttack: 0
+          _IsBlockDefend: 0
+    - rid: 1073282838587768879
+      type: {class: Link, ns: Assets.GameComponent.Card.Logic.Effect.Link, asm: Assembly-CSharp}
+      data:
+        pitch: []

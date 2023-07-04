@@ -1,3 +1,4 @@
+using Assets.GameComponent.Manager.IManager;
 using Photon.Pun;
 using PlayFab.ServerModels;
 using System;
@@ -11,7 +12,7 @@ using UnityEngine;
 using static EnumDefine;
 using static MatchManager;
 
-public class CardPlayer : MonoBehaviourPun, IPunObservable
+public class CardPlayer : MonoBehaviourPun, IPunObservable, ISelectManagerTarget
 {
     public Hand hand;
     public PlayerCamera camera;
@@ -27,6 +28,20 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable
     public PlayerAction playerAction;
     public bool isSkipTurn { get; set; } = default!;
     public bool isAttackAvaliable { get; set; } = default!;
+    public bool _IsSelectAble;
+    public bool IsSelectAble { get => _IsSelectAble; set => _IsSelectAble = value; }
+    public bool _IsSelected;
+    public bool IsSelected
+    {
+        get => _IsSelected; set
+        {
+            _IsSelected = value;
+            if (value)
+            {
+                this.PostEvent(EventID.OnObjectSelected, this);
+            }
+        }
+    }
 
     public MatchManager matchManager;
 

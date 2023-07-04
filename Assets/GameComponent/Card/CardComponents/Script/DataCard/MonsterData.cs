@@ -60,5 +60,5 @@ public class MonsterData : ScriptableObject, IMonsterData, IEffectAttributes
 
     [SerializeReference]
     [SRLogicCard(typeof(AbstractCondition))]
-    public AbstractCondition[] CardEffect;
+    public AbstractCondition[] CardEffects;
 }

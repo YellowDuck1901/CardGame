@@ -1,4 +1,8 @@
 ﻿using Assets.GameComponent.Card.Logic;
+using Assets.GameComponent.Card.Logic.TargetObject.Target;
+using Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget;
+using Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget;
+using SerializeReferenceEditor;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -6,6 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Assets.GameComponent.Card.LogicCard
 {
@@ -13,15 +18,56 @@ namespace Assets.GameComponent.Card.LogicCard
     public abstract class AbstractEffect : AbstractData
     {
         [Header("Pitch")]
+        [Tooltip("Times for effect be run")]
+        [UnityEngine.InspectorName("Pitch (Sum)")]
         public EffectPitch[] pitch = null;
 
         [Serializable]
         public class EffectPitch
         {
-            public CardOwner owner;
-            public CardPosition position;
-            public RegionCard regionCard;
-            public CardType cardType;
+            [SerializeReference]
+            [SRLogicCard(typeof(PitchType))]
+            public PitchType pitchType = null;
+
+            public abstract class PitchType
+            {
+                public abstract int GetPitch(MatchManager instance);
+                [SRName("Pitch/Pitch with value")]
+                public class PitchValue : PitchType
+                {
+                    public override int GetPitch(MatchManager instance)
+                    {
+                        throw new NotImplementedException();
+                    }
+                }
+                [SRName("Pitch/Pitch with number count")]
+                public class PitchCount : PitchType
+                {
+                    [SerializeReference]
+                    [SRLogicCard(typeof(CardTarget), typeof(PlayerTarget))]
+                    public AbstractTarget target = null;
+                    public override int GetPitch(MatchManager instance)
+                    {
+                        if (target is CardTarget cardTarget)
+                        {
+                            return cardTarget.Execute(instance).Count;
+                        }
+                        else if (target is PlayerTarget playerTarget)
+                        {
+                            return playerTarget.Execute(instance).Count;
+                        }
+                        else
+                        {
+                            Debug.Log(this.debug("Dose not find out this target", new
+                            {
+                                target.GetType().Name
+                            }));
+                        };
+                        return 0;
+                    }
+                }
+            }
+
         }
 
         public abstract void RevokeEffect(object register, MatchManager match);

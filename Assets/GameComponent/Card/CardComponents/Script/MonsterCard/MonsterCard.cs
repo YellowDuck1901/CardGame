@@ -166,7 +166,10 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get => _isSelected; set
         {
             _isSelected = value;
-            this.PostEvent(EventID.OnObjectSelected, this);
+            if (value)
+            {
+                this.PostEvent(EventID.OnObjectSelected, this);
+            }
             //onSelectChange?.Invoke(value);
         }
     }
@@ -434,9 +437,9 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         //this.Avartar = _baseMonsterData.Avartar;
         //this.IsCharming = _baseMonsterData.IsCharming;
         //this.isTreating = _baseMonsterData.IsTreating;
-        if (_baseMonsterData.CardEffect != null)
+        if (_baseMonsterData.CardEffects != null)
         {
-            this.LogicCard = _baseMonsterData.CardEffect;
+            this.LogicCard = _baseMonsterData.CardEffects;
             for (int i = 0; i < this.LogicCard.Length; i++)
             {
                 EffectManager.Instance.EffectRegistor(this.LogicCard[i], this);
@@ -571,12 +574,13 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 
     public void attack(MonsterCard opponentCard)
     {
-       
+
         print(Hp);
         if (IsDominating && CardPlayer.tokken == EnumDefine.GameTokken.Attack)
         {
-            print(this.debug("Attack with IsDominating", new {
-               card = this.ToString()
+            print(this.debug("Attack with IsDominating", new
+            {
+                card = this.ToString()
             }));
             if (Attack > opponentCard.Hp)
             {
@@ -799,7 +803,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 this.transform.Rotate(new Vector3(180f, 0f, 0f));
 
             }
-        }                                               
+        }
         else
         {
             if (MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))

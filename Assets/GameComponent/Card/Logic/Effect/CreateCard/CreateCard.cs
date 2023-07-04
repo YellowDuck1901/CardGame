@@ -69,11 +69,11 @@ namespace Assets.GameComponent.Card.Logic.Effect.CreateCard
             switch (owner)
             {
                 case global::CardOwner.You:
-                    CardOwner = MatchManager.instance.localPlayer;
+                    CardOwner = MatchManager.instance.LocalPlayer;
                     break;
 
                 case global::CardOwner.Opponent:
-                    CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
+                    CardOwner = MatchManager.instance.LocalPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
                     break;
             }
             Debug.Log(MatchManager.instance.debug("Card Owner", new { CardOwner.side }));

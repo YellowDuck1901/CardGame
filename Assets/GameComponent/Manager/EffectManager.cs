@@ -28,7 +28,7 @@ using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
-using static Assets.GameComponent.Card.Logic.TargetObject.Select.SelectTargetPlayer;
+//using static Assets.GameComponent.Card.Logic.TargetObject.Select.SelectTargetPlayer;
 //using static Assets.GameComponent.Card.Logic.TargetObject.SelectTargetObject;
 using static K_Player;
 using static UnityEngine.Rendering.DebugUI;
@@ -37,14 +37,25 @@ using Assets.GameComponent.Card.Logic.Have;
 using UnityEngine.Rendering.VirtualTexturing;
 using Assets.GameComponent.Card.Logic.Effect.CreateCard;
 using Assets.GameComponent.Card.Logic.ConditionTrigger.CardStatus;
+using Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget;
 using static EventGameHandler;
-using static Assets.GameComponent.Card.Logic.Have.Have.AbstractHaveTargetData;
+//using static Assets.GameComponent.Card.Logic.Have.Have.AbstractHaveTargetData;
 using System.Diagnostics.Eventing.Reader;
-using static Assets.GameComponent.Card.Logic.Have.Have.AbstractHaveTargetData.HavePlayerTarget.AbstractHavePlayerTargetData;
-using static Assets.GameComponent.Card.Logic.Have.Have.AbstractHaveTargetData.HavePlayerTarget.AbstractHavePlayerTargetData.HavePlayerTargetValue.HavePlayerTargetValueData;
-using static Assets.GameComponent.Card.Logic.Have.Have.AbstractHaveTargetData.HaveCardTarget.AbstractHaveCardTargetData;
-using static Assets.GameComponent.Card.Logic.Have.Have.AbstractHaveTargetData.HaveCardTarget.AbstractHaveCardTargetData.HaveCardTargetValue.HaveCardTargetValueData;
+//using static Assets.GameComponent.Card.Logic.Have.Have.AbstractHaveTargetData.HavePlayerTarget.AbstractHavePlayerTargetData;
+//using static Assets.GameComponent.Card.Logic.Have.Have.AbstractHaveTargetData.HavePlayerTarget.AbstractHavePlayerTargetData.HavePlayerTargetValue.HavePlayerTargetValueData;
+//using static Assets.GameComponent.Card.Logic.Have.Have.AbstractHaveTargetData.HaveCardTarget.AbstractHaveCardTargetData;
+//using static Assets.GameComponent.Card.Logic.Have.Have.AbstractHaveTargetData.HaveCardTarget.AbstractHaveCardTargetData.HaveCardTargetValue.HaveCardTargetValueData;
 using Assets.GameComponent.Card.Logic.Effect.Store;
+using Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget;
+using Assets.GameComponent.Manager.IManager;
+using Assets.GameComponent.Card.Logic.TargetObject.Target.AnyTarget;
+using Assets.GameComponent.Card.Logic.TargetObject.Target.SelfTarget;
+using Photon.Pun.Demo.PunBasics;
+using Assets.GameComponent.Card.Logic.TargetObject.Target;
+using Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Multi;
+using static Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Multi.SelectMulti.MultiTargetType;
+using static UnityEngine.UI.GridLayoutGroup;
+using Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self;
 
 public class EffectManager : MonoBehaviourPun
 {
@@ -83,7 +94,7 @@ public class EffectManager : MonoBehaviourPun
 
     private void Start()
     {
-        this.RegisterListener(EventID.OnEndRound, param => StartCoroutine(OnEndRound(param as MatchManager)));
+        this.RegisterListener(EventID.OnEndRound, param => StartCoroutine(ExecuteOnEndRound(param as MatchManager)));
         this.RegisterListener(EventID.OnCardDamaged, param => StartCoroutine(OnCardDamaged(param as MonsterCard)));
 
         this.RegisterListener(EventID.OnGainedAttribute, AttributeName => OnGainedAttribute(AttributeName as string));
@@ -92,12 +103,12 @@ public class EffectManager : MonoBehaviourPun
 
     private IEnumerator OnCardDamaged(MonsterCard monsterCard)
     {
-        Debug.Log("OnCardDamaged");
-        if (isObjectRegised(typeof(CardDamaged).Name, monsterCard, out var abstractData))
-        {
-            var Actions = abstractData.Action;
-            yield return StartCoroutine(ExcuteAction(monsterCard, Actions));
-        }
+        //Debug.Log("OnCardDamaged");
+        //if (isObjectRegised(typeof(CardDamaged).Name, monsterCard, out var abstractData))
+        //{
+        //    var Actions = abstractData.Action;
+        //    yield return StartCoroutine(ExcuteAction(monsterCard, Actions));
+        //}
         //print(string.Join(", ", ObjectRegisteds.Keys));
         //if (ObjectRegisteds.ContainsKey(nameof(CardDamaged)))
         //{
@@ -110,10 +121,11 @@ public class EffectManager : MonoBehaviourPun
         //        var Actions = abstractData.Action;
         //        yield return StartCoroutine(ExcuteAction(register, Actions));
         //    }
-        else
-        {
-            print(this.debug("No register for OnCardDamaged "));
-        }
+        //else
+        //{
+        //    print(this.debug("No register for OnCardDamaged "));
+        //}
+        yield return null;
     }
 
     private void OnGainedAttribute(string attributeName)
@@ -124,7 +136,7 @@ public class EffectManager : MonoBehaviourPun
         }
     }
 
-    private IEnumerator OnEndRound(MatchManager matchManager)
+    private IEnumerator ExecuteOnEndRound(MatchManager matchManager)
     {
         Debug.Log("da vao OnEndRound");
         print(string.Join(", ", ObjectRegisteds.Keys));
@@ -136,14 +148,15 @@ public class EffectManager : MonoBehaviourPun
             {
                 Debug.Log("da vao OnEndRound 1");
                 (var abstractData, var register) = RegisterEndRound;
-                var Actions = abstractData.Action;
-                yield return StartCoroutine(ExcuteAction(register, Actions));
+                var Actions = abstractData.Actions;
+                yield return StartCoroutine(ExcuteActions(register, Actions));
             }
         }
         else
         {
             print(this.debug("No register for end "));
         }
+        yield return null;
     }
 
     private void NetworkingClient_EventReceived(EventData obj)
@@ -156,7 +169,7 @@ public class EffectManager : MonoBehaviourPun
                     // abstractEffect, selectTarget, targetType, targetID
                     var senderPlayerSide = args.senderPlayerSide as string;
                     var effect = args.abstractEffect as AbstractEffect;
-                    var selectTarget = args.selectTarget as AbstractSelectTargetObject;
+                    var selectTarget = args.selectTarget as AbstractTarget;
                     var targetType = args.targetType as string;
                     var targetID = (int)args.targetID;
 
@@ -172,17 +185,17 @@ public class EffectManager : MonoBehaviourPun
                      * in the localside of sender: target is "You"
                      * in ther opponent' localside of sender: target must be "Opponent" because "You" inside the reciver mean "Opponent"
                      */
-                    if (string.Compare(MatchManager.instance.localPlayer.side, senderPlayerSide, true) != 0)
+                    if (string.Compare(MatchManager.instance.LocalPlayer.side, senderPlayerSide, true) != 0)
                     {
                         if (selectTarget != null)
                         {
-                            if (selectTarget is SelectTargetPlayer selectPlayer)
+                            if (selectTarget is PlayerTarget selectPlayer)
                             {
-                                selectPlayer.SelectTarget = selectPlayer.SelectTarget == PlayerTarget.You ? PlayerTarget.Opponent : PlayerTarget.You;
+                                selectPlayer.side = selectPlayer.side == PlayerTarget.TargetPlayerSide.You ? PlayerTarget.TargetPlayerSide.Opponent : PlayerTarget.TargetPlayerSide.You;
                             }
-                            else if (selectTarget is SelectTargetCard selectCard)
+                            else if (selectTarget is CardTarget selectCard)
                             {
-                                selectCard.owner = selectCard.owner == CardOwner.You ? CardOwner.Opponent : CardOwner.You;
+                                selectCard.owner = selectCard.owner == TargetCardOwner.You ? TargetCardOwner.Opponent : TargetCardOwner.You;
                             }
                             if (effect is CreateCard createCard)
                             {
@@ -203,94 +216,14 @@ public class EffectManager : MonoBehaviourPun
                 break;
 
         };
-        //if ((RaiseEvent)obj.Code == RaiseEvent.EFFECT_EXCUTE)
-        //{
-        //    // abstractEffect, selectTarget, targetType, targetID
-        //    var senderPlayerSide = args.senderPlayerSide as string;
-        //    var effect = args.abstractEffect as AbstractEffect;
-        //    var selectTarget = args.selectTarget as AbstractSelectTargetObject;
-        //    var targetType = args.targetType as string;
-        //    var targetID = (int)args.targetID;
-
-        //    print(this.debug("Effect async Execute", new
-        //    {
-        //        effect,
-        //        selectTarget,
-        //        targetType,
-        //        targetID
-        //    }));
-        //    /*
-        //     * the target player be equal is "You" then:
-        //     * in the localside of sender: target is "You"
-        //     * in ther opponent' localside of sender: target must be "Opponent" because "You" inside the reciver mean "Opponent"
-        //     */
-        //    if (string.Compare(MatchManager.instance.localPlayer.side, senderPlayerSide, true) != 0)
-        //    {
-        //        if (selectTarget != null)
-        //        {
-        //            if (selectTarget is SelectTargetPlayer selectPlayer)
-        //            {
-        //                selectPlayer.SelectTarget = selectPlayer.SelectTarget == PlayerTarget.You ? PlayerTarget.Opponent : PlayerTarget.You;
-        //            }
-        //            else if (selectTarget is SelectTargetCard selectCard)
-        //            {
-        //                selectCard.owner = selectCard.owner == CardOwner.You ? CardOwner.Opponent : CardOwner.You;
-        //            }
-        //        }
-        //    }
-
-        //    StartCoroutine(EffectAction(effect, selectTarget, targetType, targetID));
-        //}
-        //if ((RaiseEvent)obj.Code == RaiseEvent.EFFECT_UPDATE_STATUS)
-        //{
-        //    print(this.debug("update effect status", new
-        //    {
-        //        status = Enum.GetName(typeof(EffectStatus), args.status)
-        //    }));
-        //    this.status = args.status;
-        //}
     }
-    private CardBase GetTargetCard(SelectTargetCard selectCard, int targetPhotonID)
+    private CardBase GetTargetCard(CardTarget selectCard, int targetPhotonID)
     {
-        CardBase CardTarget = null;
-        CardPlayer CardOwner = null;
-        switch (selectCard.owner)
-        {
-            case global::CardOwner.You:
-                CardOwner = MatchManager.instance.localPlayer;
-                break;
-
-            case global::CardOwner.Opponent:
-                CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
-                break;
-        }
-
-        if (CardOwner != null)
-        {
-            switch (selectCard.cardPosition)
-            {
-                case CardPosition.InDeck:
-                    //CardTarget = CardOwner.deck._cards.Where(monsterCard => monsterCard != null && monsterCard.photonView.ViewID == targetPhotonID).FirstOrDefault();
-                    CardTarget = CardOwner.deck.PeekWithPhoton(targetPhotonID);
-                    break;
-                case CardPosition.InGraveyard:
-                    //TODO: get card from Graveyard
-                    break;
-                case CardPosition.InHand:
-                    CardTarget = CardOwner.hand._cards.Where(monsterCard => monsterCard != null && monsterCard.photonView.ViewID == targetPhotonID).FirstOrDefault();
-                    break;
-                case CardPosition.InFightField:
-                    CardTarget = CardOwner.fightZones.Where(zone => zone.monsterCard != null && zone.monsterCard.photonView.ViewID == targetPhotonID).Select(zone => zone.monsterCard).FirstOrDefault();
-                    break;
-                case CardPosition.InSummonField:
-                    CardTarget = CardOwner.summonZones.Where(zone => zone.monsterCard != null && zone.monsterCard.photonView.ViewID == targetPhotonID).Select(zone => zone.monsterCard).FirstOrDefault();
-                    break;
-                default: print(this.debug("not found card position")); break;
-            }
-        }
-        return CardTarget;
+        var cards = selectCard.Execute(MatchManager.instance);
+        var target = cards.FirstOrDefault(card => card.photonView.ViewID == targetPhotonID);
+        return target;
     }
-    private IEnumerator EffectAction(AbstractEffect effect, AbstractSelectTargetObject selectTargetObject, string TargetType, int targetPhotonID)
+    private IEnumerator EffectAction(AbstractEffect effect, AbstractTarget targetAbs, string TargetType, int targetPhotonID)
     {
 
         if (effect != null)
@@ -300,24 +233,24 @@ public class EffectManager : MonoBehaviourPun
              */
             if (effect is BuffStats buffstarts)
             {
-                yield return BuffStats(buffstarts, GetTargetCard(selectTargetObject as SelectTargetCard, targetPhotonID) as MonsterCard);
+                yield return BuffStats(buffstarts, GetTargetCard(targetAbs as CardTarget, targetPhotonID) as MonsterCard);
             }
             else if (effect is Dame dame)
             {
-                yield return Dame(dame, GetTargetObject(selectTargetObject, targetPhotonID));
+                yield return Dame(dame, GetTargetObject(targetAbs, targetPhotonID));
 
             }
             else if (effect is Gain gain)
             {
-                yield return Gain(gain, GetTargetObject(selectTargetObject, targetPhotonID));
+                yield return Gain(gain, GetTargetObject(targetAbs, targetPhotonID));
             }
             else if (effect is Heal heal)
             {
-                yield return Heal(heal, GetTargetObject(selectTargetObject, targetPhotonID));
+                yield return Heal(heal, GetTargetObject(targetAbs, targetPhotonID));
             }
             else if (effect is DestroyObject destroy)
             {
-                yield return DestroyObject(destroy, GetTargetObject(selectTargetObject, targetPhotonID));
+                yield return DestroyObject(destroy, GetTargetObject(targetAbs, targetPhotonID));
             }
             //else if (effect is CreateCard createCard)
             //{
@@ -335,33 +268,33 @@ public class EffectManager : MonoBehaviourPun
         yield return null;
     }
 
-    private object GetTargetObject(AbstractSelectTargetObject selectTargetObject, int targetPhotonID)
+    private object GetTargetObject(AbstractTarget selectTargetObject, int targetPhotonID)
     {
         object target = null;
-        if (selectTargetObject is SelectTargetCard selectTargetCard)
+        if (selectTargetObject is CardTarget selectTargetCard)
         {
             target = GetTargetCard(selectTargetCard, targetPhotonID);
         }
-        else if (selectTargetObject is SelectTargetPlayer selectTargetPlayer)
+        else if (selectTargetObject is PlayerTarget selectTargetPlayer)
         {
             target = GetTargetPlayer(selectTargetPlayer);
         }
         return target;
     }
 
-    private CardPlayer GetTargetPlayer(SelectTargetPlayer selectTargetPlayer)
+    private CardPlayer GetTargetPlayer(PlayerTarget selectTargetPlayer)
     {
-        if (selectTargetPlayer.SelectTarget == PlayerTarget.You)
-            return MatchManager.instance.localPlayer;
-        else if (selectTargetPlayer.SelectTarget == PlayerTarget.Opponent)
+        if (selectTargetPlayer.side == PlayerTarget.TargetPlayerSide.You)
+            return MatchManager.instance.LocalPlayer;
+        else if (selectTargetPlayer.side == PlayerTarget.TargetPlayerSide.Opponent)
         {
-            return MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
+            return MatchManager.instance.OppnentPlayer;
         }
         else
         {
             print(this.debug("Can not find value of target Player", new
             {
-                target = selectTargetPlayer.SelectTarget.ToString()
+                target = selectTargetPlayer.ToString()
             }));
         }
         return null;
@@ -398,15 +331,15 @@ public class EffectManager : MonoBehaviourPun
                  * then excute action and effect
                  * else wait until all effect have been run from the owner
                  */
-                if (cardBase.CardPlayer == MatchManager.instance.localPlayer)
+                if (cardBase.CardPlayer == MatchManager.instance.LocalPlayer)
                 {
-                    var Actions = abstractData.Action; //get all action in after summon event
+                    var Actions = abstractData.Actions; //get all action in after summon event
                     print(this.debug("Object registed", new
                     {
                         NumberAction = Actions.Count,
                     }));
 
-                    yield return StartCoroutine(ExcuteAction(register, Actions)); //excute all action
+                    yield return StartCoroutine(ExcuteActions(register, Actions)); //excute all action
                 }
                 else
                 {
@@ -459,6 +392,7 @@ public class EffectManager : MonoBehaviourPun
             name = typeof(AfterSummon).Name,
             register = register.ToString()
         }));
+
         /*
          * if the register have been regis for event after summon excute effect
          * else (not regist) do not any thing
@@ -474,17 +408,17 @@ public class EffectManager : MonoBehaviourPun
                   * then excute action and effect
                   * else wait until all effect have been run from the owner
                   */
-                if (cardBase.CardPlayer == MatchManager.instance.localPlayer)
+                if (cardBase.CardPlayer == MatchManager.instance.LocalPlayer)
                 {
                     print(this.debug("player is the owner of card registed for after summon"));
 
-                    var Actions = abstractData.Action; //get all action in after summon event
+                    var Actions = abstractData.Actions; //get all action in after summon event
                     print(this.debug("Object registed", new
                     {
                         NumberAction = Actions.Count,
                     }));
 
-                    yield return StartCoroutine(ExcuteAction(register, Actions)); //excute all action
+                    yield return StartCoroutine(ExcuteActions(register, Actions)); //excute all action
                 }
                 else
                 {
@@ -504,25 +438,25 @@ public class EffectManager : MonoBehaviourPun
 
 
 
-    private IEnumerator ExcuteAction(object register, List<AbstractData> Actions)
+    private IEnumerator ExcuteActions(object register, List<AbstractAction> Actions)
     {
         foreach (var action in Actions)
         {
-            if (action is SelectTarget selectAction) //get each action and execute it, here is select card
+            if (action is SelectTarget selectTarget) //get each action and execute it, here is select card
             {
-
+                //TODO: fix
                 print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
-                yield return StartCoroutine(ActionSelectTarget(register, selectAction));
+                yield return StartCoroutine(ActionSelectTarget(register, selectTarget));
             }
-            else if (action is AllMonsterCardInYourField autoSelectInYourField)
+            else if (action is SelectMulti multiSelect)
             {
                 print(this.debug("is SelectCardAction Action", new { actionName = action.GetType().Name }));
-                yield return StartCoroutine(ActionSelectTarget(register, autoSelectInYourField));
+                yield return StartCoroutine(ActionSelectTarget(register, multiSelect));
             }
-            else if (action is SelfTarget self)
+            else if (action is SelectSelf self)
             {
                 print(this.debug("Self target Action", new { actionName = action.GetType().Name, register }));
-                yield return StartCoroutine(ActionSelf(register, self));
+                yield return StartCoroutine(ActionSelectTarget(register, self));
             }
             else if (action is SelectStrongest strongest)
             {
@@ -554,123 +488,112 @@ public class EffectManager : MonoBehaviourPun
         }
     }
 
+    private IEnumerator ActionSelectTarget(object register, SelectSelf self)
+    {
+        if (register is CardBase card)
+        {
+
+            yield return StartCoroutine(ExecuteEffects(register, self.Effects, new CardTarget
+            {
+                cardPosition = (TargetCardPosition)card.Position,
+                owner = (TargetCardOwner)card.CardOwner,
+                Rarity = (TargetRarity)card.RarityCard,
+                region = (TargetRegionCard)card.RegionCard
+
+            }, card));
+        }
+        else
+        {
+            print(this.debug("Can not get cardbase"));
+        }
+    }
+
     public IEnumerator ActionHaveCondition(object register, Have have)
     {
         int number = 0;
-        if (have.target is HavePlayerTarget playerTarget)
+        print(this.debug());
+        bool isHave = false;
+        Action ExecuteEffectQ = () => { print(this.debug("Execute Effect")); };
+        if (have != null)
         {
-            CardPlayer player;
-            CardPlayer red = MatchManager.instance.redPlayer;
-            CardPlayer blue = MatchManager.instance.bluePlayer;
-
-            if (playerTarget.playerTarget == PlayerTarget.You)
+            if (have.target != null)
             {
-                player = MatchManager.instance.localPlayer;
+                if (have.target is PlayerTarget targetPlayer)
+                {
+                    var players = targetPlayer.Execute(MatchManager.instance);
+                    isHave = players.Count > 0;
+                    if (isHave)
+                    {
+                        yield return StartCoroutine(ExcuteActions(register, have.Actions));
+                    }
+                }
+                else if (have.target is CardTarget targetCard)
+                {
+                    var cards = targetCard.Execute(MatchManager.instance);
+                    isHave = cards.Count > 0;
+                    if (isHave)
+                    {
+                        yield return StartCoroutine(ExcuteActions(register, have.Actions));
+                    }
+                }
+                else
+                {
+                    print(this.debug("Can not find type target"));
+                }
             }
             else
             {
-                player = MatchManager.instance.localPlayer == red ? blue : red;
-            }
-
-            if (playerTarget.data is HavePlayerTargetValue values)
-            {
-                if (values.value is HavePlayerTargetValueHP hp)
-                {
-                    number = player.hp.Number;
-                }
+                print(this.debug("Target in have null"));
             }
         }
-        else if (have.target is HaveCardTarget cardTarget)
+        else
         {
-
-            CardOwner owner = cardTarget.owner;
-            CardPosition position = cardTarget.position;
-            CardType type = cardTarget.type;
-
-            print(this.debug("Have Card Target", new
+            print(this.debug("SelectTarget be null", new
             {
-                owner,
-                position,
-                type
+                register
             }));
-
-            List<CardBase> CardTargets = null;
-            CardPlayer CardOwner = null;
-            switch (owner)
-            {
-                case global::CardOwner.You:
-                    CardOwner = MatchManager.instance.localPlayer;
-                    break;
-
-                case global::CardOwner.Opponent:
-                    CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
-                    break;
-            }
-
-            print(this.debug("Card Owner is", new
-            {
-                CardOwner
-            }));
-
-            if (CardOwner != null)
-            {
-                switch (position)
-                {
-                    case CardPosition.InDeck:
-                        //CardTarget = CardOwner.deck._cards.Where(monsterCard => monsterCard != null && monsterCard.photonView.ViewID == targetPhotonID).FirstOrDefault();
-                        CardTargets = CardOwner.deck.GetAll();
-                        break;
-                    case CardPosition.InGraveyard:
-                        //TODO: get card from Graveyard
-                        break;
-                    case CardPosition.InHand:
-                        CardTargets = CardOwner.hand.GetAllCardInHand();
-                        break;
-                    case CardPosition.InFightField:
-                        CardTargets = CardOwner.fightZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
-                        break;
-                    case CardPosition.InSummonField:
-                        CardTargets = CardOwner.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
-                        break;
-                    default: print(this.debug("not found card position")); break;
-                }
-            }
-
-            print(this.debug("List card target", new
-            {
-                CardTargets.Count
-            }));
-
-            if (cardTarget.data is HaveCardTargetValue values)
-            {
-                if (values.value is HaveCardTargetValueHP hp)
-                {
-                    print(this.debug("Card HP"));
-                }
-                else if (values.value is HaveCardTargetValueATTACK attack)
-                {
-                    print(this.debug("Card ATTACK"));
-                }
-            }
-            else if (cardTarget.data is HaveCardTargetAttribute attr)
-            {
-
-                number = CardTargets.Where(card => compareCardEffectAttributes(card as IEffectAttributes, attr as IEffectAttributes)).Count();
-                print(this.debug("Card Attribute", new
-                {
-                    number
-                }));
-            }
         }
 
-        //if (have.SelectTargetObject is SelectTargetCard targetCard)
+        yield return null;
+        //if (have.target is HavePlayerTarget playerTarget)
         //{
-        //    var owner = targetCard.owner;
-        //    var position = targetCard.cardPosition;
-        //    var cardType = targetCard.cardType;
+        //    CardPlayer player;
+        //    CardPlayer red = MatchManager.instance.redPlayer;
+        //    CardPlayer blue = MatchManager.instance.bluePlayer;
 
+        //    if (playerTarget.playerTarget == PlayerTarget.You)
+        //    {
+        //        player = MatchManager.instance.localPlayer;
+        //    }
+        //    else
+        //    {
+        //        player = MatchManager.instance.localPlayer == red ? blue : red;
+        //    }
+
+        //    if (playerTarget.data is HavePlayerTargetValue values)
+        //    {
+        //        if (values.value is HavePlayerTargetValueHP hp)
+        //        {
+        //            number = player.hp.Number;
+        //        }
+        //    }
+        //}
+        //else if (have.target is HaveCardTarget cardTarget)
+        //{
+
+        //    CardOwner owner = cardTarget.owner;
+        //    CardPosition position = cardTarget.position;
+        //    CardType type = cardTarget.type;
+
+        //    print(this.debug("Have Card Target", new
+        //    {
+        //        owner,
+        //        position,
+        //        type
+        //    }));
+
+        //    List<CardBase> CardTargets = null;
         //    CardPlayer CardOwner = null;
-
         //    switch (owner)
         //    {
         //        case global::CardOwner.You:
@@ -682,91 +605,166 @@ public class EffectManager : MonoBehaviourPun
         //            break;
         //    }
 
-        //    List<CardBase> listcard = null;
+        //    print(this.debug("Card Owner is", new
+        //    {
+        //        CardOwner
+        //    }));
+
         //    if (CardOwner != null)
         //    {
-
         //        switch (position)
         //        {
         //            case CardPosition.InDeck:
-
+        //                //CardTarget = CardOwner.deck._cards.Where(monsterCard => monsterCard != null && monsterCard.photonView.ViewID == targetPhotonID).FirstOrDefault();
+        //                CardTargets = CardOwner.deck.GetAll();
         //                break;
         //            case CardPosition.InGraveyard:
         //                //TODO: get card from Graveyard
         //                break;
         //            case CardPosition.InHand:
+        //                CardTargets = CardOwner.hand.GetAllCardInHand();
         //                break;
         //            case CardPosition.InFightField:
+        //                CardTargets = CardOwner.fightZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
         //                break;
         //            case CardPosition.InSummonField:
-        //                listcard = CardOwner.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
+        //                CardTargets = CardOwner.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
         //                break;
         //            default: print(this.debug("not found card position")); break;
         //        }
         //    }
 
-        //    var countCard = listcard.Where(card => compareCardEffectAttributes(card as IEffectAttributes, targetCard as IEffectAttributes)).Count();
-        print(this.debug("Process check condition", new
-        {
-            have.compare,
-            respone = number,
-            request = have.number
-        }));
+        //    print(this.debug("List card target", new
+        //    {
+        //        CardTargets.Count
+        //    }));
 
-        bool result = false;
-        switch (have.compare)
-        {
-            case Have.compareType.more:
-                result = number > have.number;
+        //    if (cardTarget.data is HaveCardTargetValue values)
+        //    {
+        //        if (values.value is HaveCardTargetValueHP hp)
+        //        {
+        //            print(this.debug("Card HP"));
+        //        }
+        //        else if (values.value is HaveCardTargetValueATTACK attack)
+        //        {
+        //            print(this.debug("Card ATTACK"));
+        //        }
+        //    }
+        //    else if (cardTarget.data is HaveCardTargetAttribute attr)
+        //    {
 
-                break;
-            case Have.compareType.less:
-                result = number < have.number;
-
-                break;
-            case Have.compareType.equal:
-                result = number == have.number;
-
-                break;
-            case Have.compareType.moreEqual:
-                result = number >= have.number;
-                break;
-            case Have.compareType.lessEqual:
-                result = number <= have.number;
-
-                break;
-            default:
-                break;
-        }
-        print(this.debug("result check", new
-        {
-            result
-        }));
-        if (result)
-        {
-            if (register is CardBase cardBase)
-            {
-                print(this.debug("Action self", new
-                {
-                    cardBase
-                }));
-                yield return StartCoroutine(routine: ExecuteEffects(register, have.Effect, new SelectTargetCard
-                {
-                    cardPosition = cardBase.Position,
-                    cardType = cardBase.CardType,
-                    owner = CardOwner.You
-                }, cardBase));//excute effect
-            }
-        }
-        else
-        {
-            print(this.debug("not enough condition", new
-            {
-                result,
-                number
-            }));
-        }
+        //        number = CardTargets.Where(card => compareCardEffectAttributes(card as IEffectAttributes, attr as IEffectAttributes)).Count();
+        //        print(this.debug("Card Attribute", new
+        //        {
+        //            number
+        //        }));
+        //    }
         //}
+
+        ////if (have.SelectTargetObject is SelectTargetCard targetCard)
+        ////{
+        ////    var owner = targetCard.owner;
+        ////    var position = targetCard.cardPosition;
+        ////    var cardType = targetCard.cardType;
+
+        ////    CardPlayer CardOwner = null;
+
+        ////    switch (owner)
+        ////    {
+        ////        case global::CardOwner.You:
+        ////            CardOwner = MatchManager.instance.localPlayer;
+        ////            break;
+
+        ////        case global::CardOwner.Opponent:
+        ////            CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
+        ////            break;
+        ////    }
+
+        ////    List<CardBase> listcard = null;
+        ////    if (CardOwner != null)
+        ////    {
+
+        ////        switch (position)
+        ////        {
+        ////            case CardPosition.InDeck:
+
+        ////                break;
+        ////            case CardPosition.InGraveyard:
+        ////                //TODO: get card from Graveyard
+        ////                break;
+        ////            case CardPosition.InHand:
+        ////                break;
+        ////            case CardPosition.InFightField:
+        ////                break;
+        ////            case CardPosition.InSummonField:
+        ////                listcard = CardOwner.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
+        ////                break;
+        ////            default: print(this.debug("not found card position")); break;
+        ////        }
+        ////    }
+
+        ////    var countCard = listcard.Where(card => compareCardEffectAttributes(card as IEffectAttributes, targetCard as IEffectAttributes)).Count();
+        //print(this.debug("Process check condition", new
+        //{
+        //    have.compare,
+        //    respone = number,
+        //    request = have.number
+        //}));
+
+        //bool result = false;
+        //switch (have.compare)
+        //{
+        //    case Have.compareType.more:
+        //        result = number > have.number;
+
+        //        break;
+        //    case Have.compareType.less:
+        //        result = number < have.number;
+
+        //        break;
+        //    case Have.compareType.equal:
+        //        result = number == have.number;
+
+        //        break;
+        //    case Have.compareType.moreEqual:
+        //        result = number >= have.number;
+        //        break;
+        //    case Have.compareType.lessEqual:
+        //        result = number <= have.number;
+
+        //        break;
+        //    default:
+        //        break;
+        //}
+        //print(this.debug("result check", new
+        //{
+        //    result
+        //}));
+        //if (result)
+        //{
+        //    if (register is CardBase cardBase)
+        //    {
+        //        print(this.debug("Action self", new
+        //        {
+        //            cardBase
+        //        }));
+        //        yield return StartCoroutine(routine: ExecuteEffects(register, have.Effect, new SelectTargetCard
+        //        {
+        //            cardPosition = cardBase.Position,
+        //            cardType = cardBase.CardType,
+        //            owner = CardOwner.You
+        //        }, cardBase));//excute effect
+        //    }
+        //}
+        //else
+        //{
+        //    print(this.debug("not enough condition", new
+        //    {
+        //        result,
+        //        number
+        //    }));
+        //}
+        ////}
         yield return null;
     }
 
@@ -799,36 +797,18 @@ public class EffectManager : MonoBehaviourPun
         {
             if (registerLocalEvent.EventID == EventID.OnEndRound)
             {
-                List<AbstractData> abstractDatas = new List<AbstractData>();
-                abstractDatas.Add(new SelfTarget { Effect = registerLocalEvent.Effect });
-                var abstracCondition = new End { Action = abstractDatas };
+                List<AbstractAction> abstractDatas = new List<AbstractAction>();
+                abstractDatas.Add(new SelectSelf { Effects = registerLocalEvent.Effect });
+                var abstracCondition = new End { Actions = abstractDatas };
                 EffectRegistor(abstracCondition, register);
             }
             if (registerLocalEvent.EventID == EventID.OnCardDamaged)
             {
-                List<AbstractData> abstractDatas = new List<AbstractData>();
-                abstractDatas.Add(new SelfTarget { Effect = registerLocalEvent.Effect });
-                var abstracCondition = new CardDamaged { Action = abstractDatas };
+                List<AbstractAction> abstractDatas = new List<AbstractAction>();
+                abstractDatas.Add(new SelectSelf { Effects = registerLocalEvent.Effect });
+                var abstracCondition = new CardDamaged { Actions = abstractDatas };
                 EffectRegistor(abstracCondition, register);
             }
-        }
-        yield return null;
-    }
-
-    private IEnumerator ActionSelf(object register, SelfTarget self)
-    {
-        if (register is CardBase cardBase)
-        {
-            print(this.debug("Action self", new
-            {
-                cardBase
-            }));
-            yield return StartCoroutine(routine: ExecuteEffects(register, self.Effect, new SelectTargetCard
-            {
-                cardPosition = cardBase.Position,
-                cardType = CardType.Monster,
-                owner = CardOwner.You
-            }, cardBase));//excute effect
         }
         yield return null;
     }
@@ -845,199 +825,183 @@ public class EffectManager : MonoBehaviourPun
         yield return null;
     }
 
-    private IEnumerator ActionSelectTarget(object register, SelectStrongest strongest)
-    {
-        print(this.debug("SELECT STRONGEST"));
-        foreach (var item in strongest.SelectTargetObjects)
-        {
-            yield return StartCoroutine(SelectManager.Instance.SelectAllCardInField(item));
-            print(this.debug("LIST COUNT: ", new
-            {
-                SelectManager.Instance.SelectTargetQueue.Count
-            }));
-            var count = SelectManager.Instance.SelectTargetQueue.Count;
-            List<MonsterCard> monsterInSummon = new List<MonsterCard>();
-            for (int i = 0; i < count; i++) //xét qua từng card trên summon field
-            {
-                var card = SelectManager.Instance.SelectTargetQueue.Dequeue();
-                if (card is MonsterCard monsterCard)
-                {
-                    monsterInSummon.Add(monsterCard);
-                }
-                else
-                {
-                    print(this.debug("NOT MONS CARD"));
-                }
-            }
-            int strongestAttack = monsterInSummon.Max(x => x.Attack);
-            // lấy được list monster có ATK cao nhất
-            List<MonsterCard> strongestATK = monsterInSummon.Where(x => x.Attack == strongestAttack).ToList();
-            print(this.debug("STRONGEST ATK: ", new
-            {
-                ATK = strongestAttack,
-            }));
-            // nếu có nhiều monster có ATK == nhau or not
-            MonsterCard strongestMonster;
-            if (strongestATK.Count == 1)
-            {
-                strongestMonster = strongestATK[0];
-            }
-            else
-            { //xét đến monster có HP cao nhất
-                int strongestHp = monsterInSummon.Max(x => x.Hp);
-                List<MonsterCard> strongestHP = monsterInSummon.Where(x => x.Hp == strongestHp).ToList();
-
-                print(this.debug("STRONGEST HP", new
-                {
-                    HP = strongestHp
-                }));
-                if (strongestHP.Count == 1)
-                {
-                    strongestMonster = strongestHP[0];
-                }
-                else
-                { // nếu có 2 mons có HP bằng nhau, thì lấy mons đầu tiên trong list
-                    strongestMonster = strongestHP[0];
-                }
-            }
-            if (strongestMonster != null)
-            {
-                print(this.debug("EXECUTE STRONGEST EFF"));
-                yield return StartCoroutine(routine: ExecuteEffects(register, item.Effect, item.SelectTargetObject, (CardBase)strongestMonster));//excute effect
-            }
-
-        }
-        yield return null;
-    }
-    private IEnumerator ActionSelectTarget(object register, AllMonsterCardInYourField allMonsterCardInYourField)
-    {
-        print("ACTION SELECT TARGET");
-        foreach (var item in allMonsterCardInYourField.SelectTargetObjects)
-        {
-            yield return StartCoroutine(SelectManager.Instance.SelectAllCardInField(item));
-            print(this.debug("LIST COUNT: ", new
-            {
-                SelectManager.Instance.SelectTargetQueue.Count
-            }));
-
-            var count = SelectManager.Instance.SelectTargetQueue.Count;
-            for (int i = 0; i < count; i++)
-            {
-                var card = SelectManager.Instance.SelectTargetQueue.Dequeue();
-                print(this.debug("Object Card Type: ", new
-                {
-                    cardtype = card.GetType(),
-                    SelectManager.Instance.SelectTargetQueue.Count
-                }));
-                if (card is CardBase)
-                {
-                    yield return StartCoroutine(routine: ExecuteEffects(register, item.Effect, item.SelectTargetObject, (CardBase)card));//excute effect
-                }
-                else
-                {
-                    print("NOT CARD BASE");
-                }
-            }
-        }
-
-
-        yield return null;
-    }
-    private IEnumerator ActionSelectTarget(object register, SelectTarget SelectTarget)
+    private IEnumerator ActionSelectTarget(object register, SelectTarget selectTarget)
     {
         print(this.debug());
-        if (SelectTarget != null)
+
+        if (selectTarget != null)
         {
-            print(this.debug("Select card data", new
+            Action ExecuteEffectQ = () => { print(this.debug("Execute Effect")); };
+            foreach (var selectElement in selectTarget.selectTargets) //get subsciption of select card action
             {
-                number = SelectTarget.SelectTargetObjects.Count,
-            }));
-            /*
-             * Player select card action
-             */
-            SelectManager.Instance.SelectTargetQueue.Clear();
-            yield return StartCoroutine(SelectManager.Instance.SelectTargets(SelectTarget.SelectTargetObjects));
-            foreach (var selectitem in SelectTarget.SelectTargetObjects) //get subsciption of select card action
-            {
-                if (selectitem.SelectTargetObject != null) //select option with Type target (Player or card)
+                /*
+                 * Check and provide select to target
+                 */
+
+                if (selectElement.target != null)
                 {
                     /*
-                     * check the target object type
-                     */
-                    if (selectitem.SelectTargetObject is SelectTargetPlayer selectPlayer)
+                    * check the target object type
+                    */
+                    if (selectElement.target is PlayerTarget targetPlayer)
                     {
-                        yield return StartCoroutine(routine: ExecuteEffects(register, selectitem.Effect, selectitem.SelectTargetObject, GetTargetPlayer(selectPlayer)));//excute effect
-                    }
-                    else if (selectitem.SelectTargetObject is SelectTargetCard selectCard)
-                    {
-                        print(this.debug(null, new
+                        /*
+                         * provide select for target Player 
+                         */
+                        List<CardPlayer> players = targetPlayer.Execute(MatchManager.instance);
+                        print(this.debug("Select player target", new
                         {
-                            owner = selectCard.owner.ToString(),
-                            cardPosition = selectCard.cardPosition.ToString(),
-                            cardType = selectCard.cardType.ToString()
+                            players.Count
                         }));
-
-                        if (SelectManager.Instance.SelectTargetQueue.Count >= 1)
+                        //Select manager provide select action
+                        yield return StartCoroutine(SelectManager.Instance.SelectWithPatterns(players));
+                        ExecuteEffectQ += () =>
                         {
-                            yield return StartCoroutine(routine: ExecuteEffects(register, selectitem.Effect, selectitem.SelectTargetObject, (CardBase)SelectManager.Instance.SelectTargetQueue.Dequeue()));//excute effect
-                        }
-                        else
-                        {
-                            print(this.debug("not enought target card"));
-                            yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
-                            break;
-                        }
-
-                        print(this.debug("Effect of selected card", new
-                        {
-                            number = selectitem.Effect.Count,
-                        }));
+                            StartCoroutine(ExecuteEffects(register, selectElement.Effects, targetPlayer, (CardPlayer)SelectManager.Instance.SelectTargetQueue.Dequeue()));
+                        };
                     }
-                    else if (selectitem.SelectTargetObject is SelectTargetAny selectAny)
+                    else if (selectElement.target is CardTarget targetCard)
                     {
-                        yield return StartCoroutine(SelectManager.Instance.SelectAny());
-                        if (SelectManager.Instance.SelectTargetQueue.Count >= 1)
+                        List<CardBase> cards = targetCard.Execute(MatchManager.instance);
+                        print(this.debug("Select Card Target", new
                         {
-                            var targetSelected = SelectManager.Instance.SelectTargetQueue.Dequeue();
-
-                            if (targetSelected is CardBase CardSelected)
-                            {
-                                var positionCardSelected = CardSelected.Position;
-                                var ownerCardSelected = MatchManager.instance.localPlayer == CardSelected.CardPlayer ? CardOwner.You : CardOwner.Opponent;
-                                var TypeCardSelected = CardSelected is MonsterCard ? CardType.Monster : CardType.Spell;
-                                yield return StartCoroutine(routine: ExecuteEffects(register, selectitem.Effect, new SelectTargetCard { cardPosition = positionCardSelected, cardType = TypeCardSelected, owner = ownerCardSelected }, CardSelected));//excute effect
-                            }
-                            else if (targetSelected is CardPlayer PlayerSelected)
-                            {
-                                //TODO: effect with player selected
-                                print(this.debug("player selected!"));
-                            }
-                        }
-                        else
+                            cards.Count
+                        }));
+                        //Select manager provide select action
+                        yield return StartCoroutine(SelectManager.Instance.SelectWithPatterns(cards));
+                        ExecuteEffectQ += () =>
                         {
-                            print(this.debug("select fail !"));
-                        }
+                            StartCoroutine(ExecuteEffects(register, selectElement.Effects, targetCard, (CardBase)SelectManager.Instance.SelectTargetQueue.Dequeue()));
+                        };
+                    }
+                    else if (selectElement.target is SelfTarget targetSelf)
+                    {
+                    }
+                    else if (selectElement.target is AnyTarget targetAny)
+                    {
                     }
                     else
                     {
-                        print(this.debug("selectitem.SelectFilter is null"));
-                        yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
-                        break;
+                        print(this.debug("Not found type target"));
                     }
                 }
+
+            }
+            if (ExecuteEffectQ != null)
+            {
+                ExecuteEffectQ();
             }
         }
         else
         {
-            print(this.debug("SelectTarget null"));
-            yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
+            print(this.debug("SelectTarget be null", new
+            {
+                register
+            }));
+        }
+        yield return null;
+    }
+    private IEnumerator ActionSelectTarget(object register, SelectStrongest strongest)
+    {
+        print(this.debug("SELECT STRONGEST"));
+        var strongestMonster = strongest.Execute(MatchManager.instance);
 
-            //UpdateEffectStatusEvent(EffectStatus.fail);
+        if (strongestMonster != null)
+        {
+            print(this.debug("EXECUTE STRONGEST EFF"));
+            yield return StartCoroutine(routine: ExecuteEffects(register, strongest.Effects, new CardTarget
+            {
+                owner = strongest.owner,
+                cardPosition = strongest.cardPosition,
+                Rarity = strongest.Rarity,
+                region = strongest.region,
+            }, (CardBase)strongestMonster));//excute effect
+        }
+        else
+        {
+            print(this.debug("not found type of object strongest"));
+        }
+    }
+
+    private IEnumerator ActionSelectTarget(object register, SelectMulti multiSelect)
+    {
+        print(this.debug());
+        Action ExecuteEffectQ = () => { print(this.debug("Execute Effect")); };
+
+        if (multiSelect != null)
+        {
+            if (multiSelect.multiTargetType != null)
+            {
+                if (multiSelect.multiTargetType is MultiTargetPlayer multiTargetPlayer)
+                {
+                    var playersTarget = new PlayerTarget
+                    {
+                        side = PlayerTarget.TargetPlayerSide.Any
+                    };
+                    var players = playersTarget.Execute(MatchManager.instance);
+                    foreach (var player in players)
+                    {
+                        ExecuteEffectQ += () =>
+                        {
+                            if (player == MatchManager.instance.LocalPlayer)
+                            {
+                                StartCoroutine(ExecuteEffects(register, multiTargetPlayer.Effects, new PlayerTarget
+                                {
+                                    side = PlayerTarget.TargetPlayerSide.You
+                                }, player));
+                            }
+                            else
+                            {
+                                StartCoroutine(ExecuteEffects(register, multiTargetPlayer.Effects, new PlayerTarget
+                                {
+                                    side = PlayerTarget.TargetPlayerSide.Opponent
+                                }, player));
+                            }
+                        };
+                    }
+                }
+                else if (multiSelect.multiTargetType is MultiTargetCard multiTargetCard)
+                {
+                    List<CardBase> cards = multiTargetCard.target.Execute(MatchManager.instance);
+                    print(this.debug("Select Card Target", new
+                    {
+                        cards.Count
+                    }));
+                    //Select manager provide select action
+                    foreach (var card in cards)
+                    {
+                        ExecuteEffectQ += () =>
+                        {
+                            StartCoroutine(ExecuteEffects(register, multiTargetCard.Effects, multiTargetCard.target, card));
+                        };
+                    }
+
+                }
+                else
+                {
+                    print(this.debug("do not find type of multi select"));
+                }
+                if (ExecuteEffectQ != null)
+                {
+                    ExecuteEffectQ();
+                }
+            }
+            else
+            {
+                print(this.debug(" multi select type be null"));
+            }
+        }
+        else
+        {
+            print(this.debug("SelectTarget be null", new
+            {
+                register
+            }));
         }
         yield return null;
     }
 
-    public IEnumerator ExecuteEffects<T>(object register, List<AbstractEffect> effects, AbstractSelectTargetObject selectTargetObject, T target) where T : MonoBehaviourPun
+    public IEnumerator ExecuteEffects<T>(object register, List<AbstractEffect> effects, AbstractTarget TargetType, T targetForEffect) where T : MonoBehaviourPun
     {
         foreach (var effect in effects)
         {
@@ -1048,87 +1012,8 @@ public class EffectManager : MonoBehaviourPun
 
                 for (int i = 0; i < effect.pitch.Length; i++)
                 {
-                    var pitch = effect.pitch[i];
-                    //var listObjectPitch = new List<MonoBehaviourPun>();
-                    var owner = pitch.owner;
-                    var position = pitch.position;
-                    var type = pitch.cardType;
-                    var region = pitch.regionCard;
-                    CardPlayer CardOwner = null;
-
-                    switch (owner)
-                    {
-                        case global::CardOwner.You:
-                            CardOwner = MatchManager.instance.localPlayer;
-                            break;
-
-                        case global::CardOwner.Opponent:
-                            CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
-                            break;
-                    }
-
-                    switch (position)
-                    {
-                        case CardPosition.InFightField:
-                            break;
-
-                        case CardPosition.InSummonField:
-                            cardList = CardOwner.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard).ToList();
-                            //foreach (var item in monsterInSummonField)
-                            //{
-                            //    if (!cardList.Contains(item))
-                            //    {
-                            //        cardList.Add(item);
-                            //    }
-                            //}
-                            break;
-                        case CardPosition.InHand:
-                            cardList = CardOwner.hand.GetAllCardInHand().Select(cardbase => cardbase as MonsterCard).ToList();
-                            //foreach (var item in monsterInHand)
-                            //{
-                            //    if (!cardList.Contains(item))
-                            //    {
-                            //        cardList.Add(item);
-                            //    }
-                            //}
-                            break;
-                    }
-
-                    if (region != RegionCard.Any)
-                    {
-                        cardList.RemoveAll(card => card.RegionCard != region);
-                    }
-
-                    if (cardList.Contains(register)) //nếu cardlist chứa thằng đki, remove it
-                    {
-                        cardList.Remove(register as MonsterCard);
-                    }
-
-                    //foreach (var il in cardList)
-                    //{
-                    //    if (effect is BuffStats buffStats)
-                    //    {
-                    //        ExecuteEffectEvent(buffStats, selectTargetObject, target);
-                    //    }
-                    //    else if (effect is Dame dame)
-                    //    {
-                    //        ExecuteEffectEvent(dame, selectTargetObject, target);
-                    //    }
-                    //    else if (effect is Gain gain)
-                    //    {
-                    //        ExecuteEffectEvent(gain, selectTargetObject, target);
-                    //    }
-                    //    else if (effect is Heal heal)
-                    //    {
-                    //        ExecuteEffectEvent(heal, selectTargetObject, target);
-                    //    }
-                    //    else
-                    //    {
-                    //        print(this.debug("Not found type of effect"));
-                    //    }
-                    //}
+                    pitchCount += effect.pitch[i].pitchType.GetPitch(MatchManager.instance);
                 }
-                pitchCount += cardList.Count;
             }
             print(this.debug("Pitch: ", new
             {
@@ -1138,34 +1023,32 @@ public class EffectManager : MonoBehaviourPun
             {
                 if (effect is BuffStats buffStats)
                 {
-                    ExecuteEffectEvent(buffStats, selectTargetObject, target);
+                    ExecuteEffectEvent(buffStats, TargetType, targetForEffect);
                 }
                 else if (effect is Dame dame)
                 {
-                    ExecuteEffectEvent(dame, selectTargetObject, target);
+                    ExecuteEffectEvent(dame, TargetType, targetForEffect);
                 }
                 else if (effect is Gain gain)
                 {
-                    ExecuteEffectEvent(gain, selectTargetObject, target);
+                    ExecuteEffectEvent(gain, TargetType, targetForEffect);
                 }
                 else if (effect is Heal heal)
                 {
-                    ExecuteEffectEvent(heal, selectTargetObject, target);
+                    ExecuteEffectEvent(heal, TargetType, targetForEffect);
                 }
                 else if (effect is DestroyObject destroy)
                 {
-                    ExecuteEffectEvent(destroy, selectTargetObject, target);
+                    ExecuteEffectEvent(destroy, TargetType, targetForEffect);
                 }
                 else if (effect is CreateCard createCard)
                 {
                     //createCard.GainEffect(register, this);
                     yield return StartCoroutine(CreateCard(createCard, this));
 
-
                     print(this.debug("CREATE CARD SUCCESS"));
                     //ExecuteEffectEvent(createCard, selectTargetObject, target);
                     //StartCoroutine(EffectAction(effect, selectTarget, targetType, targetID));
-
                 }
                 else
                 {
@@ -1190,21 +1073,21 @@ public class EffectManager : MonoBehaviourPun
         yield return null;
     }
 
-    public void ExecuteEffectEvent<T>(AbstractEffect AbstractEffect, AbstractSelectTargetObject selectTargetObject, T target) where T : MonoBehaviourPun
+    public void ExecuteEffectEvent<T>(AbstractEffect AbstractEffect, AbstractTarget targetAbs, T target) where T : MonoBehaviourPun
     {
         print(this.debug("Excute an effect", new
         {
             AbstractEffect.GetType().Name
         }));
-        var sender = MatchManager.instance.localPlayer.side;
+        var sender = MatchManager.instance.LocalPlayer.side;
         var effectType = AbstractEffect.GetType().Name;
         var effectData = JsonUtility.ToJson(AbstractEffect);
 
         var targetType = target.GetType().Name;
         var targetID = target.photonView.ViewID;
 
-        var selectTargetObjectType = selectTargetObject.GetType().Name;
-        var selectTargetObjectJson = JsonUtility.ToJson(selectTargetObject);
+        var selectTargetObjectType = targetAbs.GetType().Name;
+        var selectTargetObjectJson = JsonUtility.ToJson(targetAbs);
 
         object[] datas = new object[] { sender, effectType, effectData, targetType, targetID, selectTargetObjectType, selectTargetObjectJson };
         print(this.debug("Event photon EFFECT_EXCUTE", new
@@ -1360,15 +1243,7 @@ public class EffectManager : MonoBehaviourPun
 
             createCard.GainEffect(target, this);
         }
-        //}
-        //if(target is MonsterCard monster)
-        //} else
-        //{
-        //    print(this.debug("not monster card", new
-        //    {
-        //        target.GetType().Name
-        //    }));
-        //}
+
         else
         {
             print(this.debug(" create card not avaiable"));

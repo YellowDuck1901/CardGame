@@ -1,5 +1,7 @@
 ﻿using Assets.GameComponent.Card.Logic.TargetObject;
 using Assets.GameComponent.Card.Logic.TargetObject.Select;
+using Assets.GameComponent.Card.Logic.TargetObject.Target;
+using Assets.GameComponent.Manager.IManager;
 using Photon.Pun;
 using Photon.Realtime;
 using PlayFab.MultiplayerModels;
@@ -27,30 +29,6 @@ namespace Assets.GameComponent.Manager
     public class SelectManager : MonoBehaviourPunCallbacks
     {
         public static SelectManager Instance;
-        private int _selectCount = 0;
-        public int SelectCount
-        {
-            get
-            {
-                return _selectCount;
-            }
-            set
-            {
-                _selectCount = value;
-            }
-        }
-        private int _selectMaxCount = 0;
-        public int SelectMaxCount
-        {
-            get
-            {
-                return _selectMaxCount;
-            }
-            set
-            {
-                _selectMaxCount = value;
-            }
-        }
 
         private void Awake()
         {
@@ -77,7 +55,8 @@ namespace Assets.GameComponent.Manager
                 _isWatingPlayerSelect = value;
             }
         }
-        private SelectTargetCard targetPattern;
+
+        private List<ISelectManagerTarget> targetPattern = new();
         public Queue SelectTargetQueue = new Queue();
         private void Start()
         {
@@ -219,38 +198,55 @@ namespace Assets.GameComponent.Manager
             {
                 if (IsWatingPlayerSelect)
                 {
-                    if (!SelectTargetQueue.Contains(cardBase))
+                    if (targetPattern.Contains(cardBase))//match pattern
                     {
-                        if (isMatchTargetPattern(cardBase)) //fix looix
+                        if (!SelectTargetQueue.Contains(cardBase))
+                        {
                             SelectTargetQueue.Enqueue(cardBase);
-                        print(this.debug("Select card", new { card = cardBase.ToString() }));
+                            print(this.debug("Select card", new { card = cardBase.ToString() }));
+                        }
+                        else
+                        {
+                            print(this.debug("You have been select this target for another effect, please choose another one"));
+                        }
+
+                        print(this.debug("SelectTargetQueue count", new
+                        {
+                            SelectTargetQueue.Count
+                        }));
+                    }
+                    else
+                    {
+                        print(this.debug("Target dose not valid"));
                     }
 
-                    print(this.debug("SelectTargetQueue count", new
-                    {
-                        SelectTargetQueue.Count
-                    }));
                 }
             }
             else if (selectedTarget is CardPlayer cardPlayer)
             {
-                SelectTargetQueue.Enqueue(cardPlayer);
+                if (IsWatingPlayerSelect)
+                {
+                    if (targetPattern.Contains(cardPlayer))//match pattern
+                    {
+                        if (!SelectTargetQueue.Contains(cardPlayer))
+                        {
+                            SelectTargetQueue.Enqueue(cardPlayer);
+                            print(this.debug("Select card", new { card = cardPlayer.ToString() }));
+                        }
+                        else
+                        {
+                            print(this.debug("You have been select this target for another effect, please choose another one"));
+                        }
+                    }
+                    else
+                    {
+                        print(this.debug("Target dose not valid"));
+                    }
+                }
             }
 
         }
 
-        private bool isMatchTargetPattern(CardBase cardBase)
-        {
-            print(this.debug());
-            if (targetPattern == null)
-            {
-                return true;
-            }
-            else
-            {
-                return targetPattern.isMatch(cardBase);
-            }
-        }
 
         public void CheckSelectAble(MatchManager match)
         {
@@ -288,15 +284,15 @@ namespace Assets.GameComponent.Manager
              *Card in fight zone
              *Card in summon zone
              */
-            provideSelectCard<CardBase>(playerInturn, position: CardPosition.InHand, card => card.Cost <= currentplayer.mana.Number && !(match.gamePhase == GamePhase.Attack) && card.CardPlayer == match.localPlayer);
-            provideSelectCard<CardBase>(playerInturn, position: CardPosition.InSummonField, card => card.CardPlayer == match.localPlayer);
+            provideSelectCard<CardBase>(playerInturn, position: CardPosition.InHand, card => card.Cost <= currentplayer.mana.Number && !(match.gamePhase == GamePhase.Attack) && card.CardPlayer == match.LocalPlayer);
+            provideSelectCard<CardBase>(playerInturn, position: CardPosition.InSummonField, card => card.CardPlayer == match.LocalPlayer);
         }
         /// <summary>
         /// revoke select for player
         /// </summary>
         /// <param name="player"></param>
         /// <param name="position"></param>
-        private void revokeSelectCard(CardPlayer player, CardPosition position = CardPosition.All)
+        private void revokeSelectCard(CardPlayer player, CardPosition position = CardPosition.Any)
         {
             /*
              *revoke select for pass player
@@ -342,7 +338,7 @@ namespace Assets.GameComponent.Manager
 
             switch (position)
             {
-                case CardPosition.All:
+                case CardPosition.Any:
                     revokeSelectCardOnHand();
                     revokeSelectCardOnFightZone();
                     revokeSelectCardOnSummonZone();
@@ -420,66 +416,68 @@ namespace Assets.GameComponent.Manager
         /// <param name="_what">loại</param>
         /// <param name="_where">vị trí của đối tượng</param>
         /// <returns></returns>
-        public IEnumerator Select(SelectTargetCard cardTarget)
-        {
-            print(this.debug());
-            CardPlayer CardOwner = null;
-            switch (cardTarget.owner)
-            {
-                case global::CardOwner.You:
-                    CardOwner = MatchManager.instance.localPlayer;
-                    break;
+        //public IEnumerator Select(SelectTargetCard cardTarget)
+        //{
+        //    print(this.debug());
+        //    CardPlayer CardOwner = null;
+        //    switch (cardTarget.owner)
+        //    {
+        //        case global::CardOwner.You:
+        //            CardOwner = MatchManager.instance.LocalPlayer;
+        //            break;
 
-                case global::CardOwner.Opponent:
-                    CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
-                    break;
-            }
-            print(this.debug("Select from Card Owner", new
-            {
-                side = CardOwner.side
-            }));
+        //        case global::CardOwner.Opponent:
+        //            CardOwner = MatchManager.instance.LocalPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
+        //            break;
+        //    }
+        //    print(this.debug("Select from Card Owner", new
+        //    {
+        //        side = CardOwner.side
+        //    }));
 
-            if (CardOwner != null)
-            {
-                print(this.debug("Select from Card Position", new
-                {
-                    cardTarget.cardPosition
-                }));
+        //    if (CardOwner != null)
+        //    {
+        //        print(this.debug("Select from Card Position", new
+        //        {
+        //            cardTarget.cardPosition
+        //        }));
 
+        //        var CardCanBeSelect = provideSelectCard<CardBase>(CardOwner, cardTarget.cardPosition,
+        //          card => card.IsSelected == false &&
+        //          card.IsSelected == false
+        //        );
+        //        print(this.debug("Number Card can be select", new
+        //        {
+        //            CardCanBeSelect,
+        //        }));
 
-                var CardCanBeSelect = provideSelectCard<CardBase>(CardOwner, cardTarget.cardPosition, card => card.IsSelected == false);
-                print(this.debug("Number Card can be select", new
-                {
-                    CardCanBeSelect,
-                }));
+        //        if (CardCanBeSelect >= 1)
+        //        {
+        //            yield return StartCoroutine(PlayerSelectCard(cardTarget));
+        //        }
+        //        else
+        //        {
+        //            print(this.debug("do not enough card in position selected"));
+        //        }
+        //    }
+        //    else
+        //    {
+        //        print(this.debug("Card Owner null"));
+        //    }
+        //    yield return null;
+        //}
 
-                if (CardCanBeSelect >= 1)
-                {
-                    yield return StartCoroutine(PlayerSelectCard(cardTarget));
-                }
-                else
-                {
-                    print(this.debug("do not enough card in position selected"));
-                }
-            }
-            else
-            {
-                print(this.debug("Card Owner null"));
-            }
-            yield return null;
-        }
-
-        private IEnumerator PlayerSelectCard(SelectTargetCard cardTarget)
-        {
-            print(this.debug(cardTarget.ToString()));
-            IsWatingPlayerSelect = true;
-            int offset = SelectTargetQueue.Count;
-            targetPattern = cardTarget;
-            yield return new WaitUntil(() => offset < SelectTargetQueue.Count);
-            targetPattern = null;
-            IsWatingPlayerSelect = false;
-            yield return null;
-        }
+        //private IEnumerator PlayerSelectCard(SelectTargetCard cardTarget)
+        //{
+        //    //print(this.debug(cardTarget.ToString()));
+        //    //IsWatingPlayerSelect = true;
+        //    //int offset = SelectTargetQueue.Count;
+        //    //targetPattern = cardTarget;
+        //    //yield return new WaitUntil(() => offset < SelectTargetQueue.Count);
+        //    //targetPattern = null;
+        //    //IsWatingPlayerSelect = false;
+        //    yield return null;
+        //}
 
         private IEnumerator WaitingSelectTargetAny()
         {
@@ -490,125 +488,124 @@ namespace Assets.GameComponent.Manager
             yield return null;
         }
 
-        public IEnumerator SelectTargets(List<AbstractTargetObject.SelectCardItem> selectTargetObjects)
+        public IEnumerator SelectTargets(List<AbstractTargetObject.SelectTargets> selectTargetObjects)
         {
-            /*
-             * Check enough base condition for select
-             * *enough card respond to the condition 
-             * * *select how many card in your option
-             */
-            print(this.debug("Select target condition", new
-            {
-                count = selectTargetObjects.Count
-            }));
+            ///*
+            // * Check enough base condition for select
+            // * *enough card respond to the condition 
+            // * * *select how many card in your option
+            // */
+            //print(this.debug("Select target condition", new
+            //{
+            //    count = selectTargetObjects.Count
+            //}));
 
-            CheckConditionTreeNode root = new CheckConditionTreeNode("Root"); // Tạo nút gốc
-            foreach (var selectitem in selectTargetObjects)
-            {
-                if (selectitem.SelectTargetObject != null) //select option with Type target (Player or card)
-                {
-                    print(this.debug($"Item target Number {selectTargetObjects.IndexOf(selectitem)}"));
-                    if (selectitem.SelectTargetObject is SelectTargetPlayer selectPlayer)
-                    {
-                        continue;
-                    }
-                    else if (selectitem.SelectTargetObject is SelectTargetCard selectCard)
-                    {
-                        print(this.debug($"Item target Card Number {selectTargetObjects.IndexOf(selectitem)}"));
+            //CheckConditionTreeNode root = new CheckConditionTreeNode("Root"); // Tạo nút gốc
+            //foreach (var selectitem in selectTargetObjects)
+            //{
+            //    if (selectitem.SelectTargetObject != null) //select option with Type target (Player or card)
+            //    {
+            //        print(this.debug($"Item target Number {selectTargetObjects.IndexOf(selectitem)}"));
+            //        if (selectitem.SelectTargetObject is SelectTargetPlayer selectPlayer)
+            //        {
+            //            continue;
+            //        }
+            //        else if (selectitem.SelectTargetObject is SelectTargetCard selectCard)
+            //        {
+            //            print(this.debug($"Item target Card Number {selectTargetObjects.IndexOf(selectitem)}"));
 
-                        print(this.debug(null, new
-                        {
-                            owner = selectCard.owner.ToString(),
-                            cardPosition = selectCard.cardPosition.ToString(),
-                            cardType = selectCard.cardType.ToString()
-                        }));
-                        root.insert(root, string.Format("{0},{1},{2}", selectCard.owner.ToString(), selectCard.cardPosition.ToString(), selectCard.cardType.ToString()));
-                        print(this.debug("After insert to Node"));
-                    }
-                    else if (selectitem.SelectTargetObject is SelectTargetAny selectAny)
-                    {
-                        continue;
-                    }
-                    else
-                    {
-                        print(this.debug("Not found type SelectTargetObject"));
-                    }
-                }
-            }
-            //check condition
-            var flag = root.ProvideCardAndCheck(root, "Root", true);
-            /*
-             * execute condition
-             */
-            if (flag)
-            {
-                foreach (var selectitem in selectTargetObjects)
-                {
-                    if (selectitem.SelectTargetObject != null) //select option with Type target (Player or card)
-                    {
-                        if (selectitem.SelectTargetObject is SelectTargetPlayer)
-                        {
-                            continue;
-                        }
-                        else if (selectitem.SelectTargetObject is SelectTargetCard selectCard)
-                        {
-                            print(this.debug(null, new
-                            {
-                                owner = selectCard.owner.ToString(),
-                                cardPosition = selectCard.cardPosition.ToString(),
-                                cardType = selectCard.cardType.ToString()
-                            }));
-                            yield return StartCoroutine(SelectManager.Instance.Select(selectCard));
-                        }
-                    }
-                }
+            //            print(this.debug(null, new
+            //            {
+            //                owner = selectCard.owner.ToString(),
+            //                cardPosition = selectCard.cardPosition.ToString(),
+            //                cardType = selectCard.cardType.ToString()
+            //            }));
+            //            root.insert(root, string.Format("{0},{1},{2}", selectCard.owner.ToString(), selectCard.cardPosition.ToString(), selectCard.cardType.ToString()));
+            //            print(this.debug("After insert to Node"));
+            //        }
+            //        else if (selectitem.SelectTargetObject is SelectTargetAny selectAny)
+            //        {
+            //            continue;
+            //        }
+            //        else
+            //        {
+            //            print(this.debug("Not found type SelectTargetObject"));
+            //        }
+            //    }
+            //}
+            ////check condition
+            //var flag = root.ProvideCardAndCheck(root, "Root", true);
+            ///*
+            // * execute condition
+            // */
+            //if (flag)
+            //{
+            //    foreach (var selectitem in selectTargetObjects)
+            //    {
+            //        if (selectitem.SelectTargetObject != null) //select option with Type target (Player or card)
+            //        {
+            //            if (selectitem.SelectTargetObject is SelectTargetPlayer)
+            //            {
+            //                continue;
+            //            }
+            //            else if (selectitem.SelectTargetObject is SelectTargetCard selectCard)
+            //            {
+            //                print(this.debug(null, new
+            //                {
+            //                    owner = selectCard.owner.ToString(),
+            //                    cardPosition = selectCard.cardPosition.ToString(),
+            //                    cardType = selectCard.cardType.ToString()
+            //                }));
+            //                yield return StartCoroutine(SelectManager.Instance.Select(selectCard));
+            //            }
+            //        }
+            //    }
 
-            }
-            else
-            {
-                print(this.debug("Can not respone to the condition"));
-            }
+            //}
+            //else
+            //{
+            //    print(this.debug("Can not respone to the condition"));
+            //}
             yield return null;
         }
-
-        public IEnumerator SelectAllCardInField(AbstractTargetObject.SelectCardItem item)
+        public IEnumerator SelectAllCardInField(AbstractTargetObject.SelectTargets item)
         {
-            print(this.debug());
-            SelectTargetQueue.Clear();
-            List<MonsterCard> cardList = new List<MonsterCard>();
-            if (item.SelectTargetObject is SelectTargetCard selectCard)
-            {
-                CardPlayer CardOwner = null;
-                switch (selectCard.owner)
-                {
-                    case global::CardOwner.You:
-                        CardOwner = MatchManager.instance.localPlayer;
-                        break;
+            //print(this.debug());
+            //SelectTargetQueue.Clear();
+            //List<MonsterCard> cardList = new List<MonsterCard>();
+            //if (item.SelectTargetObject is SelectTargetCard selectCard)
+            //{
+            //    CardPlayer CardOwner = null;
+            //    switch (selectCard.owner)
+            //    {
+            //        case global::CardOwner.You:
+            //            CardOwner = MatchManager.instance.localPlayer;
+            //            break;
 
-                    case global::CardOwner.Opponent:
-                        CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
-                        break;
-                }
-                var cardPosition = selectCard.cardPosition;
-                switch (cardPosition)
-                {
-                    case CardPosition.All:
-                        break;
+            //        case global::CardOwner.Opponent:
+            //            CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer; ;
+            //            break;
+            //    }
+            //    var cardPosition = selectCard.cardPosition;
+            //    switch (cardPosition)
+            //    {
+            //        case CardPosition.All:
+            //            break;
 
-                    case CardPosition.InFightField:
-                        break;
+            //        case CardPosition.InFightField:
+            //            break;
 
-                    case CardPosition.InSummonField:
-                        cardList = CardOwner.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard).ToList();
-                        break;
-                    case CardPosition.InHand:
-                        break;
-                }
-                foreach (var card in cardList)
-                {
-                    SelectTargetQueue.Enqueue(card);
-                }
-            }
+            //        case CardPosition.InSummonField:
+            //            cardList = CardOwner.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard).ToList();
+            //            break;
+            //        case CardPosition.InHand:
+            //            break;
+            //    }
+            //    foreach (var card in cardList)
+            //    {
+            //        SelectTargetQueue.Enqueue(card);
+            //    }
+            //}
             yield return null;
         }
         public IEnumerator SelectAny()
@@ -621,11 +618,28 @@ namespace Assets.GameComponent.Manager
             var CardCanBeSelect_blue_FightField = provideSelectCard<CardBase>(blue, CardPosition.InFightField, card => card.IsSelected == false);
             //còn player
 
-
             yield return StartCoroutine(WaitingSelectTargetAny());
 
             yield return null;
         }
+
+        public IEnumerator SelectWithPatterns<T>(List<T> targets) where T : ISelectManagerTarget
+        {
+            foreach (var target in targets)
+            {
+                target.IsSelectAble = true;
+                targetPattern.Add(target);
+                print(this.debug($"Selectable item : {target}"));
+            }
+
+            int offset = SelectTargetQueue.Count;
+            IsWatingPlayerSelect = true;
+            yield return new WaitUntil(() => offset < SelectTargetQueue.Count);
+            IsWatingPlayerSelect = false;
+            yield return null;
+        }
+
+
 
         public class CheckConditionTreeNode
         {
@@ -712,72 +726,72 @@ namespace Assets.GameComponent.Manager
 
             public bool ProvideCardAndCheck(CheckConditionTreeNode node, string path, bool flag)
             {
-                print(this.debug("Check recursive", new { path }));
-                if (node.Children.Count == 0) // Nếu nút không có nút con
-                {
-                    print(this.debug("In leaf", new { path, node.ID }));
+                //print(this.debug("Check recursive", new { path }));
+                //if (node.Children.Count == 0) // Nếu nút không có nút con
+                //{
+                //    print(this.debug("In leaf", new { path, node.ID }));
 
-                    if (int.TryParse(node.ID, out int numberRequire))
-                    {
-                        print(this.debug("TryParse", new { numberRequire }));
+                //    if (int.TryParse(node.ID, out int numberRequire))
+                //    {
+                //        print(this.debug("TryParse", new { numberRequire }));
 
-                        var cardTarget = new SelectTargetCard(path);
-                        print(this.debug($"cardTarget is {(cardTarget != null ? "not null" : "Null")}", new
-                        {
-                            cardTarget.owner,
-                            cardTarget.cardPosition,
-                            cardTarget.cardType
-                        }));
-                        if (cardTarget != null)
-                        {
+                //        var cardTarget = new SelectTargetCard(path);
+                //        print(this.debug($"cardTarget is {(cardTarget != null ? "not null" : "Null")}", new
+                //        {
+                //            cardTarget.owner,
+                //            cardTarget.cardPosition,
+                //            cardTarget.cardType
+                //        }));
+                //        if (cardTarget != null)
+                //        {
 
-                            CardPlayer CardOwner = null;
-                            switch (cardTarget.owner)
-                            {
-                                case global::CardOwner.You:
-                                    CardOwner = MatchManager.instance.localPlayer;
-                                    break;
+                //            CardPlayer CardOwner = null;
+                //            switch (cardTarget.owner)
+                //            {
+                //                case global::CardOwner.You:
+                //                    CardOwner = MatchManager.instance.LocalPlayer;
+                //                    break;
 
-                                case global::CardOwner.Opponent:
-                                    CardOwner = MatchManager.instance.localPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer;
-                                    break;
-                            }
+                //                case global::CardOwner.Opponent:
+                //                    CardOwner = MatchManager.instance.LocalPlayer == MatchManager.instance.redPlayer ? MatchManager.instance.bluePlayer : MatchManager.instance.redPlayer;
+                //                    break;
+                //            }
 
-                            print(this.debug("Select from Card Owner", new
-                            {
-                                side = CardOwner.side
-                            }));
+                //            print(this.debug("Select from Card Owner", new
+                //            {
+                //                side = CardOwner.side
+                //            }));
 
-                            int providedCard = SelectManager.Instance.provideSelectCard<CardBase>(CardOwner, cardTarget.cardPosition, card => card.IsSelected == false);
-                            bool result = providedCard >= numberRequire;
-                            if (!result)
-                            {
-                                SelectManager.Instance.revokeSelectCard(CardOwner);
-                                flag = false;
-                                return false;
-                            }
-                            return flag;
-                        }
-                        else
-                        {
-                            print(this.debug("card target null"));
-                            flag = false;
-                            return false;
-                        }
-                    }
-                    else
-                    {
-                        print(this.debug("TryParse to int fail", new { node.ID }));
-                        flag = false;
-                        return false;
-                    }
-                }
-                foreach (CheckConditionTreeNode child in node.Children)
-                {
-                    string parentPath = path + "-" + child.ID;
-                    flag = ProvideCardAndCheck(child, parentPath, flag) && flag;
-                    if (!flag) return false;
-                }
+                //            int providedCard = SelectManager.Instance.provideSelectCard<CardBase>(CardOwner, cardTarget.cardPosition, card => card.IsSelected == false);
+                //            bool result = providedCard >= numberRequire;
+                //            if (!result)
+                //            {
+                //                SelectManager.Instance.revokeSelectCard(CardOwner);
+                //                flag = false;
+                //                return false;
+                //            }
+                //            return flag;
+                //        }
+                //        else
+                //        {
+                //            print(this.debug("card target null"));
+                //            flag = false;
+                //            return false;
+                //        }
+                //    }
+                //    else
+                //    {
+                //        print(this.debug("TryParse to int fail", new { node.ID }));
+                //        flag = false;
+                //        return false;
+                //    }
+                //}
+                //foreach (CheckConditionTreeNode child in node.Children)
+                //{
+                //    string parentPath = path + "-" + child.ID;
+                //    flag = ProvideCardAndCheck(child, parentPath, flag) && flag;
+                //    if (!flag) return false;
+                //}
                 return flag;
             }
 

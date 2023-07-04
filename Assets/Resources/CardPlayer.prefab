@@ -514,6 +514,8 @@ MonoBehaviour:
   fightZones: []
   spellZone: {fileID: 0}
   playerAction: 0
+  _IsSelectAble: 0
+  _IsSelected: 0
   matchManager: {fileID: 0}
 --- !u!114 &4816257468929269256
 MonoBehaviour:

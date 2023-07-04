@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using UnityEngine;
 using static UnityEngine.Rendering.DebugUI;
 
 namespace Assets.GameComponent.Card.Logic.Effect.Store
@@ -14,6 +15,10 @@ namespace Assets.GameComponent.Card.Logic.Effect.Store
     [SRName("Logic/Effect/Temp Store")]
     public class TempStore : AbstractEffect, IDictionary<int, object>
     {
+        [SerializeReference]
+        [SRLogicCard(typeof(AbstractAction))]
+        public List<AbstractAction> Actions;
+
         /// <summary>
         /// key: PhotonViewID
         /// value: list of object stored

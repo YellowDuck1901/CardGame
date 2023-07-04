@@ -1,5 +1,6 @@
 ﻿using Assets.GameComponent.Card.Logic.Effect;
 using Assets.GameComponent.Card.Logic.TargetObject.Select;
+using Assets.GameComponent.Card.Logic.TargetObject.Target;
 using Assets.GameComponent.Card.LogicCard;
 using SerializeReferenceEditor;
 using System;
@@ -16,15 +17,15 @@ namespace Assets.GameComponent.Card.Logic.TargetObject
     public abstract class AbstractTargetObject : AbstractAction
     {
 
-        public List<SelectCardItem> SelectTargetObjects;
+        public List<SelectTargets> selectTargets;
 
 
         [Serializable]
-        public class SelectCardItem
+        public class SelectTargets
         {
             [SerializeReference]
-            [SRLogicCard(typeof(AbstractSelectTargetObject))]
-            public AbstractSelectTargetObject SelectTargetObject = null;
+            [SRLogicCard(typeof(AbstractTarget))]
+            public AbstractTarget SelectTargetObject = null;
 
             [SerializeReference]
             [SRLogicCard(typeof(AbstractEffect))]

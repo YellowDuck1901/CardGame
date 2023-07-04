@@ -20,7 +20,7 @@ namespace Assets.GameComponent.Card.LogicCard
 
         [SerializeReference]
         [SRLogicCard(typeof(AbstractAction))]
-        public List<AbstractData> Action;
+        public List<AbstractAction> Actions;
 
     }
 }

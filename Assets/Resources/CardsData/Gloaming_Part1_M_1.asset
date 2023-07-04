@@ -28,47 +28,53 @@ MonoBehaviour:
   <IsDominating>k__BackingField: 0
   <IsBlockAttack>k__BackingField: 0
   <IsBlockDefend>k__BackingField: 0
-  CardEffect:
-  - rid: 9168628015115534336
+  CardEffects:
+  - rid: 1073282871877435392
   references:
     version: 2
     RefIds:
-    - rid: 9168628015115534336
+    - rid: 1073282871877435392
       type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Card: {fileID: 0}
-        Action:
-        - rid: 9168628015115534337
-    - rid: 9168628015115534337
+        Actions:
+        - rid: 1073282871877435406
+    - rid: 1073282871877435406
       type: {class: Have, ns: Assets.GameComponent.Card.Logic.Have, asm: Assembly-CSharp}
       data:
-        Effect:
-        - rid: 9168628041279078403
-        number: 1
-        compare: 3
         circle: 1
         target:
-          rid: 9168628041279078400
-    - rid: 9168628041279078400
-      type: {class: Have/AbstractHaveTargetData/HaveCardTarget, ns: Assets.GameComponent.Card.Logic.Have,
+          rid: 1073282871877435410
+        Actions:
+        - rid: 1073282871877435414
+    - rid: 1073282871877435410
+      type: {class: PlayerTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget,
         asm: Assembly-CSharp}
       data:
-        owner: 1
-        position: 3
-        type: 0
-        data:
-          rid: 9168628041279078401
-    - rid: 9168628041279078401
-      type: {class: Have/AbstractHaveTargetData/HaveCardTarget/AbstractHaveCardTargetData/HaveCardTargetAttribute,
-        ns: Assets.GameComponent.Card.Logic.Have, asm: Assembly-CSharp}
+        side: 2
+        playerOptions:
+        - rid: 1073282871877435411
+        match: {fileID: 0}
+    - rid: 1073282871877435411
+      type: {class: PlayerTarget/TargetPlayerOption/TargetPlayerOtpHP, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget,
+        asm: Assembly-CSharp}
       data:
-        _IsCharming: 1
-        _IsTreating: 0
-        _IsDominating: 0
-        _IsBlockAttack: 0
-        _IsBlockDefend: 0
-    - rid: 9168628041279078403
+        value:
+          rid: 1073282871877435412
+    - rid: 1073282871877435412
+      type: {class: AbstractTarget/AbstractTargetDataType/AbstractTargetDataTypeValue/ValueNumber,
+        ns: Assets.GameComponent.Card.Logic.TargetObject.Target, asm: Assembly-CSharp}
+      data:
+        comepare: 2
+        number: 10
+    - rid: 1073282871877435414
+      type: {class: SelectSelf, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}
+      data:
+        Effects:
+        - rid: 1073282871877435415
+    - rid: 1073282871877435415
       type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
         asm: Assembly-CSharp}
       data:

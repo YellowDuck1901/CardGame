@@ -1,5 +1,7 @@
 ﻿using Assets.GameComponent.Card.CardComponents.Script;
+using Assets.GameComponent.Card.Logic.TargetObject.Target;
 using Assets.GameComponent.Card.LogicCard;
+using Assets.GameComponent.Manager.IManager;
 using ExitGames.Client.Photon;
 using JetBrains.Annotations;
 using Photon.Pun;
@@ -20,15 +22,20 @@ public enum SpellType
 }
 public enum Rarity
 {
-    Normal,
-    Elite,
-    Legendary,
-    Savior
+    Normal = 1,
+    Elite = 2,
+    Legendary = 3,
+    Savior = 4
 };
 
 public enum CardPosition
 {
-    InDeck, InHand, InFightField, InSummonField, InGraveyard, All,
+    Any,
+    InDeck,
+    InHand,
+    InFightField,
+    InSummonField,
+    InGraveyard,
     InTriggerSpellField
 }
 
@@ -44,13 +51,12 @@ public enum CardType
 
 public enum RegionCard
 {
-    FrostClaw,
-    ForestBeast,
-    Gloaming,
-    Any
+    FrostClaw = 1,
+    ForestBeast = 2,
+    Gloaming = 3
 }
 
-public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, INotifyPropertyChanged
+public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, INotifyPropertyChanged, ISelectManagerTarget, IAbstractTarget
 {
     [SerializeField] protected string _id;
     [SerializeField] protected string _name;

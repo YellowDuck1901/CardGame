@@ -1,7 +1,10 @@
+using Assets.GameComponent.Card.Logic.Effect;
 using Assets.GameComponent.Card.Logic.Effect.CreateCard;
 using Assets.GameComponent.Card.Logic.Effect.Destroy;
 using Assets.GameComponent.Card.Logic.Effect.Gain;
 using Assets.GameComponent.Card.Logic.TargetObject.Select;
+using Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget;
+using Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget;
 using Assets.GameComponent.Card.LogicCard;
 using Assets.GameComponent.Card.LogicCard.ListLogic.Effect;
 using ExitGames.Client.Photon;
@@ -19,6 +22,7 @@ using UnityEngine;
 //using static Assets.GameComponent.Card.Logic.TargetObject.SelectTargetObject;
 using static EffectManager;
 using static EventGameHandler;
+using Debug = UnityEngine.Debug;
 
 public static class CommonFunction
 {
@@ -91,6 +95,15 @@ public static class CommonFunction
 
         return closest;
     }
+
+    public static bool isEqualsAttibutes(this IEffectAttributes a, IEffectAttributes b)
+    {
+        return a.IsCharming == b.IsCharming &&
+            a.IsTreating == b.IsTreating &&
+            a.IsDominating == b.IsDominating &&
+            a.IsBlockAttack == b.IsBlockAttack &&
+            a.IsBlockDefend == b.IsBlockDefend;
+    }
 }
 public static class ListExtensions
 {
@@ -146,7 +159,7 @@ public static class ListExtensions
                 playerSide = (string)datas[2];
                 cardPosition = (CardPosition)datas[3];
                 bool isSpecialSummon = (int)datas[4] == 1;
-                return new { zoneID, cardID, playerSide , cardPosition, isSpecialSummon };
+                return new { zoneID, cardID, playerSide, cardPosition, isSpecialSummon };
             case RaiseEvent.MoveCardInTriggerSpell:
                 Console.WriteLine("MoveCardInTriggerSpell monster");
                 playerSide = datas[0] as string;
@@ -215,11 +228,11 @@ public static class ListExtensions
 
                 switch (selectType)
                 {
-                    case "SelectTargetPlayer":
-                        typeSelect = typeof(SelectTargetPlayer);
+                    case "PlayerTarget":
+                        typeSelect = typeof(PlayerTarget);
                         break;
-                    case "SelectTargetCard":
-                        typeSelect = typeof(SelectTargetCard);
+                    case "CardTarget":
+                        typeSelect = typeof(CardTarget);
                         break;
                 }
 
@@ -231,7 +244,10 @@ public static class ListExtensions
                 }
                 else
                 {
-                    UnityEngine.Debug.Log("can not get type of effect");
+                    Debug.Log(typeEffect.debug("can not get type of effect", new
+                    {
+                        typeEffect.GetType().Name
+                    }));
                 }
                 return null;
             case RaiseEvent.EFFECT_UPDATE_STATUS:

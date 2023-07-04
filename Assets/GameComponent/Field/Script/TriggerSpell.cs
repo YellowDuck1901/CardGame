@@ -60,7 +60,7 @@ public class TriggerSpell : MonoBehaviourPun
 
     IEnumerator MoveCardInTriggerSpellEvent(SpellCard spellCard)
     {
-        if (spellCard != null && spellCard.Cost <= matchManager.localPlayer.mana.Number)
+        if (spellCard != null && spellCard.Cost <= matchManager.LocalPlayer.mana.Number)
         {
             print(this.debug($"can use spell {SpellCard}"));
             yield return StartCoroutine(EffectManager.Instance.OnBeforeSummon(spellCard, () =>
