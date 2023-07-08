@@ -1,9 +1,11 @@
 ﻿using Assets.GameComponent.Card.Logic.Effect.Store;
 using Assets.GameComponent.Card.Logic.TargetObject.Select;
 using Assets.GameComponent.Card.LogicCard;
+using JetBrains.Annotations;
 using SerializeReferenceEditor;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.Eventing.Reader;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -61,6 +63,11 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                         [SerializeReference]
                         [SRLogicCard(typeof(GainMonsterStatsValue))]
                         public GainMonsterStatsValue _HP = null;
+
+                        public override void Execute(object registor, MonsterCard monster)
+                        {
+                            _HP.Execute(registor, this, monster);
+                        }
                     }
                     [SRName("Stats/Attack")]
                     public class GainMonsterStatsAttack : GainMonsterStatsData
@@ -68,6 +75,11 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                         [SerializeReference]
                         [SRLogicCard(typeof(GainMonsterStatsValue))]
                         public GainMonsterStatsValue _ATTACK = null;
+
+                        public override void Execute(object registor, MonsterCard monster)
+                        {
+                            _ATTACK.Execute(registor, this, monster);
+                        }
                     }
                     [Serializable]
                     public abstract class GainMonsterStatsValue
@@ -111,7 +123,7 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                                         }
                                         else if (data is GainMonsterStatsAttack gainAttack)
                                         {
-                                            value =  storeObject.Attack;
+                                            value = storeObject.Attack;
                                         }
                                     }
 
@@ -121,14 +133,23 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                         }
 
                     }
+
+                    public abstract void Execute(object registor, MonsterCard monster);
                 }
 
+                public void Execute(object registor, MonsterCard monster)
+                {
+                    if (_Stats != null)
+                    {
+                        _Stats.Execute(registor, monster);
+                    }
+                }
             }
         }
 
 
 
-        public override void GainEffect(object register, EffectManager match)
+        public override bool GainEffect(object register, EffectManager match)
         {
             if (_Gain is GainMonsterAttribute gainAttr)
             {
@@ -137,7 +158,10 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                     if (register is MonsterCard monster)
                     {
                         monster.IsCharming = true;
+                        return true;
                     }
+
+                    return false;
                 }
 
                 if (gainAttr._IsTreating)
@@ -146,27 +170,34 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                     {
                         monster.IsTreating = true;
                         this.debug("monster is treating: " + monster.IsTreating);
+                        return true;
                     }
+
+                    return false;
                 }
                 if (gainAttr._IsDominating)
                 {
                     if (register is MonsterCard monster)
                     {
                         monster.IsDominating = true;
+                        return true;
                     }
+
+                    return false;
                 }
             }
             else if (_Gain is GainMonsterStats gainStarts)
             {
-                if (gainStarts._Stats is GainMonsterStatsHP gainHp)
+                if (register is MonsterCard monster)
                 {
-
+                    gainStarts.Execute(register, monster);
                 }
-                else if (gainStarts._Stats is GainMonsterStatsAttack gainAttack)
+                else
                 {
 
                 }
             }
+            return false;
 
         }
 

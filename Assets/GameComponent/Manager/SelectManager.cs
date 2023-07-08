@@ -1,7 +1,12 @@
 ﻿using Assets.GameComponent.Card.Logic.TargetObject;
 using Assets.GameComponent.Card.Logic.TargetObject.Select;
 using Assets.GameComponent.Card.Logic.TargetObject.Target;
+using Assets.GameComponent.Card.Logic.TargetObject.Target.AnyTarget;
+using Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget;
+using Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget;
+using Assets.GameComponent.Card.LogicCard;
 using Assets.GameComponent.Manager.IManager;
+using ExitGames.Client.Photon.StructWrapping;
 using Photon.Pun;
 using Photon.Realtime;
 using PlayFab.MultiplayerModels;
@@ -57,6 +62,7 @@ namespace Assets.GameComponent.Manager
         }
 
         private List<ISelectManagerTarget> targetPattern = new();
+        private ISelectManagerTarget targetSelected = null;
         public Queue SelectTargetQueue = new Queue();
         private void Start()
         {
@@ -200,20 +206,21 @@ namespace Assets.GameComponent.Manager
                 {
                     if (targetPattern.Contains(cardBase))//match pattern
                     {
-                        if (!SelectTargetQueue.Contains(cardBase))
-                        {
-                            SelectTargetQueue.Enqueue(cardBase);
-                            print(this.debug("Select card", new { card = cardBase.ToString() }));
-                        }
-                        else
-                        {
-                            print(this.debug("You have been select this target for another effect, please choose another one"));
-                        }
+                        //if (!SelectTargetQueue.Contains(cardBase))
+                        //{
+                        targetSelected = cardBase;
+                        //SelectTargetQueue.Enqueue(cardBase);
+                        print(this.debug("Select card", new { card = cardBase.ToString() }));
+                        //}
+                        //else
+                        //{
+                        //    print(this.debug("You have been select this target for another effect, please choose another one"));
+                        //}
 
-                        print(this.debug("SelectTargetQueue count", new
-                        {
-                            SelectTargetQueue.Count
-                        }));
+                        //print(this.debug("SelectTargetQueue count", new
+                        //{
+                        //    SelectTargetQueue.Count
+                        //}));
                     }
                     else
                     {
@@ -228,15 +235,16 @@ namespace Assets.GameComponent.Manager
                 {
                     if (targetPattern.Contains(cardPlayer))//match pattern
                     {
-                        if (!SelectTargetQueue.Contains(cardPlayer))
-                        {
-                            SelectTargetQueue.Enqueue(cardPlayer);
-                            print(this.debug("Select card", new { card = cardPlayer.ToString() }));
-                        }
-                        else
-                        {
-                            print(this.debug("You have been select this target for another effect, please choose another one"));
-                        }
+                        //if (!SelectTargetQueue.Contains(cardPlayer))
+                        //{
+                        targetSelected = cardPlayer;
+                        //SelectTargetQueue.Enqueue(cardPlayer);
+                        print(this.debug("Select Player", new { card = cardPlayer.ToString() }));
+                        //}
+                        //else
+                        //{
+                        //    print(this.debug("You have been select this target for another effect, please choose another one"));
+                        //}
                     }
                     else
                     {
@@ -488,87 +496,236 @@ namespace Assets.GameComponent.Manager
             yield return null;
         }
 
-        public IEnumerator SelectTargets(List<AbstractTargetObject.SelectTargets> selectTargetObjects)
+        public IEnumerator SelectTargets(SelectTarget selectTargets, List<(List<AbstractEffect>, AbstractTarget, object)> result)
         {
-            ///*
-            // * Check enough base condition for select
-            // * *enough card respond to the condition 
-            // * * *select how many card in your option
-            // */
-            //print(this.debug("Select target condition", new
-            //{
-            //    count = selectTargetObjects.Count
-            //}));
+            var ListTargetSelected = new List<ISelectManagerTarget>();
+            result = new List<(List<AbstractEffect>, AbstractTarget, object)>();
+            var graph = GetGraphPlayerSelectTarget(selectTargets);
+            if (graph != null && graph.Count > 0)
+            {
+                for (int i = 0; i < selectTargets.selectTargets.Count; i++)
+                {
+                    List<ISelectManagerTarget> targeTips = new();
+                    print(this.debug($"Path guess", new
+                    {
+                        tips = string.Join("\n", graph.Select(list => string.Join("->", list)))
+                    }));
+                    foreach (var path in graph)
+                    {
+                        var targetTip = path[i];
+                        if (!targeTips.Contains(targetTip))
+                            targeTips.Add(targetTip);
+                    }
+                    print(this.debug($"You can select", new
+                    {
+                        tips = string.Join(" or ", targeTips)
+                    }));
 
-            //CheckConditionTreeNode root = new CheckConditionTreeNode("Root"); // Tạo nút gốc
-            //foreach (var selectitem in selectTargetObjects)
-            //{
-            //    if (selectitem.SelectTargetObject != null) //select option with Type target (Player or card)
-            //    {
-            //        print(this.debug($"Item target Number {selectTargetObjects.IndexOf(selectitem)}"));
-            //        if (selectitem.SelectTargetObject is SelectTargetPlayer selectPlayer)
-            //        {
-            //            continue;
-            //        }
-            //        else if (selectitem.SelectTargetObject is SelectTargetCard selectCard)
-            //        {
-            //            print(this.debug($"Item target Card Number {selectTargetObjects.IndexOf(selectitem)}"));
+                    yield return StartCoroutine(SelectWithPatterns(targeTips, ListTargetSelected));
 
-            //            print(this.debug(null, new
-            //            {
-            //                owner = selectCard.owner.ToString(),
-            //                cardPosition = selectCard.cardPosition.ToString(),
-            //                cardType = selectCard.cardType.ToString()
-            //            }));
-            //            root.insert(root, string.Format("{0},{1},{2}", selectCard.owner.ToString(), selectCard.cardPosition.ToString(), selectCard.cardType.ToString()));
-            //            print(this.debug("After insert to Node"));
-            //        }
-            //        else if (selectitem.SelectTargetObject is SelectTargetAny selectAny)
-            //        {
-            //            continue;
-            //        }
-            //        else
-            //        {
-            //            print(this.debug("Not found type SelectTargetObject"));
-            //        }
-            //    }
-            //}
-            ////check condition
-            //var flag = root.ProvideCardAndCheck(root, "Root", true);
-            ///*
-            // * execute condition
-            // */
-            //if (flag)
-            //{
-            //    foreach (var selectitem in selectTargetObjects)
-            //    {
-            //        if (selectitem.SelectTargetObject != null) //select option with Type target (Player or card)
-            //        {
-            //            if (selectitem.SelectTargetObject is SelectTargetPlayer)
-            //            {
-            //                continue;
-            //            }
-            //            else if (selectitem.SelectTargetObject is SelectTargetCard selectCard)
-            //            {
-            //                print(this.debug(null, new
-            //                {
-            //                    owner = selectCard.owner.ToString(),
-            //                    cardPosition = selectCard.cardPosition.ToString(),
-            //                    cardType = selectCard.cardType.ToString()
-            //                }));
-            //                yield return StartCoroutine(SelectManager.Instance.Select(selectCard));
-            //            }
-            //        }
-            //    }
+                    if (ListTargetSelected.Count == i + 1)
+                    {
+                        var targetSelected = ListTargetSelected[i];
+                        print(this.debug("Remove path not valid", new
+                        {
+                            targetSelected
+                        }));
 
-            //}
-            //else
-            //{
-            //    print(this.debug("Can not respone to the condition"));
-            //}
+                        var targetElement = selectTargets.selectTargets[i];
+                        if (targetElement.target is AnyTarget any)
+                        {
+                            if (targetSelected is CardBase card)
+                            {
+                                targetElement.target = new CardTarget
+                                {
+                                    cardPosition = (TargetCardPosition)card.Position,
+                                    owner = (TargetCardOwner)card.CardOwner,
+                                    Rarity = (TargetRarity)card.RarityCard,
+                                    region = (TargetRegionCard)card.RegionCard
+                                };
+                            }
+                            else
+                            if (targetSelected is CardPlayer player)
+                            {
+                                targetElement.target = new PlayerTarget
+                                {
+                                    side = PlayerTarget.TargetPlayerSide.You
+                                };
+                            }
+                        }
+                        result.Add((targetElement.Effects, targetElement.target, targetSelected));
+                        //action(targetElement.Effects, targetElement.target, targetSelected);
+                        graph.RemoveAll(list => list[i] != targetSelected);
+                    }
+                    else
+                    {
+                        print(this.debug("Target Selected Not store!!"));
+                    }
+                }
+            }
+            else
+            {
+                print(this.debug("does not enough condition to select all targets"));
+            }
+
+
             yield return null;
         }
-        public IEnumerator SelectAllCardInField(AbstractTargetObject.SelectTargets item)
+
+        public List<List<ISelectManagerTarget>> GetGraphPlayerSelectTarget(SelectTarget selectTargets)
+        {
+            /*
+             * Check enough base condition for select
+             * *enough card respond to the condition 
+             * * *select how many card in your option
+             */
+            print(this.debug("Select target condition", new
+            {
+                count = selectTargets.selectTargets.Count
+            }));
+
+            //CheckConditionTreeNode root = new CheckConditionTreeNode("Root"); // Tạo nút gốc
+            List<List<ISelectManagerTarget>> trackedNode = new List<List<ISelectManagerTarget>>(); // Tạo mảng lưu trữ các nút con
+
+            for (int i = 0; i < selectTargets.selectTargets.Count; i++)
+            {
+                var selectElement = selectTargets.selectTargets[i];
+                print(this.debug($"Target {i}", new
+                {
+                    selectElement.GetType().Name
+                }));
+                if (selectElement.target is PlayerTarget selectPlayer)
+                {
+
+                    var targets = selectPlayer.Execute(MatchManager.instance);
+                    print(this.debug($"Target {i} is target Player", new
+                    {
+                        targets.Count
+                    }));
+                    if (targets != null && targets.Count > 0)
+                    {
+                        trackedNode.Add(targets.Cast<ISelectManagerTarget>().ToList());
+                    }
+                    else
+                    {
+                        trackedNode.Add(new List<ISelectManagerTarget>());
+
+                    }
+                }
+                else if (selectElement.target is CardTarget selectCard)
+                {
+                    var targets = selectCard.Execute(MatchManager.instance);
+                    print(this.debug($"Target {i} is target Card", new
+                    {
+                        targets.Count
+                    }));
+                    if (targets != null && targets.Count > 0)
+                    {
+                        trackedNode.Add(targets.Cast<ISelectManagerTarget>().ToList());
+                    }
+                    else
+                    {
+                        trackedNode.Add(new List<ISelectManagerTarget>());
+                    }
+                }
+                else if (selectElement.target is AnyTarget any)
+                {
+                    var targets = any.Execute(MatchManager.instance);
+                    print(this.debug($"Target {i} is target Card", new
+                    {
+                        targets.Count
+                    }));
+                    if (targets != null && targets.Count > 0)
+                    {
+                        trackedNode.Add(targets.Cast<ISelectManagerTarget>().ToList());
+                    }
+                    else
+                    {
+                        trackedNode.Add(new List<ISelectManagerTarget>());
+                    }
+                }
+            }
+            var result = GuessPlayerSelectTip(trackedNode);
+            print(this.debug("Guess select Path", new
+            {
+                paths = string.Join("\n", result.Select(list => string.Join("->", list)))
+            }));
+            return result;
+        }
+
+        private List<List<ISelectManagerTarget>> GuessPlayerSelectTip(List<List<ISelectManagerTarget>> lists)
+        {
+            List<List<ISelectManagerTarget>> result = new List<List<ISelectManagerTarget>>();
+            if (lists == null || lists.Count == 0 || lists.Any(sublist => sublist == null || sublist.Count == 0))
+            {
+                print(this.debug("No target input"));
+                return new List<List<ISelectManagerTarget>>();
+            }
+            else
+            if (lists.Count == 1)
+            {
+                print(this.debug("just 1 target"));
+
+                foreach (var element in lists.First())
+                {
+                    result.Add(new List<ISelectManagerTarget> { element });
+                }
+                return result;
+            }
+
+            print(this.debug("Start"));
+            Queue<List<ISelectManagerTarget>> queue = new Queue<List<ISelectManagerTarget>>();
+
+            foreach (var target in lists.First())
+            {
+                queue.Enqueue(new List<ISelectManagerTarget>() { target });
+            }
+
+            for (int i = 1; i < lists.Count; i++)
+            {
+                int size = queue.Count;
+                for (int j = 0; j < size; j++)
+                {
+                    var path = queue.Dequeue();
+                    foreach (var element in lists[i])
+                    {
+                        if (!path.Contains(element))
+                        {
+                            print(this.debug("New"));
+
+                            List<ISelectManagerTarget> newPath = new List<ISelectManagerTarget>(path)
+                            {
+                                element
+                            };
+                            if (i == lists.Count - 1)
+                            {
+                                result.Add(newPath);
+                                print(this.debug("Found path", new
+                                {
+                                    path = string.Join("->", newPath)
+                                }));
+                            }
+                            else // Ngược lại, thêm bản sao vào hàng đợi để duyệt tiếp
+                            {
+                                print(this.debug("Next", new
+                                {
+                                    path = string.Join("->", newPath) + " -> ?"
+                                }));
+                                queue.Enqueue(newPath);
+                            }
+                        }
+                        else
+                        {
+                            print(this.debug("repeated"));
+                        }
+
+                    }
+                }
+            }
+
+            return result; ;
+        }
+        public IEnumerator SelectAllCardInField(AbstractTarget item)
         {
             //print(this.debug());
             //SelectTargetQueue.Clear();
@@ -623,8 +780,9 @@ namespace Assets.GameComponent.Manager
             yield return null;
         }
 
-        public IEnumerator SelectWithPatterns<T>(List<T> targets) where T : ISelectManagerTarget
+        public IEnumerator SelectWithPatterns<T>(List<T> targets, List<ISelectManagerTarget> result) where T : ISelectManagerTarget
         {
+            targetPattern.Clear();
             foreach (var target in targets)
             {
                 target.IsSelectAble = true;
@@ -632,9 +790,14 @@ namespace Assets.GameComponent.Manager
                 print(this.debug($"Selectable item : {target}"));
             }
 
-            int offset = SelectTargetQueue.Count;
             IsWatingPlayerSelect = true;
-            yield return new WaitUntil(() => offset < SelectTargetQueue.Count);
+            do
+            {
+                print(this.debug("Please select target"));
+                yield return new WaitUntil(() => targetSelected != null);
+            } while (result.Contains(targetSelected));
+            result.Add(targetSelected);
+            targetSelected = null;
             IsWatingPlayerSelect = false;
             yield return null;
         }

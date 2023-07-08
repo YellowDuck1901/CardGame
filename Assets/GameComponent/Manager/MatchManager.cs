@@ -329,8 +329,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
         SetUpField();
 
-        string deckRed = PhotonNetwork.CurrentRoom.CustomProperties[K_Player.DeckBlue].ToString(); //get desk Serialize from photon custom property
-        string deckBlue = PhotonNetwork.CurrentRoom.CustomProperties[K_Player.DeckRed].ToString();
+        string deckBlue = PhotonNetwork.CurrentRoom.CustomProperties[K_Player.DeckBlue].ToString(); //get desk Serialize from photon custom property
+        string deckRed = PhotonNetwork.CurrentRoom.CustomProperties[K_Player.DeckRed].ToString();
 
         yield return StartCoroutine(bluePlayer.deck.getCardDataInDeck(deckBlue)); //Init desk in match for blue
 

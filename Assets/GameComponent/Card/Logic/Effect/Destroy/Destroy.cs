@@ -11,17 +11,18 @@ namespace Assets.GameComponent.Card.Logic.Effect.Destroy
     [SRName("Logic/Effect/Destroy")]
     public class DestroyObject : AbstractEffect
     {
-        public override void GainEffect(object register, EffectManager match)
+        public override bool GainEffect(object register, EffectManager match)
         {
             if (register is MonsterCard monster)
             {
                 monster.MoveToGraveyard();
+                return true;
             }
+            return false;
         }
 
         public override void RevokeEffect(object register, MatchManager match)
         {
-            throw new NotImplementedException();
         }
     }
 }

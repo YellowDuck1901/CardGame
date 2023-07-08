@@ -37,7 +37,7 @@ namespace Assets.GameComponent.Card.LogicCard
                 {
                     public override int GetPitch(MatchManager instance)
                     {
-                        throw new NotImplementedException();
+                        return 0;//TODO: Get value from target
                     }
                 }
                 [SRName("Pitch/Pitch with number count")]
@@ -71,6 +71,6 @@ namespace Assets.GameComponent.Card.LogicCard
         }
 
         public abstract void RevokeEffect(object register, MatchManager match);
-        public abstract void GainEffect(object register, EffectManager match);
+        public abstract bool GainEffect(object register, EffectManager match);
     }
 }

@@ -149,8 +149,9 @@ namespace Assets.GameComponent.Card.Logic.Effect.Store
         {
         }
 
-        public override void GainEffect(object register, EffectManager match)
+        public override bool GainEffect(object register, EffectManager match)
         {
+            return true;
         }
 
         // Get or set the element with the specified key

@@ -14,7 +14,7 @@ namespace Assets.GameComponent.Card.LogicCard.ListLogic.Effect
         public int Attack, Hp;
         public bool InTurn;
 
-        public override void GainEffect(object register, EffectManager match)
+        public override bool GainEffect(object register, EffectManager match)
         {
             MonoBehaviour.print(match.debug("GainEffect Buffstart", new
             {
@@ -29,8 +29,9 @@ namespace Assets.GameComponent.Card.LogicCard.ListLogic.Effect
                 monster.Attack += Attack;
                 monster.Hp += Hp;
                 monster.EffectSContain.Add(this);
-
+                return true;
             }
+            return false;
         }
 
         public override void RevokeEffect(object register, MatchManager match)

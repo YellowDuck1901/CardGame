@@ -12,7 +12,6 @@ using UnityEngine;
 namespace Assets.GameComponent.Card.Logic.TargetObject.Select
 {
     [SRName("Logic/Select/Other/Select Monster Strongest")]
-
     public class SelectStrongest : AbstractAction
     {
         /*
@@ -78,7 +77,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
              */
             if (Rarity != TargetRarity.Any)
             {
-                targets.RemoveAll(card => card.RarityCard.ToString().CompareTo(Rarity) != 0);
+                targets.RemoveAll(card => card.RarityCard.ToString().CompareTo(Rarity.ToString()) != 0);
             }
 
 
@@ -87,7 +86,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
              */
             if (region != TargetRegionCard.Any)
             {
-                targets.RemoveAll(card => card.RegionCard.ToString().CompareTo(region) != 0);
+                targets.RemoveAll(card => card.RegionCard.ToString().CompareTo(region.ToString()) != 0);
             }
 
             var monsters = targets.Select(card => card as MonsterCard).ToList();

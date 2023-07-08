@@ -1,4 +1,5 @@
-﻿using Assets.GameComponent.Card.Logic.TargetObject;
+﻿using Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self;
+using Assets.GameComponent.Card.Logic.TargetObject;
 using SerializeReferenceEditor;
 using System;
 using System.Collections.Generic;
@@ -10,7 +11,7 @@ namespace Assets.GameComponent.Card.Logic.RegisterLocalEvent
 {
     [SRName("Logic/RegisterLocalEvent")]
 
-    public class RegisterLocalEvent : AbstractTargetSelfObject
+    public class RegisterLocalEvent : SelectSelf
     {
         public EventID EventID;
 

@@ -13,9 +13,9 @@ namespace Assets.GameComponent.Card.Logic.Effect.UseSpell
     public class UseSpell : AbstractEffect
     {
         public ScriptableObject SpellTarget;
-        public override void GainEffect(object register, EffectManager match)
+        public override bool GainEffect(object register, EffectManager match)
         {
-            
+            return true;
           
         }
 

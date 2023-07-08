@@ -16,9 +16,23 @@ namespace Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self
 
     public class SelectSelf : AbstractAction
     {
+        [Header("Target")]
+        [SerializeReference]
+        [SRLogicCard(typeof(SelfType))]
+        public SelfType target = null;
+
         [Header("Effects")]
         [SerializeReference]
         [SRLogicCard(typeof(AbstractEffect))]
         public List<AbstractEffect> Effects = null;
+        [Serializable]
+        public abstract class SelfType
+        {
+            [SRName("Self type/Card")]
+            public class SelfCard : SelfType { }
+            [SRName("Self type/CardPlayer")]
+            public class SelfCardPlayer : SelfType { }
+
+        }
     }
 }

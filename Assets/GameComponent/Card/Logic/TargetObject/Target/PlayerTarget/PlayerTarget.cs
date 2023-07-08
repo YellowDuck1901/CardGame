@@ -18,7 +18,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget
     {
         public enum TargetPlayerSide
         {
-            Any, You, Opponent
+            Any = 0, You = 1, Opponent = 2
         }
 
         [Header("COMMON")]

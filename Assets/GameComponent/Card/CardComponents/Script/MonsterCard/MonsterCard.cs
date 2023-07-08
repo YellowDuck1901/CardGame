@@ -739,15 +739,15 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     {
         StringBuilder builder = new StringBuilder();
         builder.AppendLine($"[MONSTER] {Name}{{{Cost}}} {Attack}|{Hp}");
-        IEffectAttributes effectAttributes = this;
-        builder.AppendLine(this.debug("-", new
-        {
-            IsCharming,
-            IsTreating,
-            IsDominating,
-            IsBlockAttack,
-            IsBlockDefend
-        }));
+        //IEffectAttributes effectAttributes = this;
+        //builder.AppendLine(this.debug("-", new
+        //{
+        //    IsCharming,
+        //    IsTreating,
+        //    IsDominating,
+        //    IsBlockAttack,
+        //    IsBlockDefend
+        //}));
         return builder.ToString();
     }
 

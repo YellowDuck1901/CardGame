@@ -1,4 +1,5 @@
 ﻿using Assets.GameComponent.Card.Logic.TargetObject.Target;
+using Assets.GameComponent.Card.Logic.TargetObject.Target.AnyTarget;
 using Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget;
 using Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget;
 using Assets.GameComponent.Card.LogicCard;
@@ -22,7 +23,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject
         public class SelectTargets
         {
             [SerializeReference]
-            [SRLogicCard(typeof(CardTarget), typeof(PlayerTarget))]
+            [SRLogicCard(typeof(CardTarget), typeof(PlayerTarget), typeof(AnyTarget))]
             public AbstractTarget target = null;
 
             [SerializeReference]

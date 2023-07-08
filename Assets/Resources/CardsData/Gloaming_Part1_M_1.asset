@@ -29,56 +29,68 @@ MonoBehaviour:
   <IsBlockAttack>k__BackingField: 0
   <IsBlockDefend>k__BackingField: 0
   CardEffects:
-  - rid: 1073282871877435392
+  - rid: 1073282966915383307
   references:
     version: 2
     RefIds:
-    - rid: 1073282871877435392
-      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+    - rid: 1073282966915383307
+      type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Card: {fileID: 0}
         Actions:
-        - rid: 1073282871877435406
-    - rid: 1073282871877435406
+        - rid: 1073282966915383308
+    - rid: 1073282966915383308
       type: {class: Have, ns: Assets.GameComponent.Card.Logic.Have, asm: Assembly-CSharp}
       data:
         circle: 1
         target:
-          rid: 1073282871877435410
+          rid: 1073282966915383309
         Actions:
-        - rid: 1073282871877435414
-    - rid: 1073282871877435410
-      type: {class: PlayerTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget,
+        - rid: 1073282966915383312
+    - rid: 1073282966915383309
+      type: {class: CardTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget,
         asm: Assembly-CSharp}
       data:
-        side: 2
-        playerOptions:
-        - rid: 1073282871877435411
+        owner: 2
+        cardPosition: 4
+        Rarity: 0
+        region: 0
+        CardType:
+          rid: 1073282966915383310
         match: {fileID: 0}
-    - rid: 1073282871877435411
-      type: {class: PlayerTarget/TargetPlayerOption/TargetPlayerOtpHP, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget,
+    - rid: 1073282966915383310
+      type: {class: CardTarget/TargetCardType/TargetCardMonster, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget,
         asm: Assembly-CSharp}
       data:
-        value:
-          rid: 1073282871877435412
-    - rid: 1073282871877435412
-      type: {class: AbstractTarget/AbstractTargetDataType/AbstractTargetDataTypeValue/ValueNumber,
-        ns: Assets.GameComponent.Card.Logic.TargetObject.Target, asm: Assembly-CSharp}
+        monsterOptions:
+        - rid: 1073282966915383311
+    - rid: 1073282966915383311
+      type: {class: CardTarget/TargetCardType/TargetCardMonster/TargetCardMonsterOption/TargetCardMonsterOptAttribute,
+        ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget, asm: Assembly-CSharp}
       data:
-        comepare: 2
-        number: 10
-    - rid: 1073282871877435414
+        attributes:
+          _IsCharming: 1
+          _IsTreating: 0
+          _IsDominating: 0
+          _IsBlockAttack: 0
+          _IsBlockDefend: 0
+    - rid: 1073282966915383312
       type: {class: SelectSelf, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
         asm: Assembly-CSharp}
       data:
+        target:
+          rid: 1073282966915383313
         Effects:
-        - rid: 1073282871877435415
-    - rid: 1073282871877435415
+        - rid: 1073282966915383314
+    - rid: 1073282966915383313
+      type: {class: SelectSelf/SelfType/SelfCard, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}
+    - rid: 1073282966915383314
       type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
         asm: Assembly-CSharp}
       data:
         pitch: []
-        Attack: 2
+        Attack: 10
         Hp: 0
         InTurn: 0

@@ -151,9 +151,13 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable, ISelectManagerTarget
 
     }
 
+    public override string ToString()
+    {
+        return string.Format("[PLAYER]: {0} - {1}", name, side);
+    }
+
     public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {
-
     }
     //public List<MonsterCard> GetAllCard()
     //{
@@ -207,3 +211,4 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable, ISelectManagerTarget
     //}
 }
 
+ 

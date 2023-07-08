@@ -18,7 +18,8 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
 {
     public enum TargetCardOwner
     {
-        You, Opponent
+        You = 1,
+        Opponent = 2
     }
     public enum TargetCardPosition
     {
@@ -68,10 +69,10 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
          * COMMON
          */
         [Header("COMMON")]
-        public TargetCardOwner owner;
-        public TargetCardPosition cardPosition;
-        public TargetRarity Rarity;
-        public TargetRegionCard region;
+        public TargetCardOwner owner = TargetCardOwner.You;
+        public TargetCardPosition cardPosition = TargetCardPosition.Any;
+        public TargetRarity Rarity = TargetRarity.Any;
+        public TargetRegionCard region = TargetRegionCard.Any;
 
         /*
          * TYPE
