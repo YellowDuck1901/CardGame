@@ -13,39 +13,11 @@ using static Assets.GameComponent.Card.Logic.TargetObject.Target.AbstractTarget.
 using System.Drawing.Printing;
 using static UnityEngine.Rendering.DebugUI;
 using Assets.GameComponent.Card.Logic.Effect;
+using System.Security.Policy;
 
 namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
 {
-    public enum TargetCardOwner
-    {
-        You = 1,
-        Opponent = 2
-    }
-    public enum TargetCardPosition
-    {
-        Any,
-        InDeck,
-        InHand,
-        InFightField,
-        InSummonField,
-        InGraveyard,
-        InTriggerSpellField
-    }
-    public enum TargetRarity
-    {
-        Any = 0,
-        Normal = 1,
-        Elite = 2,
-        Legendary = 3,
-        Savior = 4
-    }
-    public enum TargetRegionCard
-    {
-        Any = 0,
-        FrostClaw = 1,
-        ForestBeast = 2,
-        Gloaming = 3
-    }
+
     [Serializable]
     [SRName("Target type/Card")]
     public class CardTarget : AbstractTarget
@@ -69,10 +41,10 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
          * COMMON
          */
         [Header("COMMON")]
-        public TargetCardOwner owner = TargetCardOwner.You;
-        public TargetCardPosition cardPosition = TargetCardPosition.Any;
-        public TargetRarity Rarity = TargetRarity.Any;
-        public TargetRegionCard region = TargetRegionCard.Any;
+        public CardOwner owner = CardOwner.You;
+        public CardPosition cardPosition = CardPosition.Any;
+        public Rarity Rarity = Rarity.Any;
+        public RegionCard region = RegionCard.Any;
 
         /*
          * TYPE
@@ -89,17 +61,21 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
         {
             List<CardBase> targets = new();
             CardPlayer player = null;
-            if (owner == TargetCardOwner.You)
+            if (owner == CardOwner.You)
             {
                 player = instance.LocalPlayer;
             }
-            else if (owner == TargetCardOwner.Opponent)
+            else if (owner == CardOwner.Opponent)
             {
                 player = instance.OppnentPlayer;
             }
             else
             {
-                Debug.Log(this.debug("not found player selected"));
+                Debug.Log(this.debug("not found player selected", new
+                {
+                    owner,
+                    cardPosition
+                }));
                 return targets;
             }
 
@@ -108,32 +84,37 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
              */
             switch (cardPosition)
             {
-                case TargetCardPosition.Any:
+                case CardPosition.Any:
 
                     break;
-                case TargetCardPosition.InDeck:
+                case CardPosition.InDeck:
                     targets = player.deck.GetAll();
                     break;
-                case TargetCardPosition.InHand:
+                case CardPosition.InHand:
                     targets = player.hand.GetAllCardInHand();
                     break;
-                case TargetCardPosition.InFightField:
-                    targets = player.fightZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
+                case CardPosition.InFightField:
+                    targets = player.fightZones.Where(zone => zone.isFilled() && zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
                     break;
-                case TargetCardPosition.InSummonField:
-                    targets = player.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
+                case CardPosition.InSummonField:
+                    targets = player.summonZones.Where(zone => zone.isFilled() && zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
                     break;
-                case TargetCardPosition.InGraveyard:
+                case CardPosition.InGraveyard:
                     break;
-                case TargetCardPosition.InTriggerSpellField:
+                case CardPosition.InTriggerSpellField:
                     break;
                 default:
-                    break;
+                    Debug.Log(this.debug("not found position selected", new
+                    {
+                        owner,
+                        cardPosition
+                    }));
+                    return targets;
             }
             /*
              * Rarity filter
              */
-            if (Rarity != TargetRarity.Any)
+            if (Rarity != Rarity.Any)
             {
                 targets.RemoveAll(card => card.RarityCard.ToString().CompareTo(Rarity.ToString()) != 0);
             }
@@ -142,7 +123,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
             /*
              * Region filter
              */
-            if (region != TargetRegionCard.Any)
+            if (region != RegionCard.Any)
             {
                 targets.RemoveAll(card => card.RegionCard.ToString().CompareTo(region.ToString()) != 0);
             }

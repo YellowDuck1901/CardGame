@@ -233,5 +233,11 @@ public class FightZone : MonoBehaviourPun, IPunObservable
     public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {
     }
+
+    public bool isFilled()
+    {
+        print(this.debug("children count: " + this.gameObject.transform.childCount));
+        return this.gameObject.transform.childCount > 0;
+    }
     // Start is called before the first frame update
 }

@@ -8,7 +8,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing.Printing;
 using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -63,11 +62,6 @@ namespace Assets.GameComponent.Card.Logic.Effect.CreateCard
 
             cardCreated = Card;
 
-            if (Card != null)
-            {
-                return true;
-            }
-            return false;
 
             // init
             CardPlayer CardOwner = null;
@@ -107,6 +101,59 @@ namespace Assets.GameComponent.Card.Logic.Effect.CreateCard
                 }
 
             }
+            //    else if (CardPosition == CardPosition.InSummonField)
+            //    {
+            //        Debug.Log(MatchManager.instance.debug("Create into summon field", new { Card }));
+            //        if (Card != null)
+            //        {
+            //            Debug.Log("CREATE CARD ~ CHECK POSITION");
+            //            SummonZone zone = CardOwner.summonZones.FirstOrDefault(zone => !zone.isFilled() && !zone.isSelected);
+            //            Debug.Log(MatchManager.instance.debug("Zone to put card into", new { zone }));
+
+            //            if (zone != null)
+            //            {
+            //                zone.isSelected = true;
+            //                Debug.Log("zone target: " + zone.photonView.ViewID);
+            //                Debug.Log(MatchManager.instance.debug("Start call to SummonCardEvent", new
+            //                {
+            //                    card = Card as MonsterCard,
+            //                    summonZone = zone,
+            //                    cardPosition = CardPosition.InDeck
+            //                }));
+            //                MatchManager.instance.SummonCardEvent(new SummonArgs
+            //                {
+            //                    card = Card as MonsterCard,
+            //                    summonZone = zone,
+            //                    cardPosition = CardPosition.InDeck,
+            //                    isSpecialSummon = true
+            //                });
+
+            //                Debug.Log(MatchManager.instance.debug("End call to SummonCardEvent"));
+            //                //MatchManager.instance.ExecuteSummonCardAction(zone, Card as MonsterCard);
+            //            }
+            //            else
+            //            {
+            //                Debug.Log("destroy object ~ not enough zone: " + Card.Name);
+            //                GameObject.Destroy(Card.gameObject);
+            //            }
+            //        }
+            //        else
+            //        {
+            //            Debug.Log("Card is NULL");
+            //        }
+            //        //yield return StartCoroutine(EffectManager.Instance.OnBeforeSummon(monsterCardInHand, () =>
+            //        //    {
+            //        //        print(this.debug($"Summon {monsterCardInHand.ToString()}"));
+            //        //        this.PostEvent(EventID.OnSummonMonster,
+            //        //               new SummonArgs
+            //        //               {
+            //        //                   card = monsterCardInHand,
+            //        //                   summonZone = this
+            //        //               }
+            //        //               );
+            //        //    }));
+            //    }
+            return true;
         }
 
         public override void RevokeEffect(object register, MatchManager match)

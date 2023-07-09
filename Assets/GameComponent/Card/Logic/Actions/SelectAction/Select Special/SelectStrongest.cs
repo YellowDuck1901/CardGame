@@ -18,24 +18,24 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
          * COMMON
          */
         [Header("COMMON")]
-        public TargetCardOwner owner;
-        public TargetCardPosition cardPosition;
-        public TargetRarity Rarity;
-        public TargetRegionCard region;
+        public CardOwner owner;
+        public CardPosition cardPosition;
+        public Rarity Rarity;
+        public RegionCard region;
 
         [SerializeReference]
         [SRLogicCard(typeof(AbstractEffect))]
         public List<AbstractEffect> Effects = null;
 
-        public MonsterCard Execute(MatchManager instance)
+        public MonsterCard Execute(object registor, MatchManager instance)
         {
             List<CardBase> targets = new();
             CardPlayer player = null;
-            if (owner == TargetCardOwner.You)
+            if (owner == CardOwner.You)
             {
                 player = instance.LocalPlayer;
             }
-            else if (owner == TargetCardOwner.Opponent)
+            else if (owner == CardOwner.Opponent)
             {
                 player = instance.OppnentPlayer;
             }
@@ -50,24 +50,24 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
              */
             switch (cardPosition)
             {
-                case TargetCardPosition.Any:
+                case CardPosition.Any:
 
                     break;
-                case TargetCardPosition.InDeck:
+                case CardPosition.InDeck:
                     targets = player.deck.GetAll();
                     break;
-                case TargetCardPosition.InHand:
+                case CardPosition.InHand:
                     targets = player.hand.GetAllCardInHand();
                     break;
-                case TargetCardPosition.InFightField:
+                case CardPosition.InFightField:
                     targets = player.fightZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
                     break;
-                case TargetCardPosition.InSummonField:
+                case CardPosition.InSummonField:
                     targets = player.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
                     break;
-                case TargetCardPosition.InGraveyard:
+                case CardPosition.InGraveyard:
                     break;
-                case TargetCardPosition.InTriggerSpellField:
+                case CardPosition.InTriggerSpellField:
                     break;
                 default:
                     break;
@@ -75,7 +75,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
             /*
              * Rarity filter
              */
-            if (Rarity != TargetRarity.Any)
+            if (Rarity != Rarity.Any)
             {
                 targets.RemoveAll(card => card.RarityCard.ToString().CompareTo(Rarity.ToString()) != 0);
             }
@@ -84,12 +84,17 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
             /*
              * Region filter
              */
-            if (region != TargetRegionCard.Any)
+            if (region != RegionCard.Any)
             {
                 targets.RemoveAll(card => card.RegionCard.ToString().CompareTo(region.ToString()) != 0);
             }
 
             var monsters = targets.Select(card => card as MonsterCard).ToList();
+            
+            if (registor is MonsterCard regisM)
+            {
+                monsters.RemoveAll(monster => monster == regisM);
+            }
 
             int strongestAttack = monsters.Max(x => x.Attack);
             // lấy được list monster có ATK cao nhất

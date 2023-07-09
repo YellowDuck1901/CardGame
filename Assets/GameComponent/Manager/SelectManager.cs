@@ -499,7 +499,6 @@ namespace Assets.GameComponent.Manager
         public IEnumerator SelectTargets(SelectTarget selectTargets, List<(List<AbstractEffect>, AbstractTarget, object)> result)
         {
             var ListTargetSelected = new List<ISelectManagerTarget>();
-            result = new List<(List<AbstractEffect>, AbstractTarget, object)>();
             var graph = GetGraphPlayerSelectTarget(selectTargets);
             if (graph != null && graph.Count > 0)
             {
@@ -538,10 +537,10 @@ namespace Assets.GameComponent.Manager
                             {
                                 targetElement.target = new CardTarget
                                 {
-                                    cardPosition = (TargetCardPosition)card.Position,
-                                    owner = (TargetCardOwner)card.CardOwner,
-                                    Rarity = (TargetRarity)card.RarityCard,
-                                    region = (TargetRegionCard)card.RegionCard
+                                    cardPosition = (CardPosition)card.Position,
+                                    owner = (CardOwner)card.CardOwner,
+                                    Rarity = (Rarity)card.RarityCard,
+                                    region = (RegionCard)card.RegionCard
                                 };
                             }
                             else

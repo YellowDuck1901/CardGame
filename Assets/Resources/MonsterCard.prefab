@@ -960,6 +960,7 @@ MonoBehaviour:
   _defaultHp: 0
   Hand: {fileID: 0}
   Deck: {fileID: 0}
+  _isTreating: 0
   charmingCount: 0
   _IsCharming: 0
   _IsDominating: 0

@@ -33,10 +33,10 @@ namespace Assets.GameComponent.Card.Logic.Actions.Specify
             public class SpecifyCard : SpecifyType
             {
                 [Header("COMMON")]
-                public TargetCardOwner owner = TargetCardOwner.You;
-                public TargetCardPosition cardPosition = TargetCardPosition.Any;
-                public TargetRarity Rarity = TargetRarity.Any;
-                public TargetRegionCard region = TargetRegionCard.Any;
+                public CardOwner owner = CardOwner.You;
+                public CardPosition cardPosition = CardPosition.Any;
+                public Rarity Rarity = Rarity.Any;
+                public RegionCard region = RegionCard.Any;
 
                 public ScriptableObject target;
 
@@ -77,16 +77,16 @@ namespace Assets.GameComponent.Card.Logic.Actions.Specify
             public class SpecifyCardPlayer : SpecifyType
             {
                 [Header("COMMON")]
-                public TargetCardOwner side;
+                public CardOwner side;
                 public CardPlayer Execute(MatchManager instance)
                 {
                     CardPlayer target = null;
                     switch (side)
                     {
-                        case TargetCardOwner.You:
+                        case CardOwner.You:
                             target = instance.LocalPlayer;
                             break;
-                        case TargetCardOwner.Opponent:
+                        case CardOwner.Opponent:
                             target = instance.OppnentPlayer;
                             break;
                         default:

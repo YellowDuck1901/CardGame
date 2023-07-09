@@ -94,7 +94,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 
     #region Get Set
 
-    private bool _isTreating;
+    [SerializeField]private bool _isTreating;
     public bool IsTreating
     {
         get
@@ -258,8 +258,6 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     }
     public override CardOwner CardOwner
     {
-
-
         get { return _cardOwner; }
         set { _cardOwner = value; }
     }
@@ -771,7 +769,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
                 Hand = CardPlayer.GetComponentInChildren<Hand>();
                 Deck = CardPlayer.GetComponentInChildren<Deck>();
-
+                CardOwner = CardOwner.You;
 
                 //becom children of deck
                 this.transform.parent = Deck.transform;
@@ -790,6 +788,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
                 Hand = CardPlayer.GetComponentInChildren<Hand>();
                 Deck = CardPlayer.GetComponentInChildren<Deck>();
+                CardOwner = CardOwner.You;
 
 
                 //add card to list card in deck
@@ -814,6 +813,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
                 Hand = CardPlayer.GetComponentInChildren<Hand>();
                 Deck = CardPlayer.GetComponentInChildren<Deck>();
+                CardOwner = CardOwner.Opponent;
 
                 //becom children of deck
                 this.transform.parent = Deck.transform;
@@ -833,6 +833,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 CardPlayer = side.transform.GetComponentInChildren<CardPlayer>();
                 Hand = CardPlayer.GetComponentInChildren<Hand>();
                 Deck = CardPlayer.GetComponentInChildren<Deck>();
+                CardOwner = CardOwner.Opponent;
 
                 //becom children of deck
                 this.transform.parent = Deck.transform;

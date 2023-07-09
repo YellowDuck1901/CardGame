@@ -31,11 +31,11 @@ namespace Assets.GameComponent.Card.LogicCard
 
             public abstract class PitchType
             {
-                public abstract int GetPitch(MatchManager instance);
+                public abstract int GetPitch(object register, MatchManager instance);
                 [SRName("Pitch/Pitch with value")]
                 public class PitchValue : PitchType
                 {
-                    public override int GetPitch(MatchManager instance)
+                    public override int GetPitch(object register, MatchManager instance)
                     {
                         return 0;//TODO: Get value from target
                     }
@@ -46,11 +46,13 @@ namespace Assets.GameComponent.Card.LogicCard
                     [SerializeReference]
                     [SRLogicCard(typeof(CardTarget), typeof(PlayerTarget))]
                     public AbstractTarget target = null;
-                    public override int GetPitch(MatchManager instance)
+                    public override int GetPitch(object register, MatchManager instance)
                     {
                         if (target is CardTarget cardTarget)
                         {
-                            return cardTarget.Execute(instance).Count;
+                            var cards = cardTarget.Execute(instance);
+                            cards.RemoveAll(card => card == (CardBase)register);
+                            return cards.Count;
                         }
                         else if (target is PlayerTarget playerTarget)
                         {

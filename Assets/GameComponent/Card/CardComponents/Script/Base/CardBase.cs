@@ -18,14 +18,15 @@ using static EventGameHandler;
 
 public enum SpellType
 {
-    Slow, Fast
+    Any, Slow, Fast
 }
 public enum Rarity
 {
-    Normal = 1,
-    Elite = 2,
-    Legendary = 3,
-    Savior = 4
+    Any,
+    Normal,
+    Elite,
+    Legendary,
+    Savior
 };
 
 public enum CardPosition
@@ -41,19 +42,24 @@ public enum CardPosition
 
 public enum CardOwner
 {
-    You, Opponent
+    Any,
+    You,
+    Opponent
 }
 
 public enum CardType
 {
-    Monster, Spell
+    Any,
+    Monster,
+    Spell
 }
 
 public enum RegionCard
 {
-    FrostClaw = 1,
-    ForestBeast = 2,
-    Gloaming = 3
+    Any,
+    FrostClaw,
+    ForestBeast,
+    Gloaming
 }
 
 public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, INotifyPropertyChanged, ISelectManagerTarget, IAbstractTarget
