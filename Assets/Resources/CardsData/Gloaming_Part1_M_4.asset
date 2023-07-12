@@ -33,8 +33,6 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 1073283011172630536
       type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
@@ -62,12 +60,12 @@ MonoBehaviour:
       type: {class: CardTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget,
         asm: Assembly-CSharp}
       data:
-        owner: 1
-        cardPosition: 0
+        owner: 2
+        cardPosition: 4
         Rarity: 0
         region: 0
         CardType:
-          rid: -2
+          rid: 1073283052834127914
         match: {fileID: 0}
     - rid: 1073283011172630540
       type: {class: SelectSelf, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
@@ -88,3 +86,19 @@ MonoBehaviour:
         Attack: 1
         Hp: 1
         InTurn: 0
+    - rid: 1073283052834127914
+      type: {class: CardTarget/TargetCardType/TargetCardMonster, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget,
+        asm: Assembly-CSharp}
+      data:
+        monsterOptions:
+        - rid: 1073283052834127915
+    - rid: 1073283052834127915
+      type: {class: CardTarget/TargetCardType/TargetCardMonster/TargetCardMonsterOption/TargetCardMonsterOptAttribute,
+        ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget, asm: Assembly-CSharp}
+      data:
+        attributes:
+          _IsCharming: 1
+          _IsTreating: 0
+          _IsDominating: 0
+          _IsBlockAttack: 0
+          _IsBlockDefend: 0
