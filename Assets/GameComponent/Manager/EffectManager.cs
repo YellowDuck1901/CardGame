@@ -60,6 +60,7 @@ using Assets.GameComponent.Card.Logic.Actions.Specify;
 using System.Security.Principal;
 using static Assets.GameComponent.Card.Logic.Actions.Specify.SpecifyAction.SpecifyType;
 using static Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget.PlayerTarget;
+using Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Special;
 
 public class EffectManager : MonoBehaviourPun
 {
@@ -285,57 +286,56 @@ public class EffectManager : MonoBehaviourPun
     {
         print(this.debug());
         status = EffectStatus.running;
-
-        var datas = EventEffectDispatcher[EventID.OnCardDamaged];
-        if(datas != null && datas.Count > 0)
+        if(EventEffectDispatcher.ContainsKey(EventID.OnCardDamaged))
         {
-            var effectData = datas.FirstOrDefault(Item =>
+            var datas = EventEffectDispatcher[EventID.OnCardDamaged];
+            if(datas != null && datas.Count > 0)
             {
-                if(Item.register is MonsterCard regisMonster)
+                var effectData = datas.FirstOrDefault(Item =>
                 {
-                    print(this.debug("Monster being damaged", new
+                    if(Item.register is MonsterCard regisMonster)
                     {
-                        result = regisMonster == monsterCard,
-                        regis = regisMonster,
-                        cardinput = monsterCard
-                    }));
-                    return regisMonster == monsterCard;
+                        print(this.debug("Monster being damaged", new
+                        {
+                            result = regisMonster == monsterCard,
+                            regis = regisMonster,
+                            cardinput = monsterCard
+                        }));
+                        return regisMonster == monsterCard;
+                    }
+                    print(this.debug("Not available for damaged"));
+                    return false;
                 }
-                print(this.debug("Not available for damaged"));
-                return false;
-            }
-            );
+                );
 
 
-            if(effectData.register != null && effectData.Actions != null && effectData.Actions.Count > 0)
-            {
-                yield return StartCoroutine(ExecuteActions(effectData.register, effectData.Actions));
+                if(effectData.register != null && effectData.Actions != null && effectData.Actions.Count > 0)
+                {
+                    yield return StartCoroutine(ExecuteActions(effectData.register, effectData.Actions));
+                }
+                else
+                {
+                    print(this.debug("Data null OnCardDamaged ", new
+                    {
+                        register = effectData.register,
+                    }));
+
+                    print(this.debug("Data null OnCardDamaged ", new
+                    {
+                        ActionsCount = effectData.Actions
+                    }));
+                    yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
+                }
             }
             else
             {
-                print(this.debug("Data null OnCardDamaged ", new
-                {
-                    register = effectData.register,
-                }));
-
-                print(this.debug("Data null OnCardDamaged ", new
-                {
-                    ActionsCount = effectData.Actions
-                }));
                 yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
+                print(this.debug("No register for OnCardDamaged ", new
+                {
+                    datas
+                }));
             }
         }
-        else
-        {
-            yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
-            print(this.debug("No register for OnCardDamaged ", new
-            {
-                datas
-            }));
-        }
-
-
-
         yield return null;
     }
 
@@ -371,12 +371,21 @@ public class EffectManager : MonoBehaviourPun
                 {
                     var cards = targetCard.Execute(MatchManager.instance);
                     isHave = cards.Count > 0;
-                    if(isHave)
+                    print(this.debug("have action condition", new
+                    {
+
+                        isHave,
+
+                        result = isHave ^ have._not
+
+                    }));
+                    if(isHave ^ have._not)
                     {
                         yield return StartCoroutine(ExecuteActions(register, have.Actions));
                     }
                     else
                     {
+                        Debug.LogError(this.debug("condition false"));
                         yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
                     }
                 }
@@ -1158,6 +1167,14 @@ public class EffectManager : MonoBehaviourPun
                 }));
                 yield return StartCoroutine(ActionSelectTarget(register, strongest));
             }
+            else if(action is SelectWeakness weakness)
+            {
+                print(this.debug("is SelectWeakness Action", new
+                {
+                    actionName = action.GetType().Name
+                }));
+                yield return StartCoroutine(ActionSelectTarget(register, weakness));
+            }
             else if(action is RegisterLocalEvent registerLocalEvent)
             {
                 print(this.debug("is RegisterLocalEvent Action", new
@@ -1197,6 +1214,29 @@ public class EffectManager : MonoBehaviourPun
         if(this.status == EffectStatus.running)
         {
             yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.success));
+        }
+    }
+
+    private IEnumerator ActionSelectTarget(object register, SelectWeakness weakness)
+    {
+        print(this.debug("SELECT WEAKNESS"));
+        var strongestMonster = weakness.Execute(register, MatchManager.instance);
+
+        if(strongestMonster != null)
+        {
+            print(this.debug("EXECUTE STRONGEST EFF"));
+            yield return StartCoroutine(routine: ExecuteEffects(register, weakness.Effects, new CardTarget
+            {
+                owner = weakness.owner,
+                cardPosition = weakness.cardPosition,
+                Rarity = weakness.Rarity,
+                region = weakness.region,
+            }, (CardBase)strongestMonster));//excute effect
+        }
+        else
+        {
+            print(this.debug("not found object strongest"));
+            yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
         }
     }
 
@@ -1406,24 +1446,45 @@ public class EffectManager : MonoBehaviourPun
 
     private IEnumerator ExecuteOnEndRound(MatchManager matchManager)
     {
-        Debug.Log("da vao OnEndRound");
-        print(string.Join(", ", ObjectRegisteds.Keys));
-        if(ObjectRegisteds.ContainsKey(nameof(End)))
+        print(this.debug());
+        status = EffectStatus.running;
+        if(EventEffectDispatcher.ContainsKey(EventID.OnEndRound))
         {
-            var list = ObjectRegisteds[nameof(End)];
-
-            foreach(var RegisterEndRound in list)
+            var datas = EventEffectDispatcher[EventID.OnEndRound];
+            if(datas != null && datas.Count > 0)
             {
-                Debug.Log("da vao OnEndRound 1");
-                (var abstractData, var register) = RegisterEndRound;
-                var Actions = abstractData.Actions;
-                yield return StartCoroutine(ExecuteActions(register, Actions));
+                foreach(var data in datas)
+                {
+                    if(data.register != null && data.Actions != null && data.Actions.Count > 0)
+                    {
+                        yield return StartCoroutine(ExecuteActions(data.register, data.Actions));
+                    }
+                    else
+                    {
+
+                        Debug.LogError(this.debug("Data null OnEndRound ", new
+                        {
+                            register = data.register,
+                        }));
+
+                        Debug.LogError(this.debug("Data null OnEndRound ", new
+                        {
+                            ActionsCount = data.Actions
+                        }));
+                        yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
+                    }
+                }
+            }
+            else
+            {
+                yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
+                Debug.LogError(this.debug("No register for OnEndRound ", new
+                {
+                    datas
+                }));
             }
         }
-        else
-        {
-            print(this.debug("No register for end "));
-        }
+
         yield return null;
     }
     private CardBase GetTargetCard(CardTarget selectCard, int targetPhotonID)

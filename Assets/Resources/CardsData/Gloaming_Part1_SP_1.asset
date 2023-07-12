@@ -18,11 +18,11 @@ MonoBehaviour:
   <SpellType>k__BackingField: 1
   <Description>k__BackingField: Deal to a unit equal number of times you've been 
     Charmed enemy in this round
-  <CardType>k__BackingField: 1
+  <CardType>k__BackingField: 2
   <Avatar>k__BackingField: {fileID: 2100000, guid: f3848180156cc394785a7b5045d22524,
     type: 2}
-  <RarityCard>k__BackingField: 0
-  <RegionCard>k__BackingField: 2
+  <RarityCard>k__BackingField: 1
+  <RegionCard>k__BackingField: 3
   CardEffect:
   - rid: 1073283052834127876
   references:

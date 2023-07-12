@@ -17,11 +17,11 @@ MonoBehaviour:
   <Cost>k__BackingField: 3
   <SpellType>k__BackingField: 1
   <Description>k__BackingField: Choose a unit to Charming
-  <CardType>k__BackingField: 1
+  <CardType>k__BackingField: 2
   <Avatar>k__BackingField: {fileID: 2100000, guid: 79de694a4186539488abb1bf66de671d,
     type: 2}
-  <RarityCard>k__BackingField: 0
-  <RegionCard>k__BackingField: 2
+  <RarityCard>k__BackingField: 1
+  <RegionCard>k__BackingField: 3
   CardEffect:
   - rid: 1073283052834127885
   references:
