@@ -835,7 +835,6 @@ public class EffectManager : MonoBehaviourPun
                         break;
                     case CardPosition.InHand:
                         createCard.cardCreated.Parents = CardOwner.hand;
-
                         CardOwner.hand.Add(createCard.cardCreated);
                         createCard.cardCreated.gameObject.transform.parent = CardOwner.hand.gameObject.transform;
                         CardOwner.hand.ScaleCardInHand();
@@ -914,6 +913,76 @@ public class EffectManager : MonoBehaviourPun
                     case CardPosition.InGraveyard:
                         break;
                     case CardPosition.InTriggerSpellField:
+                        {
+                            yield return new WaitUntil(() =>
+                              createCard.cardCreated != null &&
+                              createCard.cardCreated.Id != null &&
+                              createCard.cardCreated.Name != null &&
+                              createCard.cardCreated.Description != null &&
+                              createCard.cardCreated.Cost != 0 &&
+                              createCard.cardCreated.CardPlayer != null &&
+                              createCard.cardCreated.Avatar != null
+                                );
+                            Debug.Log(MatchManager.instance.debug("Create into summon field", new
+                            {
+                                createCard.cardCreated
+                            }));
+                            if(createCard.cardCreated != null && createCard.cardCreated is SpellCard spellCard)
+                            {
+                                Debug.Log("CREATE CARD ~ CHECK POSITION");
+                                TriggerSpell zone = CardOwner.spellZone;
+                                Debug.Log(MatchManager.instance.debug("Zone to put card into", new
+                                {
+                                    zone
+                                }));
+
+                                if(zone != null)
+                                {
+                                    //zone.isSelected = true;
+                                    print(this.debug());
+                                    //change card from hand to summon zone 
+                                    spellCard.Position = CardPosition.InTriggerSpellField;
+
+                                    spellCard.RemoveCardFormParentPresent();
+                                    spellCard.MoveCardIntoNewParent(zone.transform);
+
+                                    zone.SpellCard = spellCard;
+                                    yield return StartCoroutine(EffectManager.Instance.OnAfterSummon(spellCard));
+                                    if(spellCard != null)
+                                    {
+                                        Destroy(spellCard.gameObject); //destroy spell card after use
+                                    }
+                                    //yield return StartCoroutine(MatchManager.instance.SummonCardAction(zone, monsterCard, true));
+
+                                    //Debug.Log("zone target: " + zone.photonView.ViewID);
+                                    //Debug.Log(MatchManager.instance.debug("Start call to SummonCardEvent", new
+                                    //{
+                                    //    card = createCard.cardCreated as MonsterCard,
+                                    //    summonZone = zone,
+                                    //    cardPosition = CardPosition.InDeck
+                                    //}));
+                                    //MatchManager.instance.SummonCardEvent(new SummonArgs
+                                    //{
+                                    //    card = createCard.cardCreated as MonsterCard,
+                                    //    summonZone = zone,
+                                    //    cardPosition = CardPosition.InDeck,
+                                    //    isSpecialSummon = true
+                                    //});
+
+                                    Debug.Log(MatchManager.instance.debug("End call to Spell zone"));
+                                    //MatchManager.instance.ExecuteSummonCardAction(zone, Card as MonsterCard);
+                                }
+                                else
+                                {
+                                    Debug.LogWarning("destroy object ~ not enough zone: " + createCard.cardCreated.Name);
+                                    GameObject.Destroy(createCard.cardCreated.gameObject);
+                                }
+                            }
+                            else
+                            {
+                                Debug.Log("Card is NULL");
+                            }
+                        }
                         break;
                     default:
                         break;
