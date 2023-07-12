@@ -23,8 +23,8 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.AnyTarget
             var redFight = redPlayer.fightZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
             var blueFight = bluePlayer.fightZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
 
-            var redSm = redPlayer.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
-            var blueSm = bluePlayer.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
+            var redSm = redPlayer.summonZones.Where(zone => zone.GetMonsterCard() != null).Select(zone => zone.GetMonsterCard() as CardBase).ToList();
+            var blueSm = bluePlayer.summonZones.Where(zone => zone.GetMonsterCard() != null).Select(zone => zone.GetMonsterCard() as CardBase).ToList();
 
             result.Add(redPlayer);
             result.Add(bluePlayer);

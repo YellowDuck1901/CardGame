@@ -31,13 +31,13 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
         {
             List<CardBase> targets = new();
             CardPlayer player = null;
-            if (owner == CardOwner.You)
+            if(owner == CardOwner.You)
             {
                 player = instance.LocalPlayer;
             }
-            else if (owner == CardOwner.Opponent)
+            else if(owner == CardOwner.Opponent)
             {
-                player = instance.OppnentPlayer;
+                player = instance.OpponentPlayer;
             }
             else
             {
@@ -48,7 +48,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
             /*
              * position filter
              */
-            switch (cardPosition)
+            switch(cardPosition)
             {
                 case CardPosition.Any:
 
@@ -63,7 +63,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
                     targets = player.fightZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
                     break;
                 case CardPosition.InSummonField:
-                    targets = player.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
+                    targets = player.summonZones.Where(zone => zone.GetMonsterCard() != null).Select(zone => zone.GetMonsterCard() as CardBase).ToList();
                     break;
                 case CardPosition.InGraveyard:
                     break;
@@ -75,7 +75,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
             /*
              * Rarity filter
              */
-            if (Rarity != Rarity.Any)
+            if(Rarity != Rarity.Any)
             {
                 targets.RemoveAll(card => card.RarityCard.ToString().CompareTo(Rarity.ToString()) != 0);
             }
@@ -84,14 +84,14 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
             /*
              * Region filter
              */
-            if (region != RegionCard.Any)
+            if(region != RegionCard.Any)
             {
                 targets.RemoveAll(card => card.RegionCard.ToString().CompareTo(region.ToString()) != 0);
             }
 
             var monsters = targets.Select(card => card as MonsterCard).ToList();
-            
-            if (registor is MonsterCard regisM)
+
+            if(registor is MonsterCard regisM)
             {
                 monsters.RemoveAll(monster => monster == regisM);
             }
@@ -102,7 +102,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
 
             // nếu có nhiều monster có ATK == nhau or not
             MonsterCard strongestMonster;
-            if (strongestATK.Count == 1)
+            if(strongestATK.Count == 1)
             {
                 strongestMonster = strongestATK[0];
             }
@@ -112,7 +112,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Select
                 List<MonsterCard> strongestHP = monsters.Where(x => x.Hp == strongestHp).ToList();
 
 
-                if (strongestHP.Count == 1)
+                if(strongestHP.Count == 1)
                 {
                     strongestMonster = strongestHP[0];
                 }

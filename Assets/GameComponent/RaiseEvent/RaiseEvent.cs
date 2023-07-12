@@ -17,5 +17,6 @@ public enum RaiseEvent : byte
     EFFECT_EXCUTE,
     EFFECT_UPDATE_STATUS,
     SET_DATA_SPELL_EVENT,
-    SUMMON_MONSTER
+    SUMMON_MONSTER,
+    NEXT_STEP
 }

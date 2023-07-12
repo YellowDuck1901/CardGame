@@ -87,7 +87,7 @@ namespace Assets.GameComponent.Card.Logic.Actions.Specify
                             target = instance.LocalPlayer;
                             break;
                         case CardOwner.Opponent:
-                            target = instance.OppnentPlayer;
+                            target = instance.OpponentPlayer;
                             break;
                         default:
                             break;

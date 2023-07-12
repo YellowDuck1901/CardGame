@@ -16,13 +16,13 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget
     [Serializable, SRName("Target type/Player")]
     public class PlayerTarget : AbstractTarget
     {
-        public enum TargetPlayerSide
-        {
-            Any = 0, You = 1, Opponent = 2
-        }
+        //public enum TargetPlayerSide
+        //{
+        //    Any = 0, You = 1, Opponent = 2
+        //}
 
         [Header("COMMON")]
-        public TargetPlayerSide side;
+        public CardOwner side;
 
         [Header("OPTION")]
         [SerializeReference]
@@ -30,25 +30,21 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget
         public List<TargetPlayerOption> playerOptions = null;
 
 
-        [HideInInspector]
-        public MatchManager match = null;
-
-
         public List<CardPlayer> Execute(MatchManager instance)
         {
             List<CardPlayer> players = new();
-            if (side == TargetPlayerSide.Any)
+            if (side == CardOwner.Any)
             {
                 players.Add(instance.redPlayer);
                 players.Add(instance.bluePlayer);
             }
-            else if (side == TargetPlayerSide.You)
+            else if (side == CardOwner.You)
             {
                 players.Add(instance.LocalPlayer);
             }
-            else if (side == TargetPlayerSide.Opponent)
+            else if (side == CardOwner.Opponent)
             {
-                players.Add(instance.OppnentPlayer);
+                players.Add(instance.OpponentPlayer);
             }
             else
             {

@@ -18,8 +18,8 @@ namespace Assets.GameComponent.Card.Logic.Have
     [SRName("Logic/Have")]
     public class Have : AbstractAction
     {
+        public bool _not = false;
         public GameCircle circle;
-
         public enum GameCircle
         {
             Match, Round

@@ -41,6 +41,7 @@ MonoBehaviour:
         Card: {fileID: 0}
         Actions:
         - rid: 1073282966915383329
+        - rid: 1073283037012426752
     - rid: 1073282966915383329
       type: {class: SpecifyAction, ns: Assets.GameComponent.Card.Logic.Actions.Specify,
         asm: Assembly-CSharp}
@@ -49,7 +50,6 @@ MonoBehaviour:
           rid: 1073282966915383330
         Effects:
         - rid: 1073282966915383331
-        - rid: 1073282966915383332
     - rid: 1073282966915383330
       type: {class: SpecifyAction/SpecifyType/SpecifyCardPlayer, ns: Assets.GameComponent.Card.Logic.Actions.Specify,
         asm: Assembly-CSharp}
@@ -60,23 +60,36 @@ MonoBehaviour:
       data:
         pitch: []
         number: 3
-    - rid: 1073282966915383332
+    - rid: 1073283037012426752
+      type: {class: SpecifyAction, ns: Assets.GameComponent.Card.Logic.Actions.Specify,
+        asm: Assembly-CSharp}
+      data:
+        target:
+          rid: 1073283037012426753
+        Effects:
+        - rid: 1073283037012426754
+    - rid: 1073283037012426753
+      type: {class: SpecifyAction/SpecifyType/SpecifyCardPlayer, ns: Assets.GameComponent.Card.Logic.Actions.Specify,
+        asm: Assembly-CSharp}
+      data:
+        side: 1
+    - rid: 1073283037012426754
       type: {class: CreateCard, ns: Assets.GameComponent.Card.Logic.Effect.CreateCard,
         asm: Assembly-CSharp}
       data:
         pitch:
         - pitchType:
-            rid: 1073282966915383333
-        CardTarget: {fileID: 11400000, guid: 58982a56fd741164882ca136250586b5, type: 2}
+            rid: 1073283043488169984
+        CardTarget: {fileID: 11400000, guid: ef72874406547f144a0b65fb5b6d8606, type: 2}
         owner: 1
         CardPosition: 4
-    - rid: 1073282966915383333
+    - rid: 1073283043488169984
       type: {class: AbstractEffect/EffectPitch/PitchType/PitchCount, ns: Assets.GameComponent.Card.LogicCard,
         asm: Assembly-CSharp}
       data:
         target:
-          rid: 1073282966915383334
-    - rid: 1073282966915383334
+          rid: 1073283043488169985
+    - rid: 1073283043488169985
       type: {class: CardTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget,
         asm: Assembly-CSharp}
       data:
@@ -85,9 +98,9 @@ MonoBehaviour:
         Rarity: 0
         region: 0
         CardType:
-          rid: 1073282966915383335
+          rid: 1073283043488169986
         match: {fileID: 0}
-    - rid: 1073282966915383335
+    - rid: 1073283043488169986
       type: {class: CardTarget/TargetCardType/TargetCardMonster, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget,
         asm: Assembly-CSharp}
       data:

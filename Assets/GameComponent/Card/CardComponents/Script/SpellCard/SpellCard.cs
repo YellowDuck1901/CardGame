@@ -134,7 +134,7 @@ public class SpellCard : CardBase, ISpellCard
                 this.transform.parent = deck.transform;
 
                 //add card to list card in deck
-                deck.Add(this);
+                CardPlayer.bag.Enqueue(this);
 
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
@@ -153,7 +153,7 @@ public class SpellCard : CardBase, ISpellCard
 
 
                 //add card to list card in deck
-                deck.Add(this);
+                CardPlayer.bag.Enqueue(this);
 
                 //becom children of deck
                 this.transform.parent = deck.transform;
@@ -179,7 +179,7 @@ public class SpellCard : CardBase, ISpellCard
                 this.transform.parent = deck.transform;
 
                 //add card to list card in deck
-                deck.Add(this);
+                CardPlayer.bag.Enqueue(this);
 
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;
@@ -198,7 +198,7 @@ public class SpellCard : CardBase, ISpellCard
                 this.transform.parent = deck.transform;
 
                 //add card to list card in deck
-                deck.Add(this);
+                CardPlayer.bag.Enqueue(this);
 
                 //set position
                 this.transform.position = deck.PositionInitialCardInDeck;

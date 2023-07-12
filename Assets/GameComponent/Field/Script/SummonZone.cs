@@ -16,7 +16,10 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
     private MonsterCard _monsterCard { get; set; } = default!;
     public MonsterCard monsterCard
     {
-        get { return _monsterCard; }
+        private get
+        {
+            return _monsterCard;
+        }
         set
         {
             _monsterCard = value;
@@ -29,7 +32,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
     [HideInInspector] public MatchManager matchManager;
 
     [HideInInspector] public bool isFill = false;
-    
+
     [HideInInspector] public bool isSelected = false;
 
     [HideInInspector] public bool isSelectable;
@@ -53,14 +56,14 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
     private void NetworkingClient_EventReceived(EventData obj)
     {
         var args = obj.GetData();
-        switch ((RaiseEvent)obj.Code)
+        switch((RaiseEvent)obj.Code)
         {
             case RaiseEvent.MOVE_SUMMONZONE:
 
 
-                if (args.summonZoneID.Equals(photonView.ViewID))
+                if(args.summonZoneID.Equals(photonView.ViewID))
                 {
-                    if (args.playerSide.Equals(K_Player.K_PlayerSide.Blue))
+                    if(args.playerSide.Equals(K_Player.K_PlayerSide.Blue))
                     {
                         FightZone fightZone = matchManager.bluePlayer.fightZones.Single(a => a.photonView.ViewID.Equals(args.fightZoneID));
                         MonsterCard monsterCard = fightZone.monsterCard;
@@ -71,7 +74,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                             monsterCard
                         }));
                     }
-                    else if (args.playerSide.Equals(K_Player.K_PlayerSide.Red))
+                    else if(args.playerSide.Equals(K_Player.K_PlayerSide.Red))
                     {
                         FightZone fightZone = matchManager.redPlayer.fightZones.Single(a => a.photonView.ViewID.Equals(args.fightZoneID));
                         MonsterCard monsterCard = fightZone.monsterCard;
@@ -92,10 +95,13 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
 
         var cardselected = player.hand.GetAllCardInHand().SingleOrDefault(a => a.IsSelected == true);
 
-        print(this.debug(cardselected != null ? $"summon card {cardselected.ToString()}" : "card selected be null", new { cardselected }));
-        if (cardselected != null)
+        print(this.debug(cardselected != null ? $"summon card {cardselected.ToString()}" : "card selected be null", new
         {
-            if (cardselected is MonsterCard monsterCard)
+            cardselected
+        }));
+        if(cardselected != null)
+        {
+            if(cardselected is MonsterCard monsterCard)
             {
                 //photon event throw here
                 StartCoroutine(SummonCardInZoneEvent(monsterCard));
@@ -105,6 +111,22 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                 print(this.debug("Only card monster can be summon"));
             }
         }
+    }
+
+    public MonsterCard GetMonsterCard(bool remove = false)
+    {
+
+        if(isFilled())
+        {
+
+            MonsterCard monsterCard = this.gameObject.transform.GetChild(0).GetComponent<MonsterCard>();
+            if(remove)
+            {
+                monsterCard.transform.SetParent(null);
+            }
+            return monsterCard;
+        }
+        return null;
     }
 
 
@@ -117,7 +139,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
     {
         print(this.debug());
         //summon if monsterCard is select not null and monster card enough condition summon: Mana
-        if (monsterCardInHand != null && monsterCardInHand.isCanSummon(player.mana.Number))
+        if(monsterCardInHand != null && monsterCardInHand.isCanSummon(player.mana.Number))
         {
             print(this.debug($"can summon with enough mana {monsterCardInHand.ToString()}"));
             yield return StartCoroutine(EffectManager.Instance.OnBeforeSummon(monsterCardInHand, () =>
@@ -131,7 +153,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                            cardPosition = monsterCardInHand.Position,
                            isSpecialSummon = false
                        }
-                       ) ;
+                       );
             }));
         }
     }

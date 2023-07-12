@@ -87,7 +87,7 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                     summonZone = matchManager.redPlayer.summonZones.Single(a => a.photonView.ViewID.Equals(summonZoneID));
                 }
 
-                monsterCard = summonZone.monsterCard;
+                monsterCard = summonZone.GetMonsterCard(true);
                 if (monsterCard != null)
                 {
                     monsterCard.MoveToFightZone(this);
@@ -131,10 +131,10 @@ public class FightZone : MonoBehaviourPun, IPunObservable
             //get single monster card is select by hand
             if (player.side.Equals(K_Player.K_PlayerSide.Blue))
             {
-                if (matchManager.bluePlayer.summonZones.Any(a => a.monsterCard != null))
+                if (matchManager.bluePlayer.summonZones.Any(a => a.GetMonsterCard() != null))
                 {
                     print("1");
-                    summonZones = matchManager.bluePlayer.summonZones.FindAll(a => a.monsterCard != null);
+                    summonZones = matchManager.bluePlayer.summonZones.FindAll(a => a.GetMonsterCard() != null);
                     print("2");
 
                     if (summonZones.Count > 0)
@@ -144,20 +144,20 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                         {
                             print("4");
 
-                            if (monsterZone.monsterCard.IsSelected)
+                            if (monsterZone.GetMonsterCard().IsSelected)
                             {
-                                print(this.debug($"Fight zone process for {monsterZone.monsterCard}", new { monsterZone.monsterCard.IsCharming }));
-                                if ((player.tokken == EnumDefine.GameTokken.Attack && !monsterZone.monsterCard.IsCharming && !monsterZone.monsterCard.IsBlockAttack) || player.tokken == EnumDefine.GameTokken.Defend)
+                                print(this.debug($"Fight zone process for {monsterZone.GetMonsterCard()}", new { monsterZone.GetMonsterCard().IsCharming }));
+                                if ((player.tokken == EnumDefine.GameTokken.Attack && !monsterZone.GetMonsterCard().IsCharming && !monsterZone.GetMonsterCard().IsBlockAttack) || player.tokken == EnumDefine.GameTokken.Defend)
                                 {
                                     print("5");
-                                    monsterCard = monsterZone.monsterCard;
+                                    monsterCard = monsterZone.GetMonsterCard();
                                     summonZoneSelected = monsterZone;
                                 }
                                 else
                                 {
                                     print("6");
-                                    print(this.debug("charming count", new { monsterZone.monsterCard.charmingCount }));
-                                    monsterZone.monsterCard.IsSelected = false;
+                                    print(this.debug("charming count", new { monsterZone.GetMonsterCard().charmingCount }));
+                                    monsterZone.GetMonsterCard().IsSelected = false;
                                 }
                                 break;
                             }
@@ -176,10 +176,10 @@ public class FightZone : MonoBehaviourPun, IPunObservable
             }
             else if (player.side.Equals(K_Player.K_PlayerSide.Red))
             {
-                if (matchManager.redPlayer.summonZones.Any(a => a.monsterCard != null))
+                if (matchManager.redPlayer.summonZones.Any(a => a.GetMonsterCard() != null))
                 {
                     print("1");
-                    summonZones = matchManager.redPlayer.summonZones.FindAll(a => a.monsterCard != null);
+                    summonZones = matchManager.redPlayer.summonZones.FindAll(a => a.GetMonsterCard() != null);
                     print("2");
 
                     if (summonZones.Count > 0)
@@ -189,19 +189,19 @@ public class FightZone : MonoBehaviourPun, IPunObservable
                         {
                             print("4");
 
-                            if (monsterZone.monsterCard.IsSelected)
+                            if (monsterZone.GetMonsterCard().IsSelected)
                             {
-                                print(this.debug($"Fight zone process for n{monsterZone.monsterCard}", new { monsterZone.monsterCard.IsCharming }));
-                                if ((player.tokken == EnumDefine.GameTokken.Attack && !monsterZone.monsterCard.IsCharming ) || ( player.tokken == EnumDefine.GameTokken.Defend && !monsterZone.monsterCard.IsBlockDefend ))
+                                print(this.debug($"Fight zone process for n{monsterZone.GetMonsterCard()}", new { monsterZone.GetMonsterCard().IsCharming }));
+                                if ((player.tokken == EnumDefine.GameTokken.Attack && !monsterZone.GetMonsterCard().IsCharming ) || ( player.tokken == EnumDefine.GameTokken.Defend && !monsterZone.GetMonsterCard().IsBlockDefend ))
                                 {
                                     print("5");
-                                    monsterCard = monsterZone.monsterCard;
+                                    monsterCard = monsterZone.GetMonsterCard();
                                     summonZoneSelected = monsterZone;
                                 }
                                 else
                                 {
                                     print("6");
-                                    monsterZone.monsterCard.IsSelected = false;
+                                    monsterZone.GetMonsterCard().IsSelected = false;
                                 }
                                 break;
                             }

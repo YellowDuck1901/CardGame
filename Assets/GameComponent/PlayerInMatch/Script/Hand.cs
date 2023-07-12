@@ -445,7 +445,7 @@ public class Hand : MonoBehaviourPun, IList<CardBase>, IPunObservable
 
     }
 
-    private void ScaleCardInHand()
+    public void ScaleCardInHand()
     {
         for (int i = 0; i <= _cards.Count - 1; i++)
         {

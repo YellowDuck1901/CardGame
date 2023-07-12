@@ -426,6 +426,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78cb63bcbaf073a4f931538296963547, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _cards: []
   finishCardDataLoad: 1
   offsetInstantiate: {x: 0, y: 0, z: 0}
 --- !u!114 &3997341026325527261
@@ -513,6 +514,7 @@ MonoBehaviour:
   summonZones: []
   fightZones: []
   spellZone: {fileID: 0}
+  bag: {fileID: 0}
   playerAction: 0
   _IsSelectAble: 0
   _IsSelected: 0

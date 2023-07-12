@@ -64,6 +64,8 @@ public enum RegionCard
 
 public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, INotifyPropertyChanged, ISelectManagerTarget, IAbstractTarget
 {
+    public object Parents;
+
     [SerializeField] protected string _id;
     [SerializeField] protected string _name;
     [SerializeField] protected string _description;
@@ -79,7 +81,7 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, IN
     [SerializeField] protected Material _avartar;
     [SerializeField] protected Rarity _rarityCard;
     [SerializeField] protected RegionCard _regionCard;
-
+    
     public abstract string Id { get; set; }
     public abstract string Name { get; set; }
     public abstract string Description { get; set; }

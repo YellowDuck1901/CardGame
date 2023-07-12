@@ -38,7 +38,7 @@ namespace Assets.GameComponent.Manager
         private void Awake()
         {
             //DontDestroyOnLoad(gameObject);
-            if (Instance != null && Instance != this)
+            if(Instance != null && Instance != this)
             {
                 UnityEngine.Debug.LogError("SelectManager have 2");
                 Destroy(gameObject);
@@ -84,14 +84,14 @@ namespace Assets.GameComponent.Manager
              * nếu đủ rồi thì từ chối lựa chọn
              */
 
-            if (cardBase.IsSelectAble)
+            if(cardBase.IsSelectAble)
             {
-                if (cardBase.Position == CardPosition.InHand)
+                if(cardBase.Position == CardPosition.InHand)
                 {
-                    if (!cardBase.IsSelected)
+                    if(!cardBase.IsSelected)
                     {
                         var selectedCards = cardBase.CardPlayer.hand.GetAllCardSelected();
-                        if (selectedCards.Count > 0)
+                        if(selectedCards.Count > 0)
                         {
                             selectedCards.ForEach(card => card.IsSelected = false);
                             print($"Unselect {selectedCards.Count} cards");
@@ -103,12 +103,12 @@ namespace Assets.GameComponent.Manager
                         print(this.debug($"Card {cardBase} have been selected"));
                     }
                 }
-                else if (cardBase is MonsterCard && (cardBase.Position == CardPosition.InSummonField || cardBase.Position == CardPosition.InFightField))
+                else if(cardBase is MonsterCard && (cardBase.Position == CardPosition.InSummonField || cardBase.Position == CardPosition.InFightField))
                 {
                     print(this.debug("Select card on field"));
 
                     //check if in pharse atk or defense --> user can select card in summon field to move this in action file
-                    if (!cardBase.IsSelected)
+                    if(!cardBase.IsSelected)
                     {
                         cardBase.IsSelected = true; //co the select nhieu monstercard trong 2 field nay 
                     }
@@ -200,17 +200,20 @@ namespace Assets.GameComponent.Manager
         private void ObjectSelected(object selectedTarget)
         {
             print(this.debug());
-            if (selectedTarget is CardBase cardBase)
+            if(selectedTarget is CardBase cardBase)
             {
-                if (IsWatingPlayerSelect)
+                if(IsWatingPlayerSelect)
                 {
-                    if (targetPattern.Contains(cardBase))//match pattern
+                    if(targetPattern.Contains(cardBase))//match pattern
                     {
                         //if (!SelectTargetQueue.Contains(cardBase))
                         //{
                         targetSelected = cardBase;
                         //SelectTargetQueue.Enqueue(cardBase);
-                        print(this.debug("Select card", new { card = cardBase.ToString() }));
+                        print(this.debug("Select card", new
+                        {
+                            card = cardBase.ToString()
+                        }));
                         //}
                         //else
                         //{
@@ -229,17 +232,20 @@ namespace Assets.GameComponent.Manager
 
                 }
             }
-            else if (selectedTarget is CardPlayer cardPlayer)
+            else if(selectedTarget is CardPlayer cardPlayer)
             {
-                if (IsWatingPlayerSelect)
+                if(IsWatingPlayerSelect)
                 {
-                    if (targetPattern.Contains(cardPlayer))//match pattern
+                    if(targetPattern.Contains(cardPlayer))//match pattern
                     {
                         //if (!SelectTargetQueue.Contains(cardPlayer))
                         //{
                         targetSelected = cardPlayer;
                         //SelectTargetQueue.Enqueue(cardPlayer);
-                        print(this.debug("Select Player", new { card = cardPlayer.ToString() }));
+                        print(this.debug("Select Player", new
+                        {
+                            card = cardPlayer.ToString()
+                        }));
                         //}
                         //else
                         //{
@@ -275,7 +281,10 @@ namespace Assets.GameComponent.Manager
 
             //get the current player in turn
             var currentplayer = match.getCurrenPlayer();
-            print(this.debug(currentplayer != null ? "currentplayer ok" : "currentplayer error", new { currentplayer.side }));
+            print(this.debug(currentplayer != null ? "currentplayer ok" : "currentplayer error", new
+            {
+                currentplayer.side
+            }));
 
             /*
              * playerInturn: nguoi choi hien tai
@@ -322,7 +331,7 @@ namespace Assets.GameComponent.Manager
             {
                 player.fightZones.ForEach(zonefield =>
                 {
-                    if (zonefield.monsterCard != null)
+                    if(zonefield.monsterCard != null)
                     {
                         var card = zonefield.monsterCard;
                         card.IsSelected = false;  //if card selected, remote selected
@@ -335,16 +344,16 @@ namespace Assets.GameComponent.Manager
             {
                 player.summonZones.ForEach(zonefield =>
                 {
-                    if (zonefield.monsterCard != null)
+                    if(zonefield.GetMonsterCard() != null)
                     {
-                        var card = zonefield.monsterCard;
+                        var card = zonefield.GetMonsterCard();
                         card.IsSelected = false;  //if card selected, remote selected
                         card.IsSelectAble = false;  //revoke selectable in fight zone
                     }
                 });
             }
 
-            switch (position)
+            switch(position)
             {
                 case CardPosition.Any:
                     revokeSelectCardOnHand();
@@ -363,19 +372,24 @@ namespace Assets.GameComponent.Manager
                     revokeSelectCardOnHand();
                     break;
             }
-            print(this.debug("Revoke select for player", new { player.side, numberCardInHand = player.hand._cards.Count, }));
+            print(this.debug("Revoke select for player", new
+            {
+                player.side,
+                numberCardInHand = player.hand._cards.Count,
+            }));
         }
 #nullable enable
 
         private int provideSelectCard<T>(CardPlayer player, CardPosition position, Func<T, bool>? filter = null) where T : CardBase
         {
             List<CardBase> listcard = new();
-            switch (position)
+            switch(position)
             {
                 //case CardPosition.InDeck:
                 //    listcard = player.deck.cards.Where(monsterCard => monsterCard != null).Select(monsterCard => monsterCard as CardBase).ToList();
                 //    break;
-                case CardPosition.InGraveyard: break;
+                case CardPosition.InGraveyard:
+                    break;
                 case CardPosition.InHand:
                     listcard = player.hand._cards.Where(monsterCard => monsterCard != null).Select(monsterCard => monsterCard as CardBase).ToList();
                     break;
@@ -383,32 +397,44 @@ namespace Assets.GameComponent.Manager
                     listcard = player.fightZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
                     break;
                 case CardPosition.InSummonField:
-                    listcard = player.summonZones.Where(zone => zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
+                    listcard = player.summonZones.Where(zone => zone.GetMonsterCard() != null).Select(zone => zone.GetMonsterCard() as CardBase).ToList();
                     break;
-                default: print(this.debug("not found card position")); break;
+                default:
+                    print(this.debug("not found card position"));
+                    break;
             }
 
-            if (listcard != null && listcard.Count > 0)
+            if(listcard != null && listcard.Count > 0)
             {
-                if (filter != null)
+                if(filter != null)
                 {
                     // Get the first monster card in the list
                     // Invoke the cardTarget method on the first card and get the return value
                     // Do something with the result
-                    foreach (var card in listcard)
+                    foreach(var card in listcard)
                     {
                         card.IsSelected = false;
                         card.IsSelectAble = filter.Invoke(arg: (T)card);
-                        print(this.debug(string.Format("{0} | {1} [ID:{2}]", card.ToString(), (card.IsSelectAble ? "can  select" : "can not select"), card.photonView.ViewID), new { card.Cost, player.mana.Number, card.IsSelectAble }));
+                        print(this.debug(string.Format("{0} | {1} [ID:{2}]", card.ToString(), (card.IsSelectAble ? "can  select" : "can not select"), card.photonView.ViewID), new
+                        {
+                            card.Cost,
+                            player.mana.Number,
+                            card.IsSelectAble
+                        }));
                     }
                 }
                 else
                 {
-                    foreach (var card in listcard)
+                    foreach(var card in listcard)
                     {
                         card.IsSelected = false;
                         card.IsSelectAble = true;
-                        print(this.debug(string.Format("{0} | {1} [ID:{2}]", card.ToString(), (card.IsSelectAble ? "can  select" : "can not select"), card.photonView.ViewID), new { card.Cost, player.mana.Number, card.IsSelectAble }));
+                        print(this.debug(string.Format("{0} | {1} [ID:{2}]", card.ToString(), (card.IsSelectAble ? "can  select" : "can not select"), card.photonView.ViewID), new
+                        {
+                            card.Cost,
+                            player.mana.Number,
+                            card.IsSelectAble
+                        }));
                     }
                 }
             }
@@ -500,19 +526,19 @@ namespace Assets.GameComponent.Manager
         {
             var ListTargetSelected = new List<ISelectManagerTarget>();
             var graph = GetGraphPlayerSelectTarget(selectTargets);
-            if (graph != null && graph.Count > 0)
+            if(graph != null && graph.Count > 0)
             {
-                for (int i = 0; i < selectTargets.selectTargets.Count; i++)
+                for(int i = 0; i < selectTargets.selectTargets.Count; i++)
                 {
                     List<ISelectManagerTarget> targeTips = new();
                     print(this.debug($"Path guess", new
                     {
                         tips = string.Join("\n", graph.Select(list => string.Join("->", list)))
                     }));
-                    foreach (var path in graph)
+                    foreach(var path in graph)
                     {
                         var targetTip = path[i];
-                        if (!targeTips.Contains(targetTip))
+                        if(!targeTips.Contains(targetTip))
                             targeTips.Add(targetTip);
                     }
                     print(this.debug($"You can select", new
@@ -522,7 +548,7 @@ namespace Assets.GameComponent.Manager
 
                     yield return StartCoroutine(SelectWithPatterns(targeTips, ListTargetSelected));
 
-                    if (ListTargetSelected.Count == i + 1)
+                    if(ListTargetSelected.Count == i + 1)
                     {
                         var targetSelected = ListTargetSelected[i];
                         print(this.debug("Remove path not valid", new
@@ -531,9 +557,9 @@ namespace Assets.GameComponent.Manager
                         }));
 
                         var targetElement = selectTargets.selectTargets[i];
-                        if (targetElement.target is AnyTarget any)
+                        if(targetElement.target is AnyTarget any)
                         {
-                            if (targetSelected is CardBase card)
+                            if(targetSelected is CardBase card)
                             {
                                 targetElement.target = new CardTarget
                                 {
@@ -544,11 +570,11 @@ namespace Assets.GameComponent.Manager
                                 };
                             }
                             else
-                            if (targetSelected is CardPlayer player)
+                            if(targetSelected is CardPlayer player)
                             {
                                 targetElement.target = new PlayerTarget
                                 {
-                                    side = PlayerTarget.TargetPlayerSide.You
+                                    side = CardOwner.You
                                 };
                             }
                         }
@@ -586,14 +612,14 @@ namespace Assets.GameComponent.Manager
             //CheckConditionTreeNode root = new CheckConditionTreeNode("Root"); // Tạo nút gốc
             List<List<ISelectManagerTarget>> trackedNode = new List<List<ISelectManagerTarget>>(); // Tạo mảng lưu trữ các nút con
 
-            for (int i = 0; i < selectTargets.selectTargets.Count; i++)
+            for(int i = 0; i < selectTargets.selectTargets.Count; i++)
             {
                 var selectElement = selectTargets.selectTargets[i];
                 print(this.debug($"Target {i}", new
                 {
                     selectElement.GetType().Name
                 }));
-                if (selectElement.target is PlayerTarget selectPlayer)
+                if(selectElement.target is PlayerTarget selectPlayer)
                 {
 
                     var targets = selectPlayer.Execute(MatchManager.instance);
@@ -601,7 +627,7 @@ namespace Assets.GameComponent.Manager
                     {
                         targets.Count
                     }));
-                    if (targets != null && targets.Count > 0)
+                    if(targets != null && targets.Count > 0)
                     {
                         trackedNode.Add(targets.Cast<ISelectManagerTarget>().ToList());
                     }
@@ -611,14 +637,14 @@ namespace Assets.GameComponent.Manager
 
                     }
                 }
-                else if (selectElement.target is CardTarget selectCard)
+                else if(selectElement.target is CardTarget selectCard)
                 {
                     var targets = selectCard.Execute(MatchManager.instance);
                     print(this.debug($"Target {i} is target Card", new
                     {
                         targets.Count
                     }));
-                    if (targets != null && targets.Count > 0)
+                    if(targets != null && targets.Count > 0)
                     {
                         trackedNode.Add(targets.Cast<ISelectManagerTarget>().ToList());
                     }
@@ -627,14 +653,14 @@ namespace Assets.GameComponent.Manager
                         trackedNode.Add(new List<ISelectManagerTarget>());
                     }
                 }
-                else if (selectElement.target is AnyTarget any)
+                else if(selectElement.target is AnyTarget any)
                 {
                     var targets = any.Execute(MatchManager.instance);
                     print(this.debug($"Target {i} is target Card", new
                     {
                         targets.Count
                     }));
-                    if (targets != null && targets.Count > 0)
+                    if(targets != null && targets.Count > 0)
                     {
                         trackedNode.Add(targets.Cast<ISelectManagerTarget>().ToList());
                     }
@@ -655,17 +681,17 @@ namespace Assets.GameComponent.Manager
         private List<List<ISelectManagerTarget>> GuessPlayerSelectTip(List<List<ISelectManagerTarget>> lists)
         {
             List<List<ISelectManagerTarget>> result = new List<List<ISelectManagerTarget>>();
-            if (lists == null || lists.Count == 0 || lists.Any(sublist => sublist == null || sublist.Count == 0))
+            if(lists == null || lists.Count == 0 || lists.Any(sublist => sublist == null || sublist.Count == 0))
             {
                 print(this.debug("No target input"));
                 return new List<List<ISelectManagerTarget>>();
             }
             else
-            if (lists.Count == 1)
+            if(lists.Count == 1)
             {
                 print(this.debug("just 1 target"));
 
-                foreach (var element in lists.First())
+                foreach(var element in lists.First())
                 {
                     result.Add(new List<ISelectManagerTarget> { element });
                 }
@@ -675,20 +701,20 @@ namespace Assets.GameComponent.Manager
             print(this.debug("Start"));
             Queue<List<ISelectManagerTarget>> queue = new Queue<List<ISelectManagerTarget>>();
 
-            foreach (var target in lists.First())
+            foreach(var target in lists.First())
             {
                 queue.Enqueue(new List<ISelectManagerTarget>() { target });
             }
 
-            for (int i = 1; i < lists.Count; i++)
+            for(int i = 1; i < lists.Count; i++)
             {
                 int size = queue.Count;
-                for (int j = 0; j < size; j++)
+                for(int j = 0; j < size; j++)
                 {
                     var path = queue.Dequeue();
-                    foreach (var element in lists[i])
+                    foreach(var element in lists[i])
                     {
-                        if (!path.Contains(element))
+                        if(!path.Contains(element))
                         {
                             print(this.debug("New"));
 
@@ -696,7 +722,7 @@ namespace Assets.GameComponent.Manager
                             {
                                 element
                             };
-                            if (i == lists.Count - 1)
+                            if(i == lists.Count - 1)
                             {
                                 result.Add(newPath);
                                 print(this.debug("Found path", new
@@ -722,7 +748,8 @@ namespace Assets.GameComponent.Manager
                 }
             }
 
-            return result; ;
+            return result;
+            ;
         }
         public IEnumerator SelectAllCardInField(AbstractTarget item)
         {
@@ -782,7 +809,7 @@ namespace Assets.GameComponent.Manager
         public IEnumerator SelectWithPatterns<T>(List<T> targets, List<ISelectManagerTarget> result) where T : ISelectManagerTarget
         {
             targetPattern.Clear();
-            foreach (var target in targets)
+            foreach(var target in targets)
             {
                 target.IsSelectAble = true;
                 targetPattern.Add(target);
@@ -794,7 +821,7 @@ namespace Assets.GameComponent.Manager
             {
                 print(this.debug("Please select target"));
                 yield return new WaitUntil(() => targetSelected != null);
-            } while (result.Contains(targetSelected));
+            } while(result.Contains(targetSelected));
             result.Add(targetSelected);
             targetSelected = null;
             IsWatingPlayerSelect = false;
@@ -805,9 +832,18 @@ namespace Assets.GameComponent.Manager
 
         public class CheckConditionTreeNode
         {
-            public string ID { get; set; } // Thuộc tính ID để lưu trữ giá trị của nút
-            public CheckConditionTreeNode Parent { get; set; } // Thuộc tính Parent để lưu trữ nút cha của nút hiện tại
-            public List<CheckConditionTreeNode> Children { get; set; } // Danh sách các nút con của nút hiện tại
+            public string ID
+            {
+                get; set;
+            } // Thuộc tính ID để lưu trữ giá trị của nút
+            public CheckConditionTreeNode Parent
+            {
+                get; set;
+            } // Thuộc tính Parent để lưu trữ nút cha của nút hiện tại
+            public List<CheckConditionTreeNode> Children
+            {
+                get; set;
+            } // Danh sách các nút con của nút hiện tại
 
 
             // Hàm khởi tạo với ID cho trước
@@ -842,10 +878,10 @@ namespace Assets.GameComponent.Manager
                 CheckConditionTreeNode current = root; // Gán nút hiện tại là nút gốc
                 bool havenewBranch = false;
 
-                foreach (string part in parts) // Duyệt qua các phần của đầu vào
+                foreach(string part in parts) // Duyệt qua các phần của đầu vào
                 {
                     CheckConditionTreeNode child = current.GetChild(part); // Tìm nút con có ID bằng phần hiện tại
-                    if (child == null) // Nếu không tồn tại nút con
+                    if(child == null) // Nếu không tồn tại nút con
                     {
                         child = new CheckConditionTreeNode(part); // Tạo một nút mới với ID bằng phần hiện tại
                         current.Add(child); // Thêm nút mới vào nút hiện tại
@@ -854,7 +890,7 @@ namespace Assets.GameComponent.Manager
                     current = child; // Cập nhật nút hiện tại là nút con
                 }
 
-                if (havenewBranch)
+                if(havenewBranch)
                 {
                     print(this.debug("New branch", new
                     {
@@ -871,16 +907,25 @@ namespace Assets.GameComponent.Manager
                         current.ID
                     }));
                     CheckConditionTreeNode child = current.Children[0]; // Tìm nút con đầu tiên cùng
-                    print(this.debug("Child need to increase value", new { child.ID }));
-
-                    if (int.TryParse(child.ID, out int newValue))
+                    print(this.debug("Child need to increase value", new
                     {
-                        print(this.debug("Increase value", new { newValue }));
+                        child.ID
+                    }));
+
+                    if(int.TryParse(child.ID, out int newValue))
+                    {
+                        print(this.debug("Increase value", new
+                        {
+                            newValue
+                        }));
                         child.ID = string.Format("{0}", newValue + 1);
                     }
                     else
                     {
-                        print(this.debug("TryParse to int fail", new { child.ID }));
+                        print(this.debug("TryParse to int fail", new
+                        {
+                            child.ID
+                        }));
 
                     }
                 }
@@ -960,12 +1005,12 @@ namespace Assets.GameComponent.Manager
             // In ra kết quả cây theo format yêu cầu
             public void PrintTree(CheckConditionTreeNode node, string path) // Hàm đệ quy để in ra kết quả cây từ một nút cho trước
             {
-                if (node.Children.Count == 0) // Nếu nút không có nút con
+                if(node.Children.Count == 0) // Nếu nút không có nút con
                 {
                     print(path); // In ra đường dẫn và số lần xuất hiện của đường dẫn đó
                     return; // Kết thúc hàm đệ quy
                 }
-                foreach (CheckConditionTreeNode child in node.Children) // Nếu nút có nút con, duyệt qua các nút con
+                foreach(CheckConditionTreeNode child in node.Children) // Nếu nút có nút con, duyệt qua các nút con
                 {
                     PrintTree(child, path + "-" + child.ID); // Gọi hàm đệ quy với nút con, đường dẫn được thêm ID của nút con và số lần xuất hiện được tăng lên 1
                 }

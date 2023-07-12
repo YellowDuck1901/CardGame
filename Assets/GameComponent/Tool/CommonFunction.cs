@@ -38,15 +38,15 @@ public static class CommonFunction
         int max = numbers.Length - 1;
         int closest = 0;
 
-        while (min <= max)
+        while(min <= max)
         {
             int mid = (min + max) / 2;
 
-            if (numbers[mid] == target)
+            if(numbers[mid] == target)
             {
                 return numbers[mid];
             }
-            else if (numbers[mid] > target)
+            else if(numbers[mid] > target)
             {
                 max = mid - 1;
             }
@@ -55,7 +55,7 @@ public static class CommonFunction
                 min = mid + 1;
             }
 
-            if (Math.Abs(numbers[mid] - target) < Math.Abs(numbers[closest] - target))
+            if(Math.Abs(numbers[mid] - target) < Math.Abs(numbers[closest] - target))
             {
                 closest = mid;
             }
@@ -70,15 +70,15 @@ public static class CommonFunction
         int max = numbers.Length - 1;
         int closest = 0;
 
-        while (min <= max)
+        while(min <= max)
         {
             int mid = (min + max) / 2;
 
-            if (numbers[mid] == target)
+            if(numbers[mid] == target)
             {
                 return numbers[mid];
             }
-            else if (numbers[mid] > target)
+            else if(numbers[mid] > target)
             {
                 max = mid - 1;
             }
@@ -87,7 +87,7 @@ public static class CommonFunction
                 min = mid + 1;
             }
 
-            if (Math.Abs(numbers[mid] - target) < Math.Abs(numbers[closest] - target))
+            if(Math.Abs(numbers[mid] - target) < Math.Abs(numbers[closest] - target))
             {
                 closest = mid;
             }
@@ -113,7 +113,7 @@ public static class ListExtensions
         // Get a random number generator
         System.Random random = new System.Random();
         // Loop from the last element to the second one
-        for (int i = list.Count - 1; i > 0; i--)
+        for(int i = list.Count - 1; i > 0; i--)
         {
             // Pick a random index from 0 to i
             int j = random.Next(i + 1);
@@ -123,6 +123,7 @@ public static class ListExtensions
             list[j] = temp;
         }
     }
+
     //c# extension
     public static dynamic GetData(this EventData obj)
     {
@@ -135,23 +136,33 @@ public static class ListExtensions
         string cardDataId;
         int photonviewID;
         CardPosition cardPosition;
-        switch ((RaiseEvent)obj.Code)
+        switch((RaiseEvent)obj.Code)
         {
             case RaiseEvent.DRAW_CARD_EVENT:
                 Console.WriteLine("Draw a card");
-                return new { };
+                return new
+                {
+                };
             case RaiseEvent.SET_DATA_CARD_EVENT:
                 datas = (object[])obj.CustomData;
                 cardDataId = (string)datas[0];
                 photonviewID = (int)datas[1];
                 Console.WriteLine("Set data monster");
-                return new { cardDataId, photonviewID };
+                return new
+                {
+                    cardDataId,
+                    photonviewID
+                };
             case RaiseEvent.UPDATE_DATA_MONSTER_EVENT:
                 datas = (object[])obj.CustomData;
                 MonsterCard card = datas[0] as MonsterCard;
                 photonviewID = (int)datas[1];
                 Console.WriteLine("Set data monster");
-                return new { card, photonviewID };
+                return new
+                {
+                    card,
+                    photonviewID
+                };
             case RaiseEvent.SUMMON_MONSTER:
                 Console.WriteLine("Summon monster");
                 zoneID = (int)datas[0];
@@ -159,37 +170,67 @@ public static class ListExtensions
                 playerSide = (string)datas[2];
                 cardPosition = (CardPosition)datas[3];
                 bool isSpecialSummon = (int)datas[4] == 1;
-                return new { zoneID, cardID, playerSide, cardPosition, isSpecialSummon };
+                return new
+                {
+                    zoneID,
+                    cardID,
+                    playerSide,
+                    cardPosition,
+                    isSpecialSummon
+                };
             case RaiseEvent.MoveCardInTriggerSpell:
                 Console.WriteLine("MoveCardInTriggerSpell monster");
                 playerSide = datas[0] as string;
                 cardID = (int)datas[1];
-                return new { playerSide, cardID };
+                return new
+                {
+                    playerSide,
+                    cardID
+                };
             case RaiseEvent.SKIP_TURN:
                 playerSide = (string)datas[0];
 
-                return new { playerSide };
+                return new
+                {
+                    playerSide
+                };
 
             case RaiseEvent.SWITCH_TURN:
-                return new { };
+                return new
+                {
+                };
 
             case RaiseEvent.MOVE_FIGHTZONE:
-                return new { };
+                return new
+                {
+                };
 
             case RaiseEvent.MOVE_SUMMONZONE:
                 fightZoneID = (int)datas[0];
                 summonZoneID = (int)datas[1];
                 cardID = (int)datas[2];
                 playerSide = (string)datas[3];
-                return new { fightZoneID, summonZoneID, cardID, playerSide };
+                return new
+                {
+                    fightZoneID,
+                    summonZoneID,
+                    cardID,
+                    playerSide
+                };
 
             case RaiseEvent.ATTACK:
                 playerSide = (string)datas[0];
-                return new { playerSide };
+                return new
+                {
+                    playerSide
+                };
 
             case RaiseEvent.DEFENSE:
                 playerSide = (string)datas[0];
-                return new { playerSide };
+                return new
+                {
+                    playerSide
+                };
             case RaiseEvent.EFFECT_EXCUTE:
 
                 Type typeEffect = null;
@@ -204,7 +245,7 @@ public static class ListExtensions
 
                 var selectType = datas[5] as string; //select type
                 var selectJson = datas[6] as string; //select json
-                switch (typeAsString)
+                switch(typeAsString)
                 {
                     case "BuffStats":
                         typeEffect = typeof(BuffStats);
@@ -226,7 +267,7 @@ public static class ListExtensions
                         break;
                 }
 
-                switch (selectType)
+                switch(selectType)
                 {
                     case "PlayerTarget":
                         typeSelect = typeof(PlayerTarget);
@@ -236,11 +277,18 @@ public static class ListExtensions
                         break;
                 }
 
-                if (typeEffect != null && typeSelect != null)
+                if(typeEffect != null && typeSelect != null)
                 {
                     var abstractEffect = JsonUtility.FromJson(json as string, typeEffect); //effect data
                     var selectTarget = JsonUtility.FromJson(selectJson as string, typeSelect); //select data
-                    return new { senderPlayerSide, abstractEffect, selectTarget, targetType, targetID };
+                    return new
+                    {
+                        senderPlayerSide,
+                        abstractEffect,
+                        selectTarget,
+                        targetType,
+                        targetID
+                    };
                 }
                 else
                 {
@@ -252,9 +300,21 @@ public static class ListExtensions
                 return null;
             case RaiseEvent.EFFECT_UPDATE_STATUS:
                 EffectStatus status = (EffectStatus)datas[0];
-                return new { status };
+                return new
+                {
+                    status
+                };
+            case RaiseEvent.NEXT_STEP:
+                senderPlayerSide = datas[0] as string;
+                bool isNEXT_STEP = (bool)datas[1];
+                return new
+                {
+                    senderPlayerSide, isNEXT_STEP
+                };
             default:
-                return new { };
+                return new
+                {
+                };
         }
     }
 }
@@ -270,15 +330,15 @@ public static class DebugHelper
         string time = DateTime.Now.ToString("HH:mm:ss");
         string v1 = string.Format("{0}|{1}>>{2}::{3} {4}", time, className, methodName, line, string.IsNullOrEmpty(des) ? "" : $">>{des}");
         stringBuilder.Append(v1);
-        if (valuesToDisplay != null && valuesToDisplay.Length != 0)
+        if(valuesToDisplay != null && valuesToDisplay.Length != 0)
         {
-            for (int i = 0; i < valuesToDisplay.Length; i++)
+            for(int i = 0; i < valuesToDisplay.Length; i++)
             {
-                if (valuesToDisplay[i] != null)
+                if(valuesToDisplay[i] != null)
                 {
                     Type type = valuesToDisplay[i].GetType();
                     var properties = type.GetProperties();
-                    foreach (var property in properties)
+                    foreach(var property in properties)
                     {
                         var value = property.GetValue(valuesToDisplay[i]);
                         stringBuilder.Append(string.Format("\n${0}: {1}", property.Name, (value ?? "null").ToString()));
@@ -299,17 +359,17 @@ public static class DataExtension
         // Get the type of the destination object
         Type destinationType = destination.GetType();
         // Loop through all the properties of the source object
-        foreach (PropertyInfo property in sourceType.GetProperties())
+        foreach(PropertyInfo property in sourceType.GetProperties())
         {
             // Check if the property can be read and written
-            if (property.CanRead && property.CanWrite)
+            if(property.CanRead && property.CanWrite)
             {
                 // Get the value of the property from the source object
                 object value = property.GetValue(source, null);
                 // Find the matching property in the destination object by name and type
                 PropertyInfo destinationProperty = destinationType.GetProperty(property.Name, property.PropertyType);
                 // Check if the matching property exists and can be written
-                if (destinationProperty != null && destinationProperty.CanWrite)
+                if(destinationProperty != null && destinationProperty.CanWrite)
                 {
                     // Set the value of the property to the destination object
                     destinationProperty.SetValue(destination, value, null);

@@ -61,13 +61,13 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
         {
             List<CardBase> targets = new();
             CardPlayer player = null;
-            if (owner == CardOwner.You)
+            if(owner == CardOwner.You)
             {
                 player = instance.LocalPlayer;
             }
-            else if (owner == CardOwner.Opponent)
+            else if(owner == CardOwner.Opponent)
             {
-                player = instance.OppnentPlayer;
+                player = instance.OpponentPlayer;
             }
             else
             {
@@ -82,7 +82,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
             /*
              * position filter
              */
-            switch (cardPosition)
+            switch(cardPosition)
             {
                 case CardPosition.Any:
 
@@ -97,7 +97,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
                     targets = player.fightZones.Where(zone => zone.isFilled() && zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
                     break;
                 case CardPosition.InSummonField:
-                    targets = player.summonZones.Where(zone => zone.isFilled() && zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
+                    targets = player.summonZones.Where(zone => zone.isFilled() && zone.GetMonsterCard() != null).Select(zone => zone.GetMonsterCard() as CardBase).ToList();
                     break;
                 case CardPosition.InGraveyard:
                     break;
@@ -114,7 +114,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
             /*
              * Rarity filter
              */
-            if (Rarity != Rarity.Any)
+            if(Rarity != Rarity.Any)
             {
                 targets.RemoveAll(card => card.RarityCard.ToString().CompareTo(Rarity.ToString()) != 0);
             }
@@ -123,13 +123,13 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
             /*
              * Region filter
              */
-            if (region != RegionCard.Any)
+            if(region != RegionCard.Any)
             {
                 targets.RemoveAll(card => card.RegionCard.ToString().CompareTo(region.ToString()) != 0);
             }
-            if (CardType != null)
+            if(CardType != null)
             {
-                if (targets.Count != 0)
+                if(targets.Count != 0)
                 {
                     CardType.Execute(targets);
                 }
@@ -183,7 +183,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
                      * Execute option filter
                      */
 
-                    foreach (var option in monsterOptions)
+                    foreach(var option in monsterOptions)
                     {
                         option.Execute(targets);
                     }
@@ -208,7 +208,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
 
                         public override void Execute(List<CardBase> targets)
                         {
-                            if (value != null)
+                            if(value != null)
                             {
                                 value.Execute(targets, (MonsterCard card) => card.Cost);
                             }
@@ -223,7 +223,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
 
                         public override void Execute(List<CardBase> targets)
                         {
-                            if (value != null)
+                            if(value != null)
                             {
                                 value.Execute(targets, (MonsterCard card) => card.Hp);
                             }
@@ -236,7 +236,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
 
                         public override void Execute(List<CardBase> targets)
                         {
-                            if (attributes != null)
+                            if(attributes != null)
                             {
                                 attributes.Execute<MonsterCard, CardBase>(targets);
                             }
@@ -274,7 +274,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
 
                         public override void Execute(List<CardBase> targets)
                         {
-                            if (value != null)
+                            if(value != null)
                             {
                                 value.Execute(targets, (SpellCard card) => card.Cost);
                             }

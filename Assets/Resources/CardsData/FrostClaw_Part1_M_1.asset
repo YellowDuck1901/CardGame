@@ -26,33 +26,49 @@ MonoBehaviour:
   <IsCharming>k__BackingField: 0
   <IsTreating>k__BackingField: 0
   <IsDominating>k__BackingField: 0
-  CardEffect:
-  - rid: 2366611302447579139
+  <IsBlockAttack>k__BackingField: 0
+  <IsBlockDefend>k__BackingField: 0
+  CardEffects:
+  - rid: 1073283051609128960
   references:
     version: 2
     RefIds:
-    - rid: 2366611302447579139
+    - rid: 1073283051609128960
       type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Card: {fileID: 0}
-        Action:
-        - rid: 2366611302447579141
-    - rid: 2366611302447579141
+        Actions:
+        - rid: 1073283051609128961
+    - rid: 1073283051609128961
       type: {class: RegisterLocalEvent, ns: Assets.GameComponent.Card.Logic.RegisterLocalEvent,
         asm: Assembly-CSharp}
       data:
-        Effect:
-        - rid: 2366611302447579142
-        - rid: 2366611302447579143
         EventID: 15
-    - rid: 2366611302447579142
+        Actions:
+        - rid: 1073283051609128962
+    - rid: 1073283051609128962
+      type: {class: SelectSelf, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}
+      data:
+        target:
+          rid: 1073283051609128963
+        Effects:
+        - rid: 1073283051609128964
+        - rid: 1073283051609128965
+    - rid: 1073283051609128963
+      type: {class: SelectSelf/SelfType/SelfCard, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}
+    - rid: 1073283051609128964
       type: {class: DestroyObject, ns: Assets.GameComponent.Card.Logic.Effect.Destroy,
         asm: Assembly-CSharp}
-    - rid: 2366611302447579143
+      data:
+        pitch: []
+    - rid: 1073283051609128965
       type: {class: CreateCard, ns: Assets.GameComponent.Card.Logic.Effect.CreateCard,
         asm: Assembly-CSharp}
       data:
-        CardTarget: {fileID: 11400000, guid: 90028db4da1f7024a8157a38d57e056f, type: 2}
-        onwer: 0
-        CardPos: 6
+        pitch: []
+        CardTarget: {fileID: 0}
+        owner: 1
+        CardPosition: 2

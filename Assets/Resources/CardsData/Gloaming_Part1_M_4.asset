@@ -28,7 +28,63 @@ MonoBehaviour:
   <IsDominating>k__BackingField: 0
   <IsBlockAttack>k__BackingField: 0
   <IsBlockDefend>k__BackingField: 0
-  CardEffect: []
+  CardEffects:
+  - rid: 1073283011172630536
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 1073283011172630536
+      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Actions:
+        - rid: 1073283011172630537
+    - rid: 1073283011172630537
+      type: {class: RegisterLocalEvent, ns: Assets.GameComponent.Card.Logic.RegisterLocalEvent,
+        asm: Assembly-CSharp}
+      data:
+        EventID: 15
+        Actions:
+        - rid: 1073283011172630538
+    - rid: 1073283011172630538
+      type: {class: Have, ns: Assets.GameComponent.Card.Logic.Have, asm: Assembly-CSharp}
+      data:
+        _not: 0
+        circle: 0
+        target:
+          rid: 1073283011172630539
+        Actions:
+        - rid: 1073283011172630540
+    - rid: 1073283011172630539
+      type: {class: CardTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget,
+        asm: Assembly-CSharp}
+      data:
+        owner: 1
+        cardPosition: 0
+        Rarity: 0
+        region: 0
+        CardType:
+          rid: -2
+        match: {fileID: 0}
+    - rid: 1073283011172630540
+      type: {class: SelectSelf, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}
+      data:
+        target:
+          rid: 1073283011172630541
+        Effects:
+        - rid: 1073283011172630542
+    - rid: 1073283011172630541
+      type: {class: SelectSelf/SelfType/SelfCard, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}
+    - rid: 1073283011172630542
+      type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
+        asm: Assembly-CSharp}
+      data:
+        pitch: []
+        Attack: 1
+        Hp: 1
+        InTurn: 0
