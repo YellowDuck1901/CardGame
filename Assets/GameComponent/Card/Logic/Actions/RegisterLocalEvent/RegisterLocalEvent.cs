@@ -17,14 +17,19 @@ using static EventGameHandler;
 
 namespace Assets.GameComponent.Card.Logic.RegisterLocalEvent
 {
+    public enum LifeTime
+    {
+        LifeTime, OneTime
+    }
     [SRName("Logic/RegisterLocalEvent")]
 
     public class RegisterLocalEvent : AbstractAction
     {
         public EventID EventID;
-
+        public LifeTime LifeTime;
         [SerializeReference]
         [SRLogicCard(typeof(SelectSelf), typeof(Have.Have))]
+
         public List<AbstractAction> Actions = null;
 
 
@@ -41,14 +46,14 @@ namespace Assets.GameComponent.Card.Logic.RegisterLocalEvent
                     register,
                     Actions.Count
                 }));
-                instance.EventEffectDispatcher.Add(EventID, new List<(object register, List<AbstractAction>)> {
-                (register, Actions)
+                instance.EventEffectDispatcher.Add(EventID, new List<(object register, List<AbstractAction>, LifeTime)> {
+                (register, Actions, LifeTime)
                 });
             }
             else
             {
                 Debug.Log(this.debug($"Regist add {register} to key {EventID}"));
-                instance.EventEffectDispatcher[EventID].Add((register, Actions));
+                instance.EventEffectDispatcher[EventID].Add((register, Actions, LifeTime));
             }
         }
 

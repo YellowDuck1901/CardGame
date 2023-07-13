@@ -324,7 +324,6 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
             {
                 var CreateSpell = new CreateCard
                 {
-
                     CardPosition = CardPosition.InDeck,
                     CardTarget = (SpellData)cardData,
                     owner = CardOwner.You,

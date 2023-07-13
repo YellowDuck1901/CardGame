@@ -18,7 +18,7 @@ MonoBehaviour:
   <Attack>k__BackingField: 0
   <Hp>k__BackingField: 2
   <Description>k__BackingField: 'Round End: Kill me to play Frost Blade'
-  <CardType>k__BackingField: 0
+  <CardType>k__BackingField: 1
   <Avatar>k__BackingField: {fileID: 2100000, guid: 622d5113b9164914782fa4c190e5e33f,
     type: 2}
   <RarityCard>k__BackingField: 0
@@ -45,8 +45,10 @@ MonoBehaviour:
         asm: Assembly-CSharp}
       data:
         EventID: 15
+        LifeTime: 1
         Actions:
         - rid: 1073283051609128962
+        - rid: 4170877821461463041
     - rid: 1073283051609128962
       type: {class: SelectSelf, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
         asm: Assembly-CSharp}
@@ -55,7 +57,6 @@ MonoBehaviour:
           rid: 1073283051609128963
         Effects:
         - rid: 1073283051609128964
-        - rid: 1073283051609128965
     - rid: 1073283051609128963
       type: {class: SelectSelf/SelfType/SelfCard, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
         asm: Assembly-CSharp}
@@ -64,11 +65,22 @@ MonoBehaviour:
         asm: Assembly-CSharp}
       data:
         pitch: []
-    - rid: 1073283051609128965
+    - rid: 4170877821461463041
+      type: {class: SelectSelf, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}
+      data:
+        target:
+          rid: 4170877821461463043
+        Effects:
+        - rid: 4170877821461463044
+    - rid: 4170877821461463043
+      type: {class: SelectSelf/SelfType/SelfCardPlayer, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}
+    - rid: 4170877821461463044
       type: {class: CreateCard, ns: Assets.GameComponent.Card.Logic.Effect.CreateCard,
         asm: Assembly-CSharp}
       data:
         pitch: []
-        CardTarget: {fileID: 0}
+        CardTarget: {fileID: 11400000, guid: d263a8480b11a6c4b8e7e62738e1dd49, type: 2}
         owner: 1
         CardPosition: 2

@@ -33,20 +33,20 @@ MonoBehaviour:
       data:
         Card: {fileID: 0}
         Actions:
-        - rid: 4170877791328534529
-    - rid: 4170877791328534529
+        - rid: 4170877820874784771
+    - rid: 4170877820874784771
       type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
         asm: Assembly-CSharp}
       data:
         selectTargets:
         - target:
-            rid: 4170877791328534530
+            rid: 4170877820874784772
           Effects:
-          - rid: 4170877791328534531
-    - rid: 4170877791328534530
+          - rid: 4170877820874784773
+    - rid: 4170877820874784772
       type: {class: AnyTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.AnyTarget,
         asm: Assembly-CSharp}
-    - rid: 4170877791328534531
+    - rid: 4170877820874784773
       type: {class: Dame, ns: , asm: Assembly-CSharp}
       data:
         pitch: []

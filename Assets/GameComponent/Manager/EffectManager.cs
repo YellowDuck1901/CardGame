@@ -65,7 +65,7 @@ using Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Special;
 public class EffectManager : MonoBehaviourPun
 {
     public static EffectManager Instance;
-    public Dictionary<EventID, List<(object register, List<AbstractAction> Actions)>> EventEffectDispatcher = new();
+    public Dictionary<EventID, List<(object register, List<AbstractAction> Actions, LifeTime lifetime)>> EventEffectDispatcher = new();
 
     public EffectStatus status = EffectStatus.none;
 
@@ -82,6 +82,7 @@ public class EffectManager : MonoBehaviourPun
         switch((RaiseEvent)obj.Code)
         {
             case RaiseEvent.EFFECT_EXCUTE:
+
                 {
                     // abstractEffect, selectTarget, targetType, targetID
                     var senderPlayerSide = args.senderPlayerSide as string;
@@ -768,8 +769,6 @@ public class EffectManager : MonoBehaviourPun
 
         if(createCard != null && target != null)
         {
-
-
             print(this.debug("Create new card action", new
             {
                 createCard.CardTarget,
@@ -841,6 +840,10 @@ public class EffectManager : MonoBehaviourPun
                         createCard.cardCreated.transform.position = CardOwner.deck.PositionInitialCardInDeck;
                         break;
                     case CardPosition.InHand:
+                        print(this.debug("check hand", new
+                        {
+                            createCard.cardCreated
+                        }));
                         createCard.cardCreated.Parents = CardOwner.hand;
                         CardOwner.hand.Add(createCard.cardCreated);
                         createCard.cardCreated.gameObject.transform.parent = CardOwner.hand.gameObject.transform;
@@ -1448,11 +1451,16 @@ public class EffectManager : MonoBehaviourPun
             var datas = EventEffectDispatcher[EventID.OnEndRound];
             if(datas != null && datas.Count > 0)
             {
-                foreach(var data in datas)
+                for(int i=0; i < datas.Count; i++)
                 {
+                    var data = datas[i];
                     if(data.register != null && data.Actions != null && data.Actions.Count > 0)
                     {
                         yield return StartCoroutine(ExecuteActions(data.register, data.Actions));
+                        if(data.lifetime == LifeTime.OneTime)
+                        {
+                            datas.Remove(data);
+                        }
                     }
                     else
                     {
