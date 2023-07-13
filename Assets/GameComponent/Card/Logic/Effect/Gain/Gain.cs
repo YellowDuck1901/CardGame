@@ -33,19 +33,34 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
             public class GainMonsterAttribute : GainData, IEffectAttributes
             {
                 public bool _IsCharming;
-                public bool IsCharming { get; set; }
+                public bool IsCharming
+                {
+                    get; set;
+                }
 
                 public bool _IsTreating;
-                public bool IsTreating { get; set; }
+                public bool IsTreating
+                {
+                    get; set;
+                }
 
                 public bool _IsDominating;
-                public bool IsDominating { get; set; }
+                public bool IsDominating
+                {
+                    get; set;
+                }
 
                 public bool _IsBlockAttack;
-                public bool IsBlockAttack { get; set; }
+                public bool IsBlockAttack
+                {
+                    get; set;
+                }
 
                 public bool _IsBlockDefend;
-                public bool IsBlockDefend { get; set; }
+                public bool IsBlockDefend
+                {
+                    get; set;
+                }
             }
             [SRName("Gain/Stats")]
             public class GainMonsterStats : GainData
@@ -93,11 +108,11 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
 
                             public override void Execute(object register, GainMonsterStatsData data, MonsterCard target)
                             {
-                                if (data is GainMonsterStatsHP gainHP)
+                                if(data is GainMonsterStatsHP gainHP)
                                 {
                                     target.Hp = value;
                                 }
-                                else if (data is GainMonsterStatsAttack gainAttack)
+                                else if(data is GainMonsterStatsAttack gainAttack)
                                 {
                                     target.Attack = value;
                                 }
@@ -107,21 +122,24 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                         public class GainMonsterStatsValueStore : GainMonsterStatsValue
                         {
                             public bool RemoveAfterUse = true;
-                            public int value { get; private set; }
+                            public int value
+                            {
+                                get; private set;
+                            }
 
 
                             public override void Execute(object register, GainMonsterStatsData data, MonsterCard target)
                             {
-                                if (register is MonsterCard monsterCard)
+                                if(register is MonsterCard monsterCard)
                                 {
-                                    if (TempStore.isContaint(monsterCard.photonView.ViewID))
+                                    if(TempStore.isContaint(monsterCard.photonView.ViewID))
                                     {
                                         MonsterCard storeObject = TempStore.GetFromStore(monsterCard.photonView.ViewID) as MonsterCard;
-                                        if (data is GainMonsterStatsHP gainHP)
+                                        if(data is GainMonsterStatsHP gainHP)
                                         {
                                             value = storeObject.Hp;
                                         }
-                                        else if (data is GainMonsterStatsAttack gainAttack)
+                                        else if(data is GainMonsterStatsAttack gainAttack)
                                         {
                                             value = storeObject.Attack;
                                         }
@@ -139,7 +157,7 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
 
                 public void Execute(object registor, MonsterCard monster)
                 {
-                    if (_Stats != null)
+                    if(_Stats != null)
                     {
                         _Stats.Execute(registor, monster);
                     }
@@ -151,11 +169,11 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
 
         public override bool GainEffect(object register, EffectManager match)
         {
-            if (_Gain is GainMonsterAttribute gainAttr)
+            if(_Gain is GainMonsterAttribute gainAttr)
             {
-                if (gainAttr._IsCharming)
+                if(gainAttr._IsCharming)
                 {
-                    if (register is MonsterCard monster)
+                    if(register is MonsterCard monster)
                     {
                         monster.IsCharming = true;
                         return true;
@@ -164,9 +182,9 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                     return false;
                 }
 
-                if (gainAttr._IsTreating)
+                if(gainAttr._IsTreating)
                 {
-                    if (register is MonsterCard monster)
+                    if(register is MonsterCard monster)
                     {
                         monster.IsTreating = true;
                         this.debug("monster is treating: " + monster.IsTreating);
@@ -175,26 +193,39 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
 
                     return false;
                 }
-                if (gainAttr._IsDominating)
+                if(gainAttr._IsDominating)
                 {
-                    if (register is MonsterCard monster)
+                    if(register is MonsterCard monster)
                     {
                         monster.IsDominating = true;
                         return true;
                     }
-
+                    return false;
+                }
+                if(gainAttr._IsBlockAttack)
+                {
+                    if(register is MonsterCard monster)
+                    {
+                        monster.IsBlockAttack = true;
+                        return true;
+                    }
+                    return false;
+                }
+                if(gainAttr._IsBlockDefend)
+                {
+                    if(register is MonsterCard monster)
+                    {
+                        monster.IsBlockDefend = true;
+                        return true;
+                    }
                     return false;
                 }
             }
-            else if (_Gain is GainMonsterStats gainStarts)
+            else if(_Gain is GainMonsterStats gainStarts)
             {
-                if (register is MonsterCard monster)
+                if(register is MonsterCard monster)
                 {
                     gainStarts.Execute(register, monster);
-                }
-                else
-                {
-
                 }
             }
             return false;
@@ -203,7 +234,6 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
 
         public override void RevokeEffect(object register, MatchManager match)
         {
-            throw new NotImplementedException();
         }
     }
 }

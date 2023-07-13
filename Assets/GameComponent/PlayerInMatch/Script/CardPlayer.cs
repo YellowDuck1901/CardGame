@@ -166,6 +166,12 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable, ISelectManagerTarget
     public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {
     }
+
+    internal IEnumerator NextStepAction(bool isNEXT_STEP)
+    {
+        yield return new WaitUntil(() => this.isNEXT_STEP == false);
+        this.isNEXT_STEP = isNEXT_STEP;
+    }
     //public List<MonsterCard> GetAllCard()
     //{
     //    var cardHand = hand._cards;

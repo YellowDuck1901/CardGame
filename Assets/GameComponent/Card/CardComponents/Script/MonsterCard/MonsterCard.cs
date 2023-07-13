@@ -47,7 +47,6 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     [SerializeField]
     public AbstractCondition[] LogicCard;
 
-
     //public void Awake()
     //{
     //    //Register();

@@ -19,26 +19,76 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
         private TextMeshProUGUI _uiHp;
         public TextMeshProUGUI UIAttack
         {
-            get { return _uiAttack; }
-            set { _uiAttack = value; }
+            get
+            {
+                return _uiAttack;
+            }
+            set
+            {
+                _uiAttack = value;
+            }
         }
 
         public TextMeshProUGUI UIHp
         {
-            get { return _uiHp; }
-            set { _uiHp = value; }
+            get
+            {
+                return _uiHp;
+            }
+            set
+            {
+                _uiHp = value;
+            }
         }
-        public override TextMeshProUGUI UIName { get; set; }
-        public override TextMeshProUGUI UICost { get; set; }
-        public override TextMeshProUGUI UIDescription { get; set; }
-        public override MeshRenderer UIAvatar { get; set; }
-        public override MonsterCard CardTarget { get { return _cardTarget; } set { _cardTarget = value; } }
-        public int Hp { get { return int.Parse(UIHp.text); } set { UIHp.text = value.ToString(); } }
+        public override TextMeshProUGUI UIName
+        {
+            get; set;
+        }
+        public override TextMeshProUGUI UICost
+        {
+            get; set;
+        }
+        public override TextMeshProUGUI UIDescription
+        {
+            get; set;
+        }
+        public override MeshRenderer UIAvatar
+        {
+            get; set;
+        }
+        public override MonsterCard CardTarget
+        {
+            get
+            {
+                return _cardTarget;
+            }
+            set
+            {
+                _cardTarget = value;
+            }
+        }
+        public int Hp
+        {
+            get
+            {
+                return int.Parse(UIHp.text);
+            }
+            set
+            {
+                UIHp.text = value.ToString();
+            }
+        }
         // Property for Attack with getter and setter
         public int Attack
         {
-            get { return int.Parse(UIAttack.text); }
-            set { UIAttack.text = value.ToString(); }
+            get
+            {
+                return int.Parse(UIAttack.text);
+            }
+            set
+            {
+                UIAttack.text = value.ToString();
+            }
         }
 
         // Property for Id with getter and setter
@@ -50,7 +100,10 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
         // Property for Name with getter and setter
         public string Name
         {
-            get { return UIName.text; }
+            get
+            {
+                return UIName.text;
+            }
             set
             {
                 UIName.text = value;
@@ -61,15 +114,27 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
         // Property for Cost with getter and setter
         public int Cost
         {
-            get { return int.Parse(UICost.text); }
-            set { UICost.text = value.ToString(); }
+            get
+            {
+                return int.Parse(UICost.text);
+            }
+            set
+            {
+                UICost.text = value.ToString();
+            }
         }
 
         // Property for Description with getter and setter
         public string Description
         {
-            get { return UIDescription.text; }
-            set { UIDescription.text = value; }
+            get
+            {
+                return UIDescription.text;
+            }
+            set
+            {
+                UIDescription.text = value;
+            }
         }
 
         // Property for CardType with getter and setter
@@ -81,20 +146,35 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
         // Property for Avatar with getter and setter
         public Material Avatar
         {
-            get { return UIAvatar.material; }
-            set { UIAvatar.material = value; }
+            get
+            {
+                return UIAvatar.material;
+            }
+            set
+            {
+                UIAvatar.material = value;
+            }
         }
 
-        public Rarity RarityCard { get; set; }
-        public RegionCard RegionCard { get; set; }
-        public override GameObject UIOutline { get => _outline; set => _outline = value; }
+        public Rarity RarityCard
+        {
+            get; set;
+        }
+        public RegionCard RegionCard
+        {
+            get; set;
+        }
+        public override GameObject UIOutline
+        {
+            get => _outline; set => _outline = value;
+        }
 
         public override void GetCardComponents()
         {
             GameObject canvas = transform.Find("Canvas_Text").gameObject;
-            if (canvas != null)
+            if(canvas != null)
             {
-                while (this.UIName == null || this.UIDescription == null || this.UICost == null || this.UIAttack == null || this.UIHp == null || this.UIAvatar == null || CardTarget == null)
+                while(this.UIName == null || this.UIDescription == null || this.UICost == null || this.UIAttack == null || this.UIHp == null || this.UIAvatar == null || CardTarget == null)
                 {
                     this.UIName = canvas.transform.Find(nameof(Name)).GetComponent<TextMeshProUGUI>();
                     this.UIDescription = canvas.transform.Find(nameof(Description)).GetComponent<TextMeshProUGUI>();
@@ -109,7 +189,7 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
                     {
                         CardTarget.PropertyChanged += OnCardUpdate;
                     }
-                    
+
                 }
             }
             else
@@ -138,9 +218,9 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
 
         private void OnMoveToGraveyard(MoveToGraveyardArgs args)
         {
-            if (args.sender is MonsterCard monsterCard)
+            if(args.sender is MonsterCard monsterCard)
             {
-                if (monsterCard == CardTarget)
+                if(monsterCard == CardTarget)
                 {
                     this.MoveToGraveyardAction();
                 }
@@ -162,9 +242,9 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
 
         private void OnMoveToSummonZone(MoveToSummonZoneArgs args)
         {
-            if (args.sender is MonsterCard monsterCard)
+            if(args.sender is MonsterCard monsterCard)
             {
-                if (monsterCard == CardTarget)
+                if(monsterCard == CardTarget)
                 {
                     this.MoveToSummonZoneAction(args.fightZone, args.summonZone);
                 }
@@ -178,22 +258,15 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
             this.IsForcus = false;
 
             //change card from hand to summon zone 
-            CardTarget.Position = CardPosition.InSummonField;
-            CardTarget.RemoveCardFormParentPresent();
-            CardTarget.MoveCardIntoNewParent(summonZone.transform);
-
-            fightZone.monsterCard = null;
-            print("UICardTarget>>MoveToSummonZone");
-            summonZone.monsterCard = CardTarget;
-
+            summonZone.SetMonsterCard(CardTarget);
             this.PostEvent(EventID.OnMoveCardToSummonZone, MatchManager.instance.localPlayerSide);
         }
 
         private void OnMoveToFightZone(MoveToFightZoneArgs args)
         {
-            if (args.sender is MonsterCard monsterCard)
+            if(args.sender is MonsterCard monsterCard)
             {
-                if (monsterCard == CardTarget)
+                if(monsterCard == CardTarget)
                 {
                     this.MoveToFightZoneAction(args.fightZone);
                 }
@@ -205,9 +278,7 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
             this.IsSelected = false;
             this.IsForcus = false;
             //change card from hand to summon zone 
-            CardTarget.Position = CardPosition.InFightField;
-            CardTarget.RemoveCardFormParentPresent();
-            CardTarget.MoveCardIntoNewParent(fightZone.transform);
+            fightZone.SetMonsterCard(CardTarget);
             this.UIOutline.SetActive(false);
         }
 
@@ -221,12 +292,12 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
 
         public override void OnCardUpdate(object sender, PropertyChangedEventArgs e)
         {
-            if (sender is MonsterCard monsterCard && monsterCard == this.CardTarget)
+            if(sender is MonsterCard monsterCard && monsterCard == this.CardTarget)
             {
                 print(this.debug($"Update card {monsterCard.ToString()}"));
                 IMonsterData source = monsterCard;
                 // Sử dụng cấu trúc switch để kiểm tra tên của thuộc tính đã thay đổi
-                switch (e.PropertyName)
+                switch(e.PropertyName)
                 {
                     // Nếu thuộc tính là Id
                     case nameof(Id):
