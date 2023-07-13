@@ -10,6 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using static Assets.GameComponent.Card.Logic.TargetObject.Target.AbstractTarget.AbstractTargetDataType.AbstractTargetDataTypeValue.ValueNumber;
 //using static Assets.GameComponent.Card.Logic.Have.Have.AbstractHaveTargetData.HavePlayerTarget;
 //using static Assets.GameComponent.Card.Logic.TargetObject.Select.SelectTargetPlayer;
 
@@ -20,6 +21,8 @@ namespace Assets.GameComponent.Card.Logic.Have
     {
         public bool _not = false;
         public GameCircle circle;
+        public compareType comepare = compareType.more;
+        public int number = 0;
         public enum GameCircle
         {
             Match, Round
@@ -34,6 +37,5 @@ namespace Assets.GameComponent.Card.Logic.Have
         [SerializeReference]
         [SRLogicCard(typeof(AbstractAction))]
         public List<AbstractAction> Actions = null;
-
     }
 }

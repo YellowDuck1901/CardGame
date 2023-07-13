@@ -61,6 +61,8 @@ using System.Security.Principal;
 using static Assets.GameComponent.Card.Logic.Actions.Specify.SpecifyAction.SpecifyType;
 using static Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget.PlayerTarget;
 using Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Special;
+using static Assets.GameComponent.Card.Logic.TargetObject.Target.AbstractTarget.AbstractTargetDataType.AbstractTargetDataTypeValue.ValueNumber;
+using UnityEngine.Windows;
 
 public class EffectManager : MonoBehaviourPun
 {
@@ -347,7 +349,7 @@ public class EffectManager : MonoBehaviourPun
 
     public IEnumerator ActionHaveCondition(object register, Have have)
     {
-        int number = 0;
+        int number = have.number;
         print(this.debug());
         bool isHave = false;
         Action ExecuteEffectQ = () => { print(this.debug("Execute Effect")); };
@@ -355,11 +357,36 @@ public class EffectManager : MonoBehaviourPun
         {
             if(have.target != null)
             {
+
                 if(have.target is PlayerTarget targetPlayer)
                 {
                     var players = targetPlayer.Execute(MatchManager.instance);
-                    isHave = players.Count > 0;
-                    if(isHave ^ have._not)
+                    isHave = false;
+                    switch (have.comepare)
+                    {
+                        case compareType.equal:
+                            isHave = players.Count == number;
+                            break;
+                        case compareType.more:
+                            isHave = players.Count > number;
+                            break;
+
+                        case compareType.moreEqual:
+                            isHave = players.Count >= number;
+                            break;
+
+                        case compareType.less:
+                            isHave = players.Count < number;
+                            break;
+
+                        case compareType.lessEqual:
+                            isHave = players.Count <= number;
+                            break;
+                        default:
+                            Debug.Log("Not found compare type");
+                            break;
+                    }
+                    if (isHave ^ have._not)
                     {
                         yield return StartCoroutine(ExecuteActions(register, have.Actions));
                     }
@@ -368,10 +395,87 @@ public class EffectManager : MonoBehaviourPun
                         yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
                     }
                 }
+                else if (have.target is SpecifyCard specifyCard)
+                {
+                    var cards = specifyCard.Execute(MatchManager.instance);
+                    print(this.debug("Have Specify card", new
+                    {
+                        cards.Count
+                    }));
+                    //isHave = cards.Count > 0;
+                    isHave = false;
+                    switch (have.comepare)
+                    {
+                        case compareType.equal:
+                            isHave = cards.Count == number;
+                            break;
+                        case compareType.more:
+                            isHave = cards.Count > number;
+                            break;
+
+                        case compareType.moreEqual:
+                            isHave = cards.Count >= number;
+                            break;
+
+                        case compareType.less:
+                            isHave = cards.Count < number;
+                            break;
+
+                        case compareType.lessEqual:
+                            isHave = cards.Count <= number;
+                            break;
+                        default:
+                            Debug.Log("Not found compare type");
+                            break;
+                    }
+                    print(this.debug("have action condition", new
+                    {
+                        cards.Count,
+                        isHave,
+                        result = isHave ^ have._not
+                    }));
+                    if (isHave ^ have._not)
+                    {
+                        yield return StartCoroutine(ExecuteActions(register, have.Actions));
+                    }
+                    else
+                    {
+                        Debug.LogError(this.debug("condition false"));
+                        yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
+                    }
+                }
+                else if(have.target is SpecifyCardPlayer specifyCardPlayer)
+                {
+
+                }
                 else if(have.target is CardTarget targetCard)
                 {
                     var cards = targetCard.Execute(MatchManager.instance);
-                    isHave = cards.Count > 0;
+                    isHave = false;
+                    switch (have.comepare)
+                    {
+                        case compareType.equal:
+                            isHave = cards.Count == number;
+                            break;
+                        case compareType.more:
+                            isHave = cards.Count > number;
+                            break;
+
+                        case compareType.moreEqual:
+                            isHave = cards.Count >= number;
+                            break;
+
+                        case compareType.less:
+                            isHave = cards.Count < number;
+                            break;
+
+                        case compareType.lessEqual:
+                            isHave = cards.Count <= number;
+                            break;
+                        default:
+                            Debug.Log("Not found compare type");
+                            break;
+                    }
                     print(this.debug("have action condition", new
                     {
                         cards.Count,
@@ -1490,6 +1594,56 @@ public class EffectManager : MonoBehaviourPun
 
         yield return null;
     }
+
+    private IEnumerator ExecuteOnStartRound(MatchManager matchManager)
+    {
+        print(this.debug());
+        status = EffectStatus.running;
+        if (EventEffectDispatcher.ContainsKey(EventID.OnStartRound))
+        {
+            var datas = EventEffectDispatcher[EventID.OnStartRound];
+            if (datas != null && datas.Count > 0)
+            {
+                for (int i = 0; i < datas.Count; i++)
+                {
+                    var data = datas[i];
+                    if (data.register != null && data.Actions != null && data.Actions.Count > 0)
+                    {
+                        yield return StartCoroutine(ExecuteActions(data.register, data.Actions));
+                        if (data.lifetime == LifeTime.OneTime)
+                        {
+                            datas.Remove(data);
+                        }
+                    }
+                    else
+                    {
+
+                        Debug.LogError(this.debug("Data null OnEndRound ", new
+                        {
+                            register = data.register,
+                        }));
+
+                        Debug.LogError(this.debug("Data null OnEndRound ", new
+                        {
+                            ActionsCount = data.Actions
+                        }));
+                        yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
+                    }
+                }
+            }
+            else
+            {
+                yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
+                Debug.LogError(this.debug("No register for OnStartRound ", new
+                {
+                    datas
+                }));
+            }
+        }
+
+        yield return null;
+    }
+
     private CardBase GetTargetCard(CardTarget selectCard, int targetPhotonID)
     {
         var cards = selectCard.Execute(MatchManager.instance);
@@ -1531,6 +1685,7 @@ public class EffectManager : MonoBehaviourPun
     private void Start()
     {
         this.RegisterListener(EventID.OnEndRound, param => StartCoroutine(ExecuteOnEndRound(param as MatchManager)));
+        this.RegisterListener(EventID.OnStartRound, param => StartCoroutine(ExecuteOnStartRound(param as MatchManager)));
         this.RegisterListener(EventID.OnCardDamaged, param => StartCoroutine(OnCardDamaged(param as MonsterCard)));
         this.RegisterListener(EventID.OnGainedAttribute, AttributeName => OnGainedAttribute(AttributeName as string));
     }
