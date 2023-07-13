@@ -28,6 +28,7 @@ using static K_Player;
 using static MatchManager;
 using static MonsterCard;
 using static SoundManager;
+using Debug = UnityEngine.Debug;
 
 public enum WinCondition
 {
@@ -876,11 +877,9 @@ public class MatchManager : MonoBehaviourPunCallbacks
         {
             case RaiseEvent.NEXT_STEP:
                 {
-
                     if(args.senderPlayerSide != localPlayerSide)
                     {
-                        print("write next");
-                        OpponentPlayer.isNEXT_STEP = args.isNEXT_STEP;
+                        StartCoroutine(OpponentPlayer.NextStepAction(args.isNEXT_STEP));
                     }
                     break;
                 }
@@ -1025,7 +1024,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
         print(this.debug("Summon card to summon zone", new
         {
             args.card,
-            args.summonZone.isFill,
+            isFilled = args.summonZone.isFilled(),
             args.cardPosition,
             args.isSpecialSummon
         }));
@@ -1033,12 +1032,12 @@ public class MatchManager : MonoBehaviourPunCallbacks
         //TODO: check condition summon
         //TODO: summon
         //TODO: raise even for oppoence player to update UI
-        if(args.card == null || args.summonZone.isFill)
+        if(args.card == null || args.summonZone.isFilled())
         {
             print(this.debug("not valid card or summon zone is fill", new
             {
                 card = args.card,
-                isFill = args.summonZone.isFill
+                isFill = args.summonZone.isFilled()
             }));
             return false;
         }
@@ -1088,12 +1087,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
         //change card from hand to summon zone 
         card.CardPlayer.hand.RemoveCardFormHand(card);
         card.CardPlayer.hand.SortPostionRotationCardInHand();
-        card.Position = CardPosition.InSummonField;
 
-        card.RemoveCardFormParentPresent();
-        card.MoveCardIntoNewParent(zoneRequest.transform);
-
-        zoneRequest.monsterCard = card;
+        zoneRequest.SetMonsterCard(card);
         zoneRequest.isSelected = false;
         if(!isSpecialSummon)
             zoneRequest.player.mana.Number -= card.Cost;
@@ -1438,12 +1433,16 @@ public class MatchManager : MonoBehaviourPunCallbacks
                 {
                     //int indexFightZone = bluePlayer.fightZones.IndexOf(fightZone);
                     //int indexSummonZone = indexFightZone;
-                    SummonZone summonZone = bluePlayer.summonZones.FirstOrDefault(zone => !(zone.isFilled() && zone.isSelected));
+                    SummonZone summonZone = bluePlayer.summonZones.FirstOrDefault(zone => !zone.isFilled() && !zone.isSelected);
                     if(summonZone != null)
                         summonZone.RaiseMoveCardFromAttackFieldToSummonField(fightZone, fightZone.monsterCard);
                     else
-                        print("not any summon empty");
+                        Debug.LogError(this.debug("not any summon empty"));
                     //fightZone.monsterCard.MoveToSummonZone(fightZone, bluePlayer.summonZones.ElementAt(indexSummonZone));
+                }
+                else
+                {
+                    print(this.debug("card is null"));
                 }
             }
         }
@@ -1455,11 +1454,15 @@ public class MatchManager : MonoBehaviourPunCallbacks
                 {
                     //int indexFightZone = redPlayer.fightZones.IndexOf(fightZone);
                     //int indexSummonZone = indexFightZone;
-                    SummonZone summonZone = redPlayer.summonZones.FirstOrDefault(zone => !(zone.isFilled() && zone.isSelected));
+                    SummonZone summonZone = redPlayer.summonZones.FirstOrDefault(zone => !zone.isFilled() && !zone.isSelected);
                     if(summonZone != null)
                         summonZone.RaiseMoveCardFromAttackFieldToSummonField(fightZone, fightZone.monsterCard);
                     else
-                        print("not any summon empty");
+                        Debug.LogError(this.debug("not any summon empty"));
+                }
+                else
+                {
+                    print(this.debug("card is null"));
                 }
             }
         }

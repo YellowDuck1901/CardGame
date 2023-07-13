@@ -7,23 +7,17 @@ using Photon.Realtime;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Policy;
 using UnityEngine;
 using static EventGameHandler;
 
 public class SummonZone : MonoBehaviourPun, IPunObservable
 {
-    [HideInInspector]
-    private MonsterCard _monsterCard { get; set; } = default!;
-    public MonsterCard monsterCard
+    public MonsterCard MonsterCard
     {
-        private get
+        get
         {
-            return _monsterCard;
-        }
-        set
-        {
-            _monsterCard = value;
-            //value.TriggerSummoned();
+            return GetMonsterCard();
         }
     }
 
@@ -31,13 +25,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
 
     [HideInInspector] public MatchManager matchManager;
 
-    [HideInInspector] public bool isFill = false;
-
     [HideInInspector] public bool isSelected = false;
-
-    [HideInInspector] public bool isSelectable;
-
-    public bool Selectable() => isSelectable;
 
     #region Raise Event
     private void OnEnable()
@@ -59,8 +47,6 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
         switch((RaiseEvent)obj.Code)
         {
             case RaiseEvent.MOVE_SUMMONZONE:
-
-
                 if(photonView.ViewID.Equals(args.summonZoneID))
                 {
                     if(args.playerSide.Equals(K_Player.K_PlayerSide.Blue))
@@ -69,12 +55,24 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                         if(fightZone != null)
                         {
                             MonsterCard monsterCard = fightZone.monsterCard;
-                            monsterCard.MoveToSummonZone(fightZone, this);
-                            print(this.debug("MOVE_SUMMONZONE", new
+                            if(monsterCard != null)
                             {
-                                fightZone,
-                                monsterCard
-                            }));
+                                monsterCard.MoveToSummonZone(fightZone, this);
+                                print(this.debug("MOVE_SUMMONZONE", new
+                                {
+                                    fightZone,
+                                    monsterCard
+                                }));
+                            }
+                            else
+                            {
+                                Debug.LogError(this.debug("monsterCard be null", new
+                                {
+                                    monsterFilled = monsterCard,
+                                    summonZoneID = photonView.ViewID,
+                                    fightZoneID = fightZone.photonView.ViewID
+                                }));
+                            }
                         }
                         else
                         {
@@ -84,12 +82,11 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                     else if(args.playerSide.Equals(K_Player.K_PlayerSide.Red))
                     {
                         FightZone fightZone = matchManager.redPlayer.fightZones.FirstOrDefault(a => a.photonView.ViewID.Equals(args.fightZoneID));
-                        if(fightZone != null)
-                        {
+                        MonsterCard monsterCard = fightZone.monsterCard;
 
-                            MonsterCard monsterCard = fightZone.monsterCard;
+                        if(monsterCard != null)
+                        {
                             monsterCard.MoveToSummonZone(fightZone, this);
-                            isSelected = false;
                             print(this.debug("MOVE_SUMMONZONE", new
                             {
                                 fightZone,
@@ -98,7 +95,12 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                         }
                         else
                         {
-                            Debug.LogError(this.debug("fightZone be null"));
+                            Debug.LogError(this.debug("monsterCard be null", new
+                            {
+                                monsterFilled = monsterCard,
+                                summonZoneID = photonView.ViewID,
+                                fightZoneID = fightZone.photonView.ViewID
+                            }));
                         }
 
                     }
@@ -156,6 +158,28 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
         return null;
     }
 
+    public void SetMonsterCard(MonsterCard monsterCard)
+    {
+        if(!isFilled())
+        {
+            Debug.Log(this.debug("SummonZone is not filled", new
+            {
+                beingFill = monsterCard
+            }));
+            monsterCard.RemoveCardFormParentPresent();
+            monsterCard.MoveCardIntoNewParent(transform);
+            monsterCard.Position = CardPosition.InSummonField;
+        }
+        else
+        {
+            Debug.LogError(this.debug("SummonZone is filled", new
+            {
+                monsterFilled = monsterCard,
+                monsterID = monsterCard.photonView.ViewID,
+                summonZoneID = photonView.ViewID
+            }));
+        }
+    }
 
     public bool isFilled()
     {
@@ -188,6 +212,12 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
     public void RaiseMoveCardFromAttackFieldToSummonField(FightZone fightZone, MonsterCard monsterCard)
     {
         isSelected = true;
+        Debug.Log(this.debug("Move card from attack field to summon field", new
+        {
+            fightZoneID = fightZone.photonView.ViewID,
+            monsterID = monsterCard.photonView.ViewID,
+            summonZoneID = photonView.ViewID
+        }));
         object[] datas = new object[] { fightZone.photonView.ViewID, photonView.ViewID, monsterCard.photonView.ViewID, player.side };
         RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
         PhotonNetwork.RaiseEvent((byte)RaiseEvent.MOVE_SUMMONZONE, datas, raiseEventOptions, SendOptions.SendUnreliable);
@@ -199,7 +229,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
 
     public override string ToString()
     {
-        return $"SummonZone {photonView.ViewID} {(isFill ? $"filled by {_monsterCard.ToString()}" : "not any card inside")}";
+        return $"SummonZone {photonView.ViewID} {(isFilled() ? $"filled by {MonsterCard.ToString()}" : "not any card inside")}";
     }
     // Start is called before the first frame update
 

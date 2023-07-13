@@ -879,12 +879,9 @@ public class EffectManager : MonoBehaviourPun
                                     //zone.isSelected = true;
                                     print(this.debug());
                                     //change card from hand to summon zone 
-                                    monsterCard.Position = CardPosition.InSummonField;
 
-                                    monsterCard.RemoveCardFormParentPresent();
-                                    monsterCard.MoveCardIntoNewParent(zone.transform);
+                                    zone.SetMonsterCard(monsterCard);
 
-                                    zone.monsterCard = monsterCard;
                                     //yield return StartCoroutine(MatchManager.instance.SummonCardAction(zone, monsterCard, true));
 
                                     //Debug.Log("zone target: " + zone.photonView.ViewID);

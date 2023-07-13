@@ -20,9 +20,6 @@ public class FightZone : MonoBehaviourPun, IPunObservable
     public Material DefenseIconMaterial;
 
     [HideInInspector]
-    public bool isSelect;
-
-    [HideInInspector]
     public MonsterCard monsterCard
     {
         get
@@ -259,6 +256,20 @@ public class FightZone : MonoBehaviourPun, IPunObservable
             return monsterCard;
         }
         return null;
+    }
+
+    public void SetMonsterCard(MonsterCard monsterCard)
+    {
+        if(!isFilled())
+        {
+            monsterCard.RemoveCardFormParentPresent();
+            monsterCard.MoveCardIntoNewParent(transform);
+            monsterCard.Position = CardPosition.InFightField;
+        }
+        else
+        {
+            Debug.LogError(this.debug("SummonZone is filled"));
+        }
     }
     public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {
