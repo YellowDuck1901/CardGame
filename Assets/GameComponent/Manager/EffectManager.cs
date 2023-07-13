@@ -373,11 +373,9 @@ public class EffectManager : MonoBehaviourPun
                     isHave = cards.Count > 0;
                     print(this.debug("have action condition", new
                     {
-
+                        cards.Count,
                         isHave,
-
                         result = isHave ^ have._not
-
                     }));
                     if(isHave ^ have._not)
                     {

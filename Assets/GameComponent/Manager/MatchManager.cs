@@ -1436,12 +1436,14 @@ public class MatchManager : MonoBehaviourPunCallbacks
             {
                 if(fightZone.monsterCard != null && !fightZone.monsterCard.Position.Equals(CardPosition.InGraveyard))
                 {
-                    int indexFightZone = bluePlayer.fightZones.IndexOf(fightZone);
-                    int indexSummonZone = indexFightZone;
-                    SummonZone summonZone = bluePlayer.summonZones.ElementAt(indexSummonZone);
-                    summonZone.RaiseMoveCardFromAttackFieldToSummonField(fightZone, fightZone.monsterCard);
-
-                    fightZone.monsterCard.MoveToSummonZone(fightZone, bluePlayer.summonZones.ElementAt(indexSummonZone));
+                    //int indexFightZone = bluePlayer.fightZones.IndexOf(fightZone);
+                    //int indexSummonZone = indexFightZone;
+                    SummonZone summonZone = bluePlayer.summonZones.FirstOrDefault(zone => !(zone.isFilled() && zone.isSelected));
+                    if(summonZone != null)
+                        summonZone.RaiseMoveCardFromAttackFieldToSummonField(fightZone, fightZone.monsterCard);
+                    else
+                        print("not any summon empty");
+                    //fightZone.monsterCard.MoveToSummonZone(fightZone, bluePlayer.summonZones.ElementAt(indexSummonZone));
                 }
             }
         }
@@ -1451,10 +1453,13 @@ public class MatchManager : MonoBehaviourPunCallbacks
             {
                 if(fightZone.monsterCard != null && !fightZone.monsterCard.Position.Equals(CardPosition.InGraveyard))
                 {
-                    int indexFightZone = redPlayer.fightZones.IndexOf(fightZone);
-                    int indexSummonZone = indexFightZone;
-                    SummonZone summonZone = redPlayer.summonZones.ElementAt(indexSummonZone);
-                    summonZone.RaiseMoveCardFromAttackFieldToSummonField(fightZone, fightZone.monsterCard);
+                    //int indexFightZone = redPlayer.fightZones.IndexOf(fightZone);
+                    //int indexSummonZone = indexFightZone;
+                    SummonZone summonZone = redPlayer.summonZones.FirstOrDefault(zone => !(zone.isFilled() && zone.isSelected));
+                    if(summonZone != null)
+                        summonZone.RaiseMoveCardFromAttackFieldToSummonField(fightZone, fightZone.monsterCard);
+                    else
+                        print("not any summon empty");
                 }
             }
         }
@@ -1470,7 +1475,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
                 MonsterCard monsterAttack = attackZone.monsterCard;
 
                 FightZone defenseZone = defenseZones.ElementAt(indexAttackZone);
-                MonsterCard monsterDefense = defenseZone.monsterCard;
+                MonsterCard monsterDefense = defenseZone.GetMonsterCard();
 
                 //true if defense zone opposite exist monster card
                 if(monsterDefense != null)
@@ -1487,7 +1492,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
         }
     }
 
-    
+
 
     void SetSkipAction()
     {

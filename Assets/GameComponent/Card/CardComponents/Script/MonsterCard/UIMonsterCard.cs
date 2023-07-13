@@ -182,7 +182,6 @@ namespace Assets.GameComponent.Card.CardComponents.Script.UI
             CardTarget.RemoveCardFormParentPresent();
             CardTarget.MoveCardIntoNewParent(summonZone.transform);
 
-            fightZone.monsterCard = null;
             print("UICardTarget>>MoveToSummonZone");
             summonZone.monsterCard = CardTarget;
 

@@ -61,25 +61,52 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
             case RaiseEvent.MOVE_SUMMONZONE:
 
 
-                if(args.summonZoneID.Equals(photonView.ViewID))
+                if(photonView.ViewID.Equals(args.summonZoneID))
                 {
                     if(args.playerSide.Equals(K_Player.K_PlayerSide.Blue))
                     {
-                        FightZone fightZone = matchManager.bluePlayer.fightZones.Single(a => a.photonView.ViewID.Equals(args.fightZoneID));
-                        MonsterCard monsterCard = fightZone.monsterCard;
-                        monsterCard.MoveToSummonZone(fightZone, this);
-                        print(this.debug("MOVE_SUMMONZONE", new
+                        FightZone fightZone = matchManager.bluePlayer.fightZones.FirstOrDefault(a => a.photonView.ViewID.Equals(args.fightZoneID));
+                        if(fightZone != null)
                         {
-                            fightZone,
-                            monsterCard
-                        }));
+                            MonsterCard monsterCard = fightZone.monsterCard;
+                            monsterCard.MoveToSummonZone(fightZone, this);
+                            print(this.debug("MOVE_SUMMONZONE", new
+                            {
+                                fightZone,
+                                monsterCard
+                            }));
+                        }
+                        else
+                        {
+                            Debug.LogError(this.debug("fightZone be null"));
+                        }
                     }
                     else if(args.playerSide.Equals(K_Player.K_PlayerSide.Red))
                     {
-                        FightZone fightZone = matchManager.redPlayer.fightZones.Single(a => a.photonView.ViewID.Equals(args.fightZoneID));
-                        MonsterCard monsterCard = fightZone.monsterCard;
-                        monsterCard.MoveToSummonZone(fightZone, this);
+                        FightZone fightZone = matchManager.redPlayer.fightZones.FirstOrDefault(a => a.photonView.ViewID.Equals(args.fightZoneID));
+                        if(fightZone != null)
+                        {
+
+                            MonsterCard monsterCard = fightZone.monsterCard;
+                            monsterCard.MoveToSummonZone(fightZone, this);
+                            isSelected = false;
+                            print(this.debug("MOVE_SUMMONZONE", new
+                            {
+                                fightZone,
+                                monsterCard
+                            }));
+                        }
+                        else
+                        {
+                            Debug.LogError(this.debug("fightZone be null"));
+                        }
+
                     }
+                    else
+                    {
+                        Debug.LogError(this.debug("playerSide not right"));
+                    }
+                    isSelected = false;
                 }
                 break;
         }
@@ -132,7 +159,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
 
     public bool isFilled()
     {
-        print(this.debug("children count: " + this.gameObject.transform.childCount));
+        print(this.debug($"summon zone {name} children count: " + this.gameObject.transform.childCount));
         return this.gameObject.transform.childCount > 0;
     }
     public IEnumerator SummonCardInZoneEvent(MonsterCard monsterCardInHand)
@@ -160,6 +187,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
 
     public void RaiseMoveCardFromAttackFieldToSummonField(FightZone fightZone, MonsterCard monsterCard)
     {
+        isSelected = true;
         object[] datas = new object[] { fightZone.photonView.ViewID, photonView.ViewID, monsterCard.photonView.ViewID, player.side };
         RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
         PhotonNetwork.RaiseEvent((byte)RaiseEvent.MOVE_SUMMONZONE, datas, raiseEventOptions, SendOptions.SendUnreliable);
