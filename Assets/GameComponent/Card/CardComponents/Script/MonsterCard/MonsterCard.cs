@@ -29,7 +29,6 @@ using static EventGameHandler;
 public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 {
     [Header("Reference Display")]
-    private MonsterData _baseMonsterData;
 
     [Space(10)]
     [Header("Stats")]
@@ -113,17 +112,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         }
     }
 
-    public MonsterData BaseMonsterData
-    {
-        get
-        {
-            return this._baseMonsterData;
-        }
-        set
-        {
-            this._baseMonsterData = value;
-        }
-    }
+
 
     public override string Id
     {
@@ -375,7 +364,6 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         get; set;
     }
 
-
     #endregion
 
     #region Raise Event
@@ -408,35 +396,6 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     //    PhotonNetwork.NetworkingClient.EventReceived -= NetworkingClient_EventReceived;
     //}
 
-    public override void NetworkingClient_EventReceived(EventData obj)
-    {
-        var args = obj.GetData();
-        if((RaiseEvent)obj.Code == RaiseEvent.SET_DATA_CARD_EVENT)
-        {
-            if(args.photonviewID.Equals(photonView.ViewID))
-            {
-                print(this.debug("set data for monster", new
-                {
-                    args.photonviewID,
-                    args.cardDataId
-                }));
-                BaseMonsterData = (MonsterData)GameData.instance.listCardDataInGame.First(a => a.Id.Equals(args.cardDataId));
-
-                LoadCardFromData();
-            }
-        }
-        if((RaiseEvent)obj.Code == RaiseEvent.UPDATE_DATA_MONSTER_EVENT)
-        {
-            if(args.photonviewID.Equals(photonView.ViewID))
-            {
-                var card = args.card as MonsterCard;
-                this.Hp = card.Hp;
-                this.Attack = card.Attack;
-            }
-        }
-    }
-
-
     private void RevokeEffectAtEndTurn(MatchManager match)
     {
         this.EffectSContain.Where(eff => eff is IInturnEffect).ToList().ForEach(eff => eff.RevokeEffect(this, match: match));
@@ -445,10 +404,10 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     #endregion
 
     #region SetUp Card
-    public override void LoadCardFromData()
+    public override IEnumerator LoadCardFromData()
     {
-        print($"Start Load Data for {_baseMonsterData.Name}");
-        IMonsterData source = _baseMonsterData;
+        print($"Start Load Data for {BaseCard.Name}");
+        MonsterData source = (MonsterData)BaseCard;
 
         this.Id = source.Id;
         this.Name = source.Name;
@@ -461,7 +420,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         this.Hp = source.Hp;
         this.Attack = source.Attack;
 
-        IEffectAttributes effsource = _baseMonsterData;
+        IEffectAttributes effsource = source;
         IEffectAttributes effDestination = this;
 
         effDestination.IsCharming = effsource.IsCharming;
@@ -476,19 +435,19 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
         //this.Cost = _baseMonsterData.Cost;
         //this.Attack = _baseMonsterData.Attack;
         //this.Hp = _baseMonsterData.Hp;
-        this.DefaultHp = _baseMonsterData.Hp; //default hp
+        this.DefaultHp = source.Hp; //default hp
         //this.Avartar = _baseMonsterData.Avartar;
         //this.IsCharming = _baseMonsterData.IsCharming;
         //this.isTreating = _baseMonsterData.IsTreating;
-        if(_baseMonsterData.CardEffects != null)
+        if(source.CardEffects != null)
         {
-            this.LogicCard = _baseMonsterData.CardEffects;
+            this.LogicCard = source.CardEffects;
             for(int i = 0; i < this.LogicCard.Length; i++)
             {
                 EffectManager.Instance.EffectRegistor(this.LogicCard[i], this);
             }
         }
-        print("End Load Data");
+        yield return null;
     }
 
     //public void updateCard()
@@ -786,7 +745,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     public override string ToString()
     {
         StringBuilder builder = new StringBuilder();
-        builder.AppendLine($"[MONSTER] {Name}{{{Cost}}} {Attack}|{Hp}");
+        builder.Append($"[MONSTER] {Name}{{{Cost}}} {Attack}|{Hp}");
         //IEffectAttributes effectAttributes = this;
         //builder.AppendLine(this.debug("-", new
         //{
@@ -822,10 +781,10 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 CardOwner = CardOwner.You;
 
                 //becom children of deck
-                this.transform.parent = CardPlayer.bag.transform;
+                this.transform.parent = CardPlayer.initialCardPlace.transform;
 
                 //add card to list card in deck
-                CardPlayer.bag.Enqueue(this);
+                CardPlayer.initialCardPlace.Enqueue(this);
                 this.transform.Rotate(new Vector3(180f, 0f, 0f));
             }
             else if(MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
@@ -839,10 +798,10 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
 
 
                 //add card to list card in deck
-                CardPlayer.bag.Enqueue(this);
+                CardPlayer.initialCardPlace.Enqueue(this);
 
                 //becom children of deck
-                this.transform.parent = CardPlayer.bag.transform;
+                this.transform.parent = CardPlayer.initialCardPlace.transform;
                 this.transform.Rotate(new Vector3(180f, 0f, 0f));
             }
         }
@@ -859,10 +818,10 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 CardOwner = CardOwner.Opponent;
 
                 //becom children of deck
-                this.transform.parent = CardPlayer.bag.transform;
+                this.transform.parent = CardPlayer.initialCardPlace.transform;
 
                 //add card to list card in deck
-                CardPlayer.bag.Enqueue(this);
+                CardPlayer.initialCardPlace.Enqueue(this);
 
                 //set position
                 this.transform.Rotate(new Vector3(180f, 0f, 0f));
@@ -878,10 +837,10 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
                 CardOwner = CardOwner.Opponent;
 
                 //becom children of deck
-                this.transform.parent = CardPlayer.bag.transform;
+                this.transform.parent = CardPlayer.initialCardPlace.transform;
 
                 //add card to list card in deck
-                CardPlayer.bag.Enqueue(this);
+                CardPlayer.initialCardPlace.Enqueue(this);
 
                 //set position
                 this.transform.Rotate(new Vector3(180f, 0f, 0f));

@@ -179,6 +179,7 @@ public class SummonZone : MonoBehaviourPun, IPunObservable
                 summonZoneID = photonView.ViewID
             }));
         }
+        isSelected = false;
     }
 
     public bool isFilled()

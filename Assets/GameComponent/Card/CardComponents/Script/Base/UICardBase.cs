@@ -252,7 +252,7 @@ public abstract class UICardBase<T> : MonoBehaviour, IUICardBase where T : CardB
 
     public bool FocusCard()
     {
-        print($"FocusCard card {_cardTarget.Name}");
+        print($"FocusCard card {_cardTarget.Name}, ID: {_cardTarget.photonView.ViewID}");
         if (this._outline != null)
         {
             this._isForcus = true;

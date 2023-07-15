@@ -153,16 +153,7 @@ public static class ListExtensions
                     cardDataId,
                     photonviewID
                 };
-            case RaiseEvent.UPDATE_DATA_MONSTER_EVENT:
-                datas = (object[])obj.CustomData;
-                MonsterCard card = datas[0] as MonsterCard;
-                photonviewID = (int)datas[1];
-                Console.WriteLine("Set data monster");
-                return new
-                {
-                    card,
-                    photonviewID
-                };
+
             case RaiseEvent.SUMMON_MONSTER:
                 Console.WriteLine("Summon monster");
                 zoneID = (int)datas[0];
@@ -309,7 +300,8 @@ public static class ListExtensions
                 bool isNEXT_STEP = (bool)datas[1];
                 return new
                 {
-                    senderPlayerSide, isNEXT_STEP
+                    senderPlayerSide,
+                    isNEXT_STEP
                 };
             default:
                 return new

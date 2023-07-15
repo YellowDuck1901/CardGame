@@ -9,4 +9,9 @@ public interface ICardBase : ICardData
     public CardPosition Position { get; set; }
     public CardOwner CardOwner { get; set; }
     public CardPlayer CardPlayer { get; set; }
+    bool IsReady
+    {
+        get;
+        set;
+    }
 }

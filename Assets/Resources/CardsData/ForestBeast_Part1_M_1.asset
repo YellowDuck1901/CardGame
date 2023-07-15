@@ -28,7 +28,7 @@ MonoBehaviour:
   <IsDominating>k__BackingField: 0
   <IsBlockAttack>k__BackingField: 0
   <IsBlockDefend>k__BackingField: 0
-  CardEffect: []
+  CardEffects: []
   references:
     version: 2
     RefIds: []

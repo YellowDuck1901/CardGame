@@ -337,6 +337,7 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
             {
                 print(this.debug("Not found type of card data"));
             }
+            yield return new WaitUntil(() => MatchManager.instance.LocalPlayer.initialCardPlace.onReady());
         }
 
         yield return null;
@@ -413,7 +414,7 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
     {
         get
         {
-            return cardDatas.Count == 20;
+            return _cards.Count == 20;
         }
     }
 }

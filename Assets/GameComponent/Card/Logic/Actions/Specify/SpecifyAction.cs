@@ -1,4 +1,5 @@
 ﻿using Assets.GameComponent.Card.CardComponents.Script;
+using Assets.GameComponent.Card.Logic.TargetObject.Target;
 using Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget;
 using Assets.GameComponent.Card.LogicCard;
 using SerializeReferenceEditor;
@@ -27,7 +28,7 @@ namespace Assets.GameComponent.Card.Logic.Actions.Specify
         [SRLogicCard(typeof(AbstractEffect))]
         public List<AbstractEffect> Effects = null;
 
-        public abstract class SpecifyType
+        public abstract class SpecifyType : AbstractTarget
         {
             [SRName("Specify/Type/Card")]
             public class SpecifyCard : SpecifyType
