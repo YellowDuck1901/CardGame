@@ -17,12 +17,39 @@ MonoBehaviour:
   <Cost>k__BackingField: 2
   <SpellType>k__BackingField: 1
   <Description>k__BackingField: Summon a Guardian
-  <CardType>k__BackingField: 1
+  <CardType>k__BackingField: 2
   <Avatar>k__BackingField: {fileID: 2100000, guid: 0e1b1cce66e619549a654b9b93373c78,
     type: 2}
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 0
-  CardEffect: []
+  CardEffect:
+  - rid: 7218383231805816832
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 7218383231805816832
+      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Actions:
+        - rid: 7218383231805816837
+    - rid: 7218383231805816837
+      type: {class: SelectSelf, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}
+      data:
+        target:
+          rid: 7218383231805816838
+        Effects:
+        - rid: 7218383231805816839
+    - rid: 7218383231805816838
+      type: {class: SelectSelf/SelfType/SelfCardPlayer, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}
+    - rid: 7218383231805816839
+      type: {class: CreateCard, ns: Assets.GameComponent.Card.Logic.Effect.CreateCard,
+        asm: Assembly-CSharp}
+      data:
+        pitch: []
+        CardTarget: {fileID: 11400000, guid: b0c84a52d1f59254a802b54e17bda2b2, type: 2}
+        owner: 1
+        CardPosition: 4
