@@ -85,19 +85,20 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
             switch(cardPosition)
             {
                 case CardPosition.Any:
-
                     break;
                 case CardPosition.InDeck:
-                    targets = player.deck.GetAll();
+                    targets.AddRange(player.deck.GetAll());
                     break;
                 case CardPosition.InHand:
-                    targets = player.hand.GetAllCardInHand();
+                    targets.AddRange(player.hand.GetAllCardInHand());
                     break;
                 case CardPosition.InFightField:
-                    targets = player.fightZones.Where(zone => zone.isFilled() && zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
+                    var listcardInFight = player.fightZones.Where(zone => zone.isFilled() && zone.monsterCard != null).Select(zone => zone.monsterCard as CardBase).ToList();
+                    targets.AddRange(listcardInFight);
                     break;
                 case CardPosition.InSummonField:
-                    targets = player.summonZones.Where(zone => zone.isFilled() && zone.GetMonsterCard() != null).Select(zone => zone.GetMonsterCard() as CardBase).ToList();
+                    var listcardInSummon = player.summonZones.Where(zone => zone.isFilled() && zone.GetMonsterCard() != null).Select(zone => zone.GetMonsterCard() as CardBase).ToList();
+                    targets.AddRange(listcardInSummon);
                     break;
                 case CardPosition.InGraveyard:
                     break;
@@ -250,11 +251,25 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget
                 [Header("OPTION")]
                 [SerializeReference]
                 [SRLogicCard(typeof(TargetCardSpellOption))]
-                public TargetCardSpellOption spellOption = null;
+                public List<TargetCardSpellOption> spellOption = null;
 
                 public override void Execute(List<CardBase> targets)
                 {
-                    throw new NotImplementedException();
+                    /*
+                    * remove all card not monster
+                    */
+
+                    targets.RemoveAll(card => card is SpellCard == false);
+
+
+                    /*
+                     * Execute option filter
+                     */
+
+                    foreach(var option in spellOption)
+                    {
+                        option.Execute(targets);
+                    }
                 }
 
                 [Serializable]

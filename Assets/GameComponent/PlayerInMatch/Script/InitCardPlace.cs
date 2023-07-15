@@ -11,27 +11,25 @@ using UnityEngine;
 public class InitCardPlace : MonoBehaviour
 {
     private Queue<CardBase> queue = new Queue<CardBase>();
-
     public void Enqueue(CardBase card)
     {
-        card.gameObject.transform.position = gameObject.transform.position;
+        card.Parents = this;
+        card.transform.position = transform.position;
         queue.Enqueue(card);
     }
+
     public CardBase Dequeue()
     {
         if(queue.Count > 0)
         {
             return queue.Dequeue();
         }
-        else
-        {
-            Debug.LogError("None card waiting create");
-            return null;
-        }
+        Debug.LogWarning("None card waiting create");
+        return null;
     }
-    public bool IsReady()
+
+    public bool onReady()
     {
         return queue.Count > 0;
     }
-
 }

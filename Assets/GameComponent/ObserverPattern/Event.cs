@@ -44,7 +44,6 @@ public enum EventID
     OnMoveCardInTriggerSpell,
     OnLeftClickCard,
     OnRightClickCard,
-    OnGainedAttribute,
     OnCardDamaged,
     OnStartMatch,
     OnEndMatch

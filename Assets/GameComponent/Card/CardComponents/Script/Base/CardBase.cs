@@ -6,6 +6,7 @@ using ExitGames.Client.Photon;
 using JetBrains.Annotations;
 using Photon.Pun;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing.Printing;
@@ -81,22 +82,72 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, IN
     [SerializeField] protected Material _avartar;
     [SerializeField] protected Rarity _rarityCard;
     [SerializeField] protected RegionCard _regionCard;
-    
-    public abstract string Id { get; set; }
-    public abstract string Name { get; set; }
-    public abstract string Description { get; set; }
-    public abstract int Cost { get; set; }
-    public abstract bool IsSelectAble { get; set; }
-    public abstract bool IsSelected { get; set; }
-    public abstract bool Forcusable { get; set; }
-    public abstract bool IsFocus { get; set; }
-    public abstract CardPosition Position { get; set; }
-    public abstract CardOwner CardOwner { get; set; }
-    public abstract CardType CardType { get; set; }
-    public abstract CardPlayer CardPlayer { get; set; }
-    public abstract Material Avatar { get; set; }
-    public abstract Rarity RarityCard { get; set; }
-    public abstract RegionCard RegionCard { get; set; }
+    [SerializeField] protected ICardData BaseCard;
+    public abstract string Id
+    {
+        get; set;
+    }
+    public abstract string Name
+    {
+        get; set;
+    }
+    public abstract string Description
+    {
+        get; set;
+    }
+    public abstract int Cost
+    {
+        get; set;
+    }
+    public abstract bool IsSelectAble
+    {
+        get; set;
+    }
+    public abstract bool IsSelected
+    {
+        get; set;
+    }
+    public abstract bool Forcusable
+    {
+        get; set;
+    }
+    public abstract bool IsFocus
+    {
+        get; set;
+    }
+    public abstract CardPosition Position
+    {
+        get; set;
+    }
+    public abstract CardOwner CardOwner
+    {
+        get; set;
+    }
+    public abstract CardType CardType
+    {
+        get; set;
+    }
+    public abstract CardPlayer CardPlayer
+    {
+        get; set;
+    }
+    public abstract Material Avatar
+    {
+        get; set;
+    }
+    public abstract Rarity RarityCard
+    {
+        get; set;
+    }
+    public abstract RegionCard RegionCard
+    {
+        get; set;
+    }
+    public bool IsReady
+    {
+        get;
+        set;
+    } = false;
 
     //public abstract event OnNameChange onNameChange;
     //public abstract event OnCostChange onCostChange;
@@ -122,10 +173,45 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, IN
     }
 
     public abstract void SetupCard();
-    public abstract void LoadCardFromData();
+    public abstract IEnumerator LoadCardFromData();
     public abstract void RegistLocalEvent();
 
-    public abstract void NetworkingClient_EventReceived(EventData eventData);
+    private void NetworkingClient_EventReceived(EventData obj)
+    {
+        var args = obj.GetData();
+
+        if((RaiseEvent)obj.Code == RaiseEvent.SET_DATA_CARD_EVENT)
+        {
+            if(args.photonviewID.Equals(photonView.ViewID))
+                StartCoroutine(ExecuteLoadData(args.cardDataId));
+        }
+    }
+
+    private IEnumerator ExecuteLoadData(string iD_Data)
+    {
+        yield return StartCoroutine(SetCardBase(iD_Data));
+        yield return StartCoroutine(LoadCardFromData());
+        IsReady = true;
+    }
+
+    private IEnumerator SetCardBase(string iD_Data)
+    {
+        var cardBase = GameData.instance.listCardDataInGame.First(a => a.Id.Equals(iD_Data));
+        if(cardBase is MonsterData monsterData)
+        {
+            this.BaseCard = monsterData;
+        }
+        else if(cardBase is SpellData spellData)
+        {
+            this.BaseCard = spellData;
+        }
+        else
+        {
+            Debug.LogError(this.debug("can not find type of card base"));
+        }
+        yield return null;
+    }
+
     private void Awake()
     {
         SetupCard();
@@ -155,11 +241,11 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, IN
 
     public void OnMouseDown()
     {
-        if (Input.GetKeyDown(KeyCode.Mouse0))
+        if(Input.GetKeyDown(KeyCode.Mouse0))
         {
             LeftClickCard();
         }
-        else if (Input.GetKeyDown(KeyCode.Mouse1))
+        else if(Input.GetKeyDown(KeyCode.Mouse1))
         {
             RightClickCard();
         }
@@ -173,6 +259,8 @@ public abstract class CardBase : MonoBehaviourPun, IPunObservable, ICardBase, IN
     {
         OnPropertyChanged(new PropertyChangedEventArgs(propertyName));
     }
-    public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info) { }
+    public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
+    {
+    }
 }
 

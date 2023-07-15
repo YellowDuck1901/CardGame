@@ -514,7 +514,7 @@ MonoBehaviour:
   summonZones: []
   fightZones: []
   spellZone: {fileID: 0}
-  bag: {fileID: 0}
+  initialCardPlace: {fileID: 0}
   playerAction: 0
   _IsSelectAble: 0
   _IsSelected: 0

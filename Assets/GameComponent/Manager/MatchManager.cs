@@ -156,7 +156,6 @@ public class MatchManager : MonoBehaviourPunCallbacks
         this.RegisterListener(EventID.OnMoveCardToFightZone, param => MoveCardToFightZoneEvent((string)param));
         this.RegisterListener(EventID.OnSummonMonster, param => SummonCardEvent(param as SummonArgs));
         this.RegisterListener(EventID.OnMoveCardInTriggerSpell, param => MoveCardInTriggerSpellEvent(param as MoveCardInTriggerSpellArgs));
-        this.RegisterListener(EventID.OnGainedAttribute, AttributeName => StoreGainedAttributeAction(AttributeName as string));
         StartCoroutine(InitalGameProcess());
     }
 
@@ -359,6 +358,11 @@ public class MatchManager : MonoBehaviourPunCallbacks
             return bluePlayer.deck.Full
              && redPlayer.deck.Full;
         });
+        //print string of card in desk with format <index>. <card> [id] \newline
+        var deskBlue = bluePlayer.deck.GetAll();
+        print("BLUEDECK" + string.Join("\n", deskBlue.Select(c => string.Format("{0}. {1} [{2}]", deskBlue.IndexOf(c), c, c.photonView.ViewID))));
+        var deskred = redPlayer.deck.GetAll();
+        print("REDDECK" + string.Join("\n", deskred.Select(c => string.Format("{0}. {1} [{2}]", deskred.IndexOf(c), c, c.photonView.ViewID))));
 
         yield return StartCoroutine(Next());
 
@@ -523,6 +527,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
                 AttributeGained.Add(round, new List<string>());
             }
         }
+
         //TODO: EVENT START ROUND
         this.PostEvent(EventID.OnStartRound, this);
     }
@@ -621,8 +626,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
     {
         object[] datas = new object[] { amount, player.photonView.ViewID };
         RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
-        PhotonNetwork.RaiseEvent((byte)RaiseEvent.DRAW_CARD_EVENT, datas, raiseEventOptions, SendOptions.SendUnreliable);
-        yield return null;
+        var result = PhotonNetwork.RaiseEvent((byte)RaiseEvent.DRAW_CARD_EVENT, datas, raiseEventOptions, SendOptions.SendUnreliable);
+        yield return new WaitUntil(() => result);
     }
 
     IEnumerator AttackAndDefensePhase()

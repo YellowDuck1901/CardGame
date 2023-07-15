@@ -25,7 +25,7 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable, ISelectManagerTarget
     public List<SummonZone> summonZones = new List<SummonZone>(6);
     public List<FightZone> fightZones = new List<FightZone>(6);
     public TriggerSpell spellZone;
-    public InitCardPlace bag;
+    public InitCardPlace initialCardPlace;
     public PlayerAction playerAction;
     public bool isSkipTurn { get; set; } = default!;
     public bool isAttackAvaliable { get; set; } = default!;
@@ -93,7 +93,7 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable, ISelectManagerTarget
                 summonZones = this.gameObject.transform.parent.GetComponentsInChildren<SummonZone>().ToList();
                 fightZones = this.gameObject.transform.parent.GetComponentsInChildren<FightZone>().ToList();
                 spellZone = this.gameObject.transform.parent.GetComponentInChildren<TriggerSpell>();
-                bag = this.gameObject.transform.parent.GetComponentInChildren<InitCardPlace>();
+                initialCardPlace = this.gameObject.transform.parent.GetComponentInChildren<InitCardPlace>();
             }
             else if(MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
             {
@@ -108,7 +108,7 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable, ISelectManagerTarget
                 summonZones = this.gameObject.transform.parent.GetComponentsInChildren<SummonZone>().ToList();
                 fightZones = this.gameObject.transform.parent.GetComponentsInChildren<FightZone>().ToList();
                 spellZone = this.gameObject.transform.parent.GetComponentInChildren<TriggerSpell>();
-                bag = this.gameObject.transform.parent.GetComponentInChildren<InitCardPlace>();
+                initialCardPlace = this.gameObject.transform.parent.GetComponentInChildren<InitCardPlace>();
             }
 
 
@@ -130,7 +130,7 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable, ISelectManagerTarget
                 summonZones = this.gameObject.transform.parent.GetComponentsInChildren<SummonZone>().ToList();
                 fightZones = this.gameObject.transform.parent.GetComponentsInChildren<FightZone>().ToList();
                 spellZone = this.gameObject.transform.parent.GetComponentInChildren<TriggerSpell>();
-                bag = this.gameObject.transform.parent.GetComponentInChildren<InitCardPlace>();
+                initialCardPlace = this.gameObject.transform.parent.GetComponentInChildren<InitCardPlace>();
 
             }
             else if(MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
@@ -144,7 +144,7 @@ public class CardPlayer : MonoBehaviourPun, IPunObservable, ISelectManagerTarget
                 summonZones = this.gameObject.transform.parent.GetComponentsInChildren<SummonZone>().ToList();
                 fightZones = this.gameObject.transform.parent.GetComponentsInChildren<FightZone>().ToList();
                 spellZone = this.gameObject.transform.parent.GetComponentInChildren<TriggerSpell>();
-                bag = this.gameObject.transform.parent.GetComponentInChildren<InitCardPlace>();
+                initialCardPlace = this.gameObject.transform.parent.GetComponentInChildren<InitCardPlace>();
 
             }
         }

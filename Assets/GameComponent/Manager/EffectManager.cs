@@ -63,6 +63,7 @@ using static Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget.Pl
 using Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Special;
 using static Assets.GameComponent.Card.Logic.TargetObject.Target.AbstractTarget.AbstractTargetDataType.AbstractTargetDataTypeValue.ValueNumber;
 using UnityEngine.Windows;
+using Unity.VisualScripting;
 
 public class EffectManager : MonoBehaviourPun
 {
@@ -135,14 +136,6 @@ public class EffectManager : MonoBehaviourPun
     }
 
     #region Condition
-    private void OnGainedAttribute(string attributeName)
-    {
-        if(attributeName.Equals(nameof(IEffectAttributes.IsCharming)))
-        {
-
-        }
-    }
-
 
     public IEnumerator OnAfterSummon(object register)
     {
@@ -175,15 +168,15 @@ public class EffectManager : MonoBehaviourPun
                   */
                 if(cardBase.CardPlayer == MatchManager.instance.LocalPlayer)
                 {
-                    print(this.debug("player is the owner of card registed for after summon"));
+                    print(this.debug("player is the owner of card register for after summon"));
 
                     var Actions = abstractData.Actions; //get all action in after summon event
-                    print(this.debug("Object registed", new
+                    print(this.debug("Object register", new
                     {
                         NumberAction = Actions.Count,
                     }));
 
-                    yield return StartCoroutine(ExecuteActions(register, Actions)); //excute all action
+                    yield return StartCoroutine(ExecuteActions(register, Actions)); //execute all action
                 }
                 else
                 {
@@ -362,7 +355,7 @@ public class EffectManager : MonoBehaviourPun
                 {
                     var players = targetPlayer.Execute(MatchManager.instance);
                     isHave = false;
-                    switch (have.comepare)
+                    switch(have.comepare)
                     {
                         case compareType.equal:
                             isHave = players.Count == number;
@@ -386,7 +379,7 @@ public class EffectManager : MonoBehaviourPun
                             Debug.Log("Not found compare type");
                             break;
                     }
-                    if (isHave ^ have._not)
+                    if(isHave ^ have._not)
                     {
                         yield return StartCoroutine(ExecuteActions(register, have.Actions));
                     }
@@ -395,7 +388,7 @@ public class EffectManager : MonoBehaviourPun
                         yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
                     }
                 }
-                else if (have.target is SpecifyCard specifyCard)
+                else if(have.target is SpecifyCard specifyCard)
                 {
                     var cards = specifyCard.Execute(MatchManager.instance);
                     print(this.debug("Have Specify card", new
@@ -404,7 +397,7 @@ public class EffectManager : MonoBehaviourPun
                     }));
                     //isHave = cards.Count > 0;
                     isHave = false;
-                    switch (have.comepare)
+                    switch(have.comepare)
                     {
                         case compareType.equal:
                             isHave = cards.Count == number;
@@ -434,7 +427,7 @@ public class EffectManager : MonoBehaviourPun
                         isHave,
                         result = isHave ^ have._not
                     }));
-                    if (isHave ^ have._not)
+                    if(isHave ^ have._not)
                     {
                         yield return StartCoroutine(ExecuteActions(register, have.Actions));
                     }
@@ -452,7 +445,7 @@ public class EffectManager : MonoBehaviourPun
                 {
                     var cards = targetCard.Execute(MatchManager.instance);
                     isHave = false;
-                    switch (have.comepare)
+                    switch(have.comepare)
                     {
                         case compareType.equal:
                             isHave = cards.Count == number;
@@ -904,199 +897,198 @@ public class EffectManager : MonoBehaviourPun
                         print(this.debug(" create card not avaiable"));
                     }
                 }
+
+                CardBase createdCard = null;
+
+                if(player == MatchManager.instance.LocalPlayer)
+                {
+                    yield return new WaitUntil(() =>
+                    {
+                        createdCard = MatchManager.instance.LocalPlayer.initialCardPlace.Dequeue();
+                        return createdCard != null;
+                    }
+                   );
+                }
                 else
                 {
-                    yield return new WaitUntil(() => MatchManager.instance.OpponentPlayer.bag.IsReady());
-                    createCard.cardCreated = MatchManager.instance.OpponentPlayer.bag.Dequeue();
+                    yield return new WaitUntil(() =>
+                    {
+                        createdCard = MatchManager.instance.OpponentPlayer.initialCardPlace.Dequeue();
+                        return createdCard != null;
+                    }
+                   );
                 }
 
-
-                print(this.debug($"{target} Create new card {createCard.cardCreated}", new
+                if(createdCard != null)
                 {
-                    createCard.CardTarget,
-                    createCard.owner,
-                    createCard.CardPosition,
-                }));
+                    print(this.debug($"{target} Create new card {createdCard}", new
+                    {
+                        createCard.CardTarget,
+                        createCard.owner,
+                        createCard.CardPosition,
+                    }));
 
-                CardPlayer CardOwner = player;
+                    CardPlayer CardOwner = player;
 
-                print(this.debug("Card Owner", new
-                {
-                    createCard.cardCreated,
-                    createCard.CardPosition,
-                    CardOwner.side,
-                    player
-                }));
-                createCard.cardCreated.Position = createCard.CardPosition;
+                    print(this.debug("Card Owner", new
+                    {
+                        createdCard,
+                        createCard.CardPosition,
+                        CardOwner.side,
+                        player
+                    }));
+                    createdCard.Position = createCard.CardPosition;
 
 
-                switch(createCard.CardPosition)
-                {
-                    case CardPosition.Any:
-                    case CardPosition.InDeck:
-                        createCard.cardCreated.Parents = CardOwner.deck;
-                        //becom children of deck
-                        createCard.cardCreated.transform.parent = CardOwner.deck.transform;
+                    switch(createCard.CardPosition)
+                    {
+                        case CardPosition.Any:
+                        case CardPosition.InDeck:
+                            createdCard.Parents = CardOwner.deck;
+                            //becom children of deck
+                            createdCard.transform.parent = CardOwner.deck.transform;
 
-                        //add card to list card in deck
-                        CardOwner.deck.Add(createCard.cardCreated);
-                        //set position
-                        createCard.cardCreated.transform.position = CardOwner.deck.PositionInitialCardInDeck;
-                        break;
-                    case CardPosition.InHand:
-                        print(this.debug("check hand", new
-                        {
-                            createCard.cardCreated
-                        }));
-                        createCard.cardCreated.Parents = CardOwner.hand;
-                        CardOwner.hand.Add(createCard.cardCreated);
-                        createCard.cardCreated.gameObject.transform.parent = CardOwner.hand.gameObject.transform;
-                        CardOwner.hand.ScaleCardInHand();
-                        CardOwner.hand.SortPostionRotationCardInHand();
-                        break;
-                    case CardPosition.InFightField:
-
-                        break;
-                    case CardPosition.InSummonField:
-                        {
-                            yield return new WaitUntil(() =>
-                              createCard.cardCreated != null &&
-                              createCard.cardCreated.Id != null &&
-                              createCard.cardCreated.Name != null &&
-                              createCard.cardCreated.Description != null &&
-                              createCard.cardCreated.Cost != 0 &&
-                              createCard.cardCreated.CardPlayer != null &&
-                              createCard.cardCreated.Avatar != null
-                                );
-                            Debug.Log(MatchManager.instance.debug("Create into summon field", new
+                            //add card to list card in deck
+                            CardOwner.deck.Add(createdCard);
+                            //set position
+                            createdCard.transform.position = CardOwner.deck.PositionInitialCardInDeck;
+                            break;
+                        case CardPosition.InHand:
+                            print(this.debug("check hand", new
                             {
-                                createCard.cardCreated
+                                createdCard
                             }));
-                            if(createCard.cardCreated != null && createCard.cardCreated is MonsterCard monsterCard)
+                            createdCard.Parents = CardOwner.hand;
+                            CardOwner.hand.Add(createdCard);
+                            createdCard.gameObject.transform.parent = CardOwner.hand.gameObject.transform;
+                            CardOwner.hand.ScaleCardInHand();
+                            CardOwner.hand.SortPostionRotationCardInHand();
+                            break;
+                        case CardPosition.InFightField:
+
+                            break;
+                        case CardPosition.InSummonField:
                             {
-                                Debug.Log("CREATE CARD ~ CHECK POSITION");
-                                SummonZone zone = CardOwner.summonZones.FirstOrDefault(zone => !zone.isFilled() && !zone.isSelected);
-                                Debug.Log(MatchManager.instance.debug("Zone to put card into", new
+                                yield return new WaitUntil(() => createdCard.IsReady);
+                                Debug.Log(MatchManager.instance.debug("Create into summon field", new
                                 {
-                                    zone
+                                    createdCard
                                 }));
-
-                                if(zone != null)
+                                if(createdCard != null && createdCard is MonsterCard monsterCard)
                                 {
-                                    //zone.isSelected = true;
-                                    print(this.debug());
-                                    //change card from hand to summon zone 
-
-                                    zone.SetMonsterCard(monsterCard);
-
-                                    //yield return StartCoroutine(MatchManager.instance.SummonCardAction(zone, monsterCard, true));
-
-                                    //Debug.Log("zone target: " + zone.photonView.ViewID);
-                                    //Debug.Log(MatchManager.instance.debug("Start call to SummonCardEvent", new
-                                    //{
-                                    //    card = createCard.cardCreated as MonsterCard,
-                                    //    summonZone = zone,
-                                    //    cardPosition = CardPosition.InDeck
-                                    //}));
-                                    //MatchManager.instance.SummonCardEvent(new SummonArgs
-                                    //{
-                                    //    card = createCard.cardCreated as MonsterCard,
-                                    //    summonZone = zone,
-                                    //    cardPosition = CardPosition.InDeck,
-                                    //    isSpecialSummon = true
-                                    //});
-
-                                    Debug.Log(MatchManager.instance.debug("End call to SummonCardEvent"));
-                                    //MatchManager.instance.ExecuteSummonCardAction(zone, Card as MonsterCard);
-                                }
-                                else
-                                {
-                                    Debug.LogWarning("destroy object ~ not enough zone: " + createCard.cardCreated.Name);
-                                    GameObject.Destroy(createCard.cardCreated.gameObject);
-                                }
-                            }
-                            else
-                            {
-                                Debug.Log("Card is NULL");
-                            }
-                        }
-                        break;
-                    case CardPosition.InGraveyard:
-                        break;
-                    case CardPosition.InTriggerSpellField:
-                        {
-                            yield return new WaitUntil(() =>
-                              createCard.cardCreated != null &&
-                              createCard.cardCreated.Id != null &&
-                              createCard.cardCreated.Name != null &&
-                              createCard.cardCreated.Description != null &&
-                              createCard.cardCreated.Cost != 0 &&
-                              createCard.cardCreated.CardPlayer != null &&
-                              createCard.cardCreated.Avatar != null
-                                );
-                            Debug.Log(MatchManager.instance.debug("Create into summon field", new
-                            {
-                                createCard.cardCreated
-                            }));
-                            if(createCard.cardCreated != null && createCard.cardCreated is SpellCard spellCard)
-                            {
-                                Debug.Log("CREATE CARD ~ CHECK POSITION");
-                                TriggerSpell zone = CardOwner.spellZone;
-                                Debug.Log(MatchManager.instance.debug("Zone to put card into", new
-                                {
-                                    zone
-                                }));
-
-                                if(zone != null)
-                                {
-                                    //zone.isSelected = true;
-                                    print(this.debug());
-                                    //change card from hand to summon zone 
-                                    spellCard.Position = CardPosition.InTriggerSpellField;
-
-                                    spellCard.RemoveCardFormParentPresent();
-                                    spellCard.MoveCardIntoNewParent(zone.transform);
-
-                                    zone.SpellCard = spellCard;
-                                    yield return StartCoroutine(EffectManager.Instance.OnAfterSummon(spellCard));
-                                    if(spellCard != null)
+                                    Debug.Log("CREATE CARD ~ CHECK POSITION");
+                                    SummonZone zone = CardOwner.summonZones.FirstOrDefault(zone => !zone.isFilled() && !zone.isSelected);
+                                    Debug.Log(MatchManager.instance.debug("Zone to put card into", new
                                     {
-                                        Destroy(spellCard.gameObject); //destroy spell card after use
+                                        zone
+                                    }));
+
+                                    if(zone != null)
+                                    {
+                                        zone.isSelected = true;
+                                        print(this.debug());
+                                        zone.SetMonsterCard(monsterCard);
+
+                                        Debug.Log(this.debug("End call to SummonCardEvent"));
                                     }
-                                    //yield return StartCoroutine(MatchManager.instance.SummonCardAction(zone, monsterCard, true));
-
-                                    //Debug.Log("zone target: " + zone.photonView.ViewID);
-                                    //Debug.Log(MatchManager.instance.debug("Start call to SummonCardEvent", new
-                                    //{
-                                    //    card = createCard.cardCreated as MonsterCard,
-                                    //    summonZone = zone,
-                                    //    cardPosition = CardPosition.InDeck
-                                    //}));
-                                    //MatchManager.instance.SummonCardEvent(new SummonArgs
-                                    //{
-                                    //    card = createCard.cardCreated as MonsterCard,
-                                    //    summonZone = zone,
-                                    //    cardPosition = CardPosition.InDeck,
-                                    //    isSpecialSummon = true
-                                    //});
-
-                                    Debug.Log(MatchManager.instance.debug("End call to Spell zone"));
-                                    //MatchManager.instance.ExecuteSummonCardAction(zone, Card as MonsterCard);
+                                    else
+                                    {
+                                        Debug.LogWarning("destroy object ~ not enough zone: " + createdCard);
+                                        createdCard.gameObject.SetActive(false);
+                                    }
                                 }
                                 else
                                 {
-                                    Debug.LogWarning("destroy object ~ not enough zone: " + createCard.cardCreated.Name);
-                                    GameObject.Destroy(createCard.cardCreated.gameObject);
+                                    Debug.LogError(this.debug("Card not valid", new
+                                    {
+                                        createdCard
+                                    }));
                                 }
                             }
-                            else
+                            break;
+                        case CardPosition.InGraveyard:
+                            break;
+                        case CardPosition.InTriggerSpellField:
                             {
-                                Debug.Log("Card is NULL");
+                                yield return new WaitUntil(() => createdCard.IsReady);
+                                Debug.Log(MatchManager.instance.debug("Create into summon field", new
+                                {
+                                    createdCard
+                                }));
+                                if(createdCard != null && createdCard is SpellCard spellCard)
+                                {
+                                    Debug.Log("CREATE CARD ~ CHECK POSITION");
+                                    TriggerSpell zone = CardOwner.spellZone;
+                                    Debug.Log(MatchManager.instance.debug("Zone to put card into", new
+                                    {
+                                        zone
+                                    }));
+
+                                    if(zone != null)
+                                    {
+                                        //zone.isSelected = true;
+                                        print(this.debug());
+                                        //change card from hand to summon zone 
+                                        spellCard.Position = CardPosition.InTriggerSpellField;
+
+                                        spellCard.RemoveCardFormParentPresent();
+                                        spellCard.MoveCardIntoNewParent(zone.transform);
+
+                                        zone.SpellCard = spellCard;
+                                        yield return StartCoroutine(EffectManager.Instance.OnAfterSummon(spellCard));
+                                        if(spellCard != null)
+                                        {
+                                            spellCard.gameObject.SetActive(false);
+                                            //Destroy(); //destroy spell card after use
+                                        }
+                                        //yield return StartCoroutine(MatchManager.instance.SummonCardAction(zone, monsterCard, true));
+
+                                        //Debug.Log("zone target: " + zone.photonView.ViewID);
+                                        //Debug.Log(MatchManager.instance.debug("Start call to SummonCardEvent", new
+                                        //{
+                                        //    card = createdCard as MonsterCard,
+                                        //    summonZone = zone,
+                                        //    cardPosition = CardPosition.InDeck
+                                        //}));
+                                        //MatchManager.instance.SummonCardEvent(new SummonArgs
+                                        //{
+                                        //    card = createdCard as MonsterCard,
+                                        //    summonZone = zone,
+                                        //    cardPosition = CardPosition.InDeck,
+                                        //    isSpecialSummon = true
+                                        //});
+
+                                        Debug.Log(MatchManager.instance.debug("End call to Spell zone"));
+                                        //MatchManager.instance.ExecuteSummonCardAction(zone, Card as MonsterCard);
+                                    }
+                                    else
+                                    {
+                                        Debug.LogWarning("destroy object ~ not enough zone: " + createdCard.Name);
+                                        GameObject.Destroy(createdCard.gameObject);
+                                    }
+                                }
+                                else
+                                {
+                                    Debug.Log("Card is NULL");
+                                }
                             }
-                        }
-                        break;
-                    default:
-                        break;
+                            break;
+                        default:
+                            break;
+                    }
+                    SelectManager.Instance.CheckSelectAble(MatchManager.instance);
+                }
+                else
+                {
+                    Debug.LogError(this.debug("None card created", new
+                    {
+                        target,
+                        createCard.cardCreated,
+                        createCard.CardTarget,
+                        createCard.owner,
+                        createCard.CardPosition,
+                    }
+                    ));
                 }
             }
         }
@@ -1371,9 +1363,10 @@ public class EffectManager : MonoBehaviourPun
             selectJson = datas[6] as string
         }));
         RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
-        PhotonNetwork.RaiseEvent((byte)RaiseEvent.EFFECT_EXCUTE, datas, raiseEventOptions, SendOptions.SendUnreliable);
+        yield return new WaitUntil(() =>
+        PhotonNetwork.RaiseEvent((byte)RaiseEvent.EFFECT_EXCUTE, datas, raiseEventOptions, SendOptions.SendUnreliable)
+        );
 
-        yield return new WaitUntil(() => SyncEffectSuccess());
     }
 
     public IEnumerator ExecuteEffects<T>(object register, List<AbstractEffect> effects, AbstractTarget TargetType, T targetForEffect) where T : MonoBehaviourPun
@@ -1555,7 +1548,7 @@ public class EffectManager : MonoBehaviourPun
             var datas = EventEffectDispatcher[EventID.OnEndRound];
             if(datas != null && datas.Count > 0)
             {
-                for(int i=0; i < datas.Count; i++)
+                for(int i = 0; i < datas.Count; i++)
                 {
                     var data = datas[i];
                     if(data.register != null && data.Actions != null && data.Actions.Count > 0)
@@ -1585,10 +1578,11 @@ public class EffectManager : MonoBehaviourPun
             else
             {
                 yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
-                Debug.LogError(this.debug("No register for OnEndRound ", new
+                Debug.Log(this.debug("No register for OnEndRound ", new
                 {
                     datas
                 }));
+                EventEffectDispatcher.Remove(EventID.OnEndRound);
             }
         }
 
@@ -1599,18 +1593,18 @@ public class EffectManager : MonoBehaviourPun
     {
         print(this.debug());
         status = EffectStatus.running;
-        if (EventEffectDispatcher.ContainsKey(EventID.OnStartRound))
+        if(EventEffectDispatcher.ContainsKey(EventID.OnStartRound))
         {
             var datas = EventEffectDispatcher[EventID.OnStartRound];
-            if (datas != null && datas.Count > 0)
+            if(datas != null && datas.Count > 0)
             {
-                for (int i = 0; i < datas.Count; i++)
+                for(int i = 0; i < datas.Count; i++)
                 {
                     var data = datas[i];
-                    if (data.register != null && data.Actions != null && data.Actions.Count > 0)
+                    if(data.register != null && data.Actions != null && data.Actions.Count > 0)
                     {
                         yield return StartCoroutine(ExecuteActions(data.register, data.Actions));
-                        if (data.lifetime == LifeTime.OneTime)
+                        if(data.lifetime == LifeTime.OneTime)
                         {
                             datas.Remove(data);
                         }
@@ -1638,6 +1632,8 @@ public class EffectManager : MonoBehaviourPun
                 {
                     datas
                 }));
+                EventEffectDispatcher.Remove(EventID.OnStartRound);
+
             }
         }
 
@@ -1687,11 +1683,6 @@ public class EffectManager : MonoBehaviourPun
         this.RegisterListener(EventID.OnEndRound, param => StartCoroutine(ExecuteOnEndRound(param as MatchManager)));
         this.RegisterListener(EventID.OnStartRound, param => StartCoroutine(ExecuteOnStartRound(param as MatchManager)));
         this.RegisterListener(EventID.OnCardDamaged, param => StartCoroutine(OnCardDamaged(param as MonsterCard)));
-        this.RegisterListener(EventID.OnGainedAttribute, AttributeName => OnGainedAttribute(AttributeName as string));
-    }
-    private bool SyncEffectSuccess()
-    {
-        return true;
     }
 
     private IEnumerator TempStoreAction<T>(TempStore tempStore, object register, T target, EffectManager effectManager)

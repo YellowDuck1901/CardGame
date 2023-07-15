@@ -94,7 +94,7 @@ public class GameData : MonoBehaviour
 
         yield return StartCoroutine(UIManager.instance.LoadVirtualMoney());
 
-        yield return StartCoroutine(UIManager.instance.LoadElo());
+        //yield return StartCoroutine(UIManager.instance.LoadElo());
 
         UIManager.instance.TurnOnLoadingScene();
         UIManager.instance.TurnOnHomeScene();
