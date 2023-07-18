@@ -15,7 +15,7 @@ MonoBehaviour:
   <Id>k__BackingField: FrostClaw_Part1_SP_1
   <Name>k__BackingField: Frost Blade
   <Cost>k__BackingField: 1
-  <SpellType>k__BackingField: 1
+  <SpellType>k__BackingField: 2
   <Description>k__BackingField: Deal 1 to anyting
   <CardType>k__BackingField: 2
   <Avatar>k__BackingField: {fileID: 2100000, guid: 145b7daf0edf1464d906c0008e381ab8,
@@ -23,31 +23,31 @@ MonoBehaviour:
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 0
   CardEffect:
-  - rid: 4170877791328534528
+  - rid: 7218383294931140612
   references:
     version: 2
     RefIds:
-    - rid: 4170877791328534528
+    - rid: 7218383294931140612
       type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Card: {fileID: 0}
         Actions:
-        - rid: 4170877820874784771
-    - rid: 4170877820874784771
+        - rid: 7218383294931140613
+    - rid: 7218383294931140613
       type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
         asm: Assembly-CSharp}
       data:
         selectTargets:
         - target:
-            rid: 4170877820874784772
+            rid: 7218383318191439873
           Effects:
-          - rid: 4170877820874784773
-    - rid: 4170877820874784772
-      type: {class: AnyTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.AnyTarget,
-        asm: Assembly-CSharp}
-    - rid: 4170877820874784773
+          - rid: 7218383294931140615
+    - rid: 7218383294931140615
       type: {class: Dame, ns: , asm: Assembly-CSharp}
       data:
         pitch: []
         number: 1
+    - rid: 7218383318191439873
+      type: {class: AnyTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.AnyTarget,
+        asm: Assembly-CSharp}

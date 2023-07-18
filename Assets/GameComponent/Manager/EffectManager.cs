@@ -68,7 +68,7 @@ using Unity.VisualScripting;
 public class EffectManager : MonoBehaviourPun
 {
     public static EffectManager Instance;
-    public Dictionary<EventID, List<(object register, List<AbstractAction> Actions, LifeTime lifetime)>> EventEffectDispatcher = new();
+    public Dictionary<EventID, List<(object register, List<AbstractAction> Actions, LifeTime lifetime, WhenDie WhenDie)>> EventEffectDispatcher = new();
 
     public EffectStatus status = EffectStatus.none;
 
@@ -988,7 +988,7 @@ public class EffectManager : MonoBehaviourPun
                                         zone.isSelected = true;
                                         print(this.debug());
                                         zone.SetMonsterCard(monsterCard);
-
+                                        yield return StartCoroutine(EffectManager.Instance.OnAfterSummon(monsterCard));
                                         Debug.Log(this.debug("End call to SummonCardEvent"));
                                     }
                                     else
@@ -1542,26 +1542,67 @@ public class EffectManager : MonoBehaviourPun
     private IEnumerator ExecuteOnEndRound(MatchManager matchManager)
     {
         print(this.debug());
-        status = EffectStatus.running;
+        
         if(EventEffectDispatcher.ContainsKey(EventID.OnEndRound))
         {
             var datas = EventEffectDispatcher[EventID.OnEndRound];
             if(datas != null && datas.Count > 0)
             {
-                for(int i = 0; i < datas.Count; i++)
+                print(this.debug("Execute On End Round Count: ", new
                 {
+                    datas.Count
+                }));
+                List<(object register, List<AbstractAction>, LifeTime, WhenDie)> removelist = new List<(object register, List<AbstractAction>, LifeTime, WhenDie)>();
+                for(int i = datas.Count - 1; i >= 0; i--)
+                {
+                    status = EffectStatus.running;
                     var data = datas[i];
-                    if(data.register != null && data.Actions != null && data.Actions.Count > 0)
+                    if (data.register != null && data.Actions != null && data.Actions.Count > 0)
                     {
-                        yield return StartCoroutine(ExecuteActions(data.register, data.Actions));
-                        if(data.lifetime == LifeTime.OneTime)
+                        print(this.debug("Execute On End Round register: ", new
                         {
-                            datas.Remove(data);
-                        }
+                            data.register,
+                            Count = datas.Count
+                        }));
+
+                        yield return StartCoroutine(ExecuteActions(data.register, data.Actions));
+
+                        yield return new WaitUntil(() =>
+                        {
+                            if (data.lifetime == LifeTime.OneTime)
+                            {
+                                return datas.Remove(data);
+                            }
+                            return false;
+                        });
+                        print(this.debug("i index: ", new
+                        {
+                            i
+                        }));
+                        //if (data.lifetime == LifeTime.OneTime)
+                        //{
+                        //    removelist.Add(data);
+                        //    print(this.debug("list remove: ", new
+                        //    {
+                        //        removelist.Count
+                        //    }));
+                        //}
+                        //if (data.WhenDie == WhenDie.RemoveEffect)
+                        //{
+                        //    print(this.debug("when die remove effect on end ground"));
+                        //    if (data.register is MonsterCard card)
+                        //    {
+                        //        print(this.debug("when die remove effect 1 on end ground"));
+                        //        if (card.Position == CardPosition.InGraveyard)
+                        //        {
+                        //            print(this.debug("when die remove effect 2 on end ground"));
+                        //            datas.Remove(data);
+                        //        }
+                        //    }
+                        //}
                     }
                     else
                     {
-
                         Debug.LogError(this.debug("Data null OnEndRound ", new
                         {
                             register = data.register,
@@ -1574,6 +1615,10 @@ public class EffectManager : MonoBehaviourPun
                         yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
                     }
                 }
+                //foreach(var item in removelist)
+                //{
+                //    datas.Remove(item);
+                //}
             }
             else
             {
@@ -1601,7 +1646,13 @@ public class EffectManager : MonoBehaviourPun
                 for(int i = 0; i < datas.Count; i++)
                 {
                     var data = datas[i];
-                    if(data.register != null && data.Actions != null && data.Actions.Count > 0)
+                    if (data.WhenDie == WhenDie.RemoveEffect && data.register is MonsterCard card && card.Position == CardPosition.InGraveyard)
+                    {
+                        print(this.debug("vong if xac dinh la pola vao hom"));
+                    }
+                    else
+                    {
+                    if (data.register != null && data.Actions != null && data.Actions.Count > 0)
                     {
                         yield return StartCoroutine(ExecuteActions(data.register, data.Actions));
                         if(data.lifetime == LifeTime.OneTime)
@@ -1611,7 +1662,6 @@ public class EffectManager : MonoBehaviourPun
                     }
                     else
                     {
-
                         Debug.LogError(this.debug("Data null OnEndRound ", new
                         {
                             register = data.register,
@@ -1622,6 +1672,7 @@ public class EffectManager : MonoBehaviourPun
                             ActionsCount = data.Actions
                         }));
                         yield return StartCoroutine(UpdateEffectStatusEvent(EffectStatus.fail));
+                    }
                     }
                 }
             }
