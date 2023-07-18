@@ -405,20 +405,27 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
         {
             var card = _cards.FirstOrDefault(a => a.photonView.ViewID == oppositeDeckOrder[i]);
 
-            if(card != null && card != _cards[i])
+            if(card != null)
             {
-                print(this.debug("Swap:", new
+                if (card != _cards[i])
                 {
-                    index = i,
-                    id = oppositeDeckOrder[i],
-                    cardSwap = card,
-                    cardSwapIndex = _cards.IndexOf(card),
-                    cardBeingSwap = _cards[i],
-                }));
-                //swap
-                var temp = _cards[i];
-                _cards[_cards.IndexOf(card)] = temp;
-                _cards[i] = card;
+                    print(this.debug("Swap:", new
+                    {
+                        index = i,
+                        id = oppositeDeckOrder[i],
+                        cardSwap = card,
+                        cardSwapIndex = _cards.IndexOf(card),
+                        cardBeingSwap = _cards[i],
+                    }));
+                    //swap
+                    var temp = _cards[i];
+                    _cards[_cards.IndexOf(card)] = temp;
+                    _cards[i] = card;
+                }
+                else
+                {
+                    print(this.debug("equal not swap"));
+                }
             }
             else
             {

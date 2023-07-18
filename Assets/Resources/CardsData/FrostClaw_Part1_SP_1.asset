@@ -15,7 +15,7 @@ MonoBehaviour:
   <Id>k__BackingField: FrostClaw_Part1_SP_1
   <Name>k__BackingField: Frost Blade
   <Cost>k__BackingField: 1
-  <SpellType>k__BackingField: 2
+  <SpellType>k__BackingField: 1
   <Description>k__BackingField: Deal 1 to anyting
   <CardType>k__BackingField: 2
   <Avatar>k__BackingField: {fileID: 2100000, guid: 145b7daf0edf1464d906c0008e381ab8,
@@ -40,7 +40,7 @@ MonoBehaviour:
       data:
         selectTargets:
         - target:
-            rid: 7218383318191439873
+            rid: 7218383318191439875
           Effects:
           - rid: 7218383294931140615
     - rid: 7218383294931140615
@@ -48,6 +48,6 @@ MonoBehaviour:
       data:
         pitch: []
         number: 1
-    - rid: 7218383318191439873
+    - rid: 7218383318191439875
       type: {class: AnyTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.AnyTarget,
         asm: Assembly-CSharp}
