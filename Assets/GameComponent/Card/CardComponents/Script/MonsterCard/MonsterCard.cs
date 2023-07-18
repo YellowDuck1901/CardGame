@@ -745,7 +745,7 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     public override string ToString()
     {
         StringBuilder builder = new StringBuilder();
-        builder.Append($"[MONSTER] {Name}{{{Cost}}} {Attack}|{Hp}");
+        builder.Append($"[MONSTER] {Name}{{{Cost}}} {Attack}|{Hp} [{photonView.ViewID}]");
         //IEffectAttributes effectAttributes = this;
         //builder.AppendLine(this.debug("-", new
         //{
