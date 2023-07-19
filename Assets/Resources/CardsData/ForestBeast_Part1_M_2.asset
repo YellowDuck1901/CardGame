@@ -67,6 +67,7 @@ MonoBehaviour:
         pitch: []
         _Gain:
           rid: 3819367292752625669
+        InTurn: 1
     - rid: 3819367292752625669
       type: {class: Gain/GainData/GainMonsterAttribute, ns: Assets.GameComponent.Card.Logic.Effect.Gain,
         asm: Assembly-CSharp}

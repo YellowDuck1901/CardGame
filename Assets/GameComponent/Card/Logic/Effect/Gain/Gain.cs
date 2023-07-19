@@ -20,7 +20,7 @@ using static UnityEngine.Rendering.DebugUI;
 namespace Assets.GameComponent.Card.Logic.Effect.Gain
 {
     [SRName("Logic/Effect/Gain")]
-    public class Gain : AbstractEffect
+    public class Gain : AbstractEffect, IInturnEffect
     {
 
         [SerializeReference]
@@ -34,7 +34,7 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
         public abstract class GainData : AbstractData
         {
             [SRName("Gain/Attribute")]
-            public class GainMonsterAttribute : GainData, IEffectAttributes , IInturnEffect
+            public class GainMonsterAttribute : GainData, IEffectAttributes 
             {
 
                 public bool _IsCharming;
@@ -178,14 +178,20 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
 
         public override bool GainEffect(object register, EffectManager match)
         {
-            if(_Gain is GainMonsterAttribute gainAttr)
+            MonoBehaviour.print(match.debug("GainEffect ", new
+            {
+                register
+            }));
+            if (_Gain is GainMonsterAttribute gainAttr)
             {
                 if(gainAttr._IsCharming)
                 {
                     if(register is MonsterCard monster)
                     {
                         monster.IsCharming = true;
+                        monster.EffectSContain.Add(this);
                         return true;
+                        
                     }
 
                     return false;
@@ -197,6 +203,7 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                     {
                         monster.IsTreating = true;
                         this.debug("monster is treating: " + monster.IsTreating);
+                        monster.EffectSContain.Add(this);
                         return true;
                     }
 
@@ -207,6 +214,7 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                     if(register is MonsterCard monster)
                     {
                         monster.IsDominating = true;
+                        monster.EffectSContain.Add(this);
                         return true;
                     }
                     return false;
@@ -216,6 +224,7 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                     if(register is MonsterCard monster)
                     {
                         monster.IsBlockAttack = true;
+                        monster.EffectSContain.Add(this);
                         return true;
                     }
                     return false;
@@ -225,10 +234,12 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                     if(register is MonsterCard monster)
                     {
                         monster.IsBlockDefend = true;
+                        monster.EffectSContain.Add(this);
                         return true;
                     }
                     return false;
                 }
+               
             }
             else if(_Gain is GainMonsterStats gainStarts)
             {
@@ -251,7 +262,8 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                     {
                         if (register is MonsterCard monster)
                         {
-                            monster.IsCharming = true;
+                            monster.EffectSContain.Remove(this);
+                            monster.IsCharming = false;
                           
                         }
 
@@ -261,7 +273,8 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                     {
                         if (register is MonsterCard monster)
                         {
-                            monster.IsTreating = true;
+                            monster.EffectSContain.Remove(this);
+                            monster.IsTreating = false;
                             this.debug("monster is treating: " + monster.IsTreating);
                           
                         }
@@ -272,7 +285,8 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                     {
                         if (register is MonsterCard monster)
                         {
-                            monster.IsDominating = true;
+                            monster.EffectSContain.Remove(this);
+                            monster.IsDominating = false;
                            
                         }
                        
@@ -281,7 +295,8 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                     {
                         if (register is MonsterCard monster)
                         {
-                            monster.IsBlockAttack = true;
+                            monster.EffectSContain.Remove(this);
+                            monster.IsBlockAttack = false;
                             
                         }
                        
@@ -290,7 +305,8 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                     {
                         if (register is MonsterCard monster)
                         {
-                            monster.IsBlockDefend = true;
+                            monster.EffectSContain.Remove(this);
+                            monster.IsBlockDefend = false;
                            
                         }
                        
@@ -303,7 +319,10 @@ namespace Assets.GameComponent.Card.Logic.Effect.Gain
                         gainStarts.Execute(register, monster);
                     }
                 }
-              
+                MonoBehaviour.print(match.debug("RevokeEffect ", new
+                {
+                    register
+                }));
             }    
             
         }
