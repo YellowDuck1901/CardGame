@@ -604,6 +604,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
     IEnumerator EndRound()
     {
         this.PostEvent(EventID.OnEndRound, this);
+        yield return StartCoroutine(EffectManager.Instance.ExecuteOnEndRound(this));
         //TODO: Event end round
         print(this.debug());
         yield return null;

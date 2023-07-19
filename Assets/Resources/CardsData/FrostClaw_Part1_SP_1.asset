@@ -23,31 +23,31 @@ MonoBehaviour:
   <RarityCard>k__BackingField: 0
   <RegionCard>k__BackingField: 0
   CardEffect:
-  - rid: 7218383294931140612
+  - rid: 4170877791328534528
   references:
     version: 2
     RefIds:
-    - rid: 7218383294931140612
-      type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
-        asm: Assembly-CSharp}
-      data:
-        Card: {fileID: 0}
-        Actions:
-        - rid: 7218383294931140613
-    - rid: 7218383294931140613
+    - rid: 1073283199762432001
       type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
         asm: Assembly-CSharp}
       data:
         selectTargets:
         - target:
-            rid: 7218383318191439875
+            rid: 1073283199762432002
           Effects:
-          - rid: 7218383294931140615
-    - rid: 7218383294931140615
+          - rid: 1073283199762432003
+    - rid: 1073283199762432002
+      type: {class: AnyTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.AnyTarget,
+        asm: Assembly-CSharp}
+    - rid: 1073283199762432003
       type: {class: Dame, ns: , asm: Assembly-CSharp}
       data:
         pitch: []
         number: 1
-    - rid: 7218383318191439875
-      type: {class: AnyTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.AnyTarget,
+    - rid: 4170877791328534528
+      type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Actions:
+        - rid: 1073283199762432001
