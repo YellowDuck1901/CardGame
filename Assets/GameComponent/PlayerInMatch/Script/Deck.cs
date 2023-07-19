@@ -273,11 +273,6 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
         print("DeckCode : " + deckCode);
         List<string> listCardID = deckCode.Split('%').ToList();
         print("Desk before: \n" + string.Join(",", listCardID.ToArray()));
-        if(listCardID != null)
-        {
-            listCardID.Shuffle();
-        }
-        print("Desk after: \n" + string.Join(",", listCardID.ToArray()));
 
         foreach(string str in listCardID)
         {
@@ -315,7 +310,7 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
                     CardTarget = (MonsterData)monsterData,
                     owner = CardOwner.You,
                 };
-                yield return StartCoroutine(EffectManager.Instance.ExecuteEffectEvent(CreateMonster, new PlayerTarget
+                StartCoroutine(EffectManager.Instance.ExecuteEffectEvent(CreateMonster, new PlayerTarget
                 {
                     side = CreateMonster.owner
                 }, MatchManager.instance.LocalPlayer));
@@ -328,14 +323,14 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
                     CardTarget = (SpellData)cardData,
                     owner = CardOwner.You,
                 };
-                yield return StartCoroutine(EffectManager.Instance.ExecuteEffectEvent(CreateSpell, new PlayerTarget
+                StartCoroutine(EffectManager.Instance.ExecuteEffectEvent(CreateSpell, new PlayerTarget
                 {
                     side = CreateSpell.owner
                 }, MatchManager.instance.LocalPlayer));
             }
             else
             {
-                print(this.debug("Not found type of card data"));
+                Debug.LogError(this.debug("Not found type of card data"));
             }
             yield return new WaitUntil(() => MatchManager.instance.LocalPlayer.initialCardPlace.onReady());
         }
@@ -396,6 +391,47 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
 
     }
 
+    public IEnumerator SetOrderInstanceCard(List<int> oppositeDeckOrder)
+    {
+        print(this.debug("Template: \n" + string.Join("\n", oppositeDeckOrder)));
+        print(this.debug("Before sort: \n" + string.Join("\n", _cards.Select(card => card.photonView.ViewID)), new
+        {
+            _cards.Count,
+            Full
+        }));
+
+        //order with PhotonViewID of card follow oppositeDeckOrder parameter
+        for(int i = 0; i < oppositeDeckOrder.Count; i++)
+        {
+            var card = _cards.FirstOrDefault(a => a.photonView.ViewID == oppositeDeckOrder[i]);
+
+            if(card != null && card != _cards[i])
+            {
+                print(this.debug("Swap:", new
+                {
+                    index = i,
+                    id = oppositeDeckOrder[i],
+                    cardSwap = card,
+                    cardSwapIndex = _cards.IndexOf(card),
+                    cardBeingSwap = _cards[i],
+                }));
+                //swap
+                var temp = _cards[i];
+                _cards[_cards.IndexOf(card)] = temp;
+                _cards[i] = card;
+            }
+            else
+            {
+                Debug.LogError(this.debug("Not found card photon id ", new
+                {
+                    id = oppositeDeckOrder[i]
+                }));
+            }
+        }
+        print(this.debug("After sort: \n" + string.Join("\n", _cards.Select(card => card.photonView.ViewID))));
+        yield return null;
+    }
+
     public Vector3 PositionInitialCardInDeck
     {
         private set
@@ -414,7 +450,7 @@ public class Deck : MonoBehaviourPun, IList<CardBase>, IPunObservable
     {
         get
         {
-            return _cards.Count == 20;
+            return _cards.Count == 20 && _cards.TrueForAll(card => card != null && card.IsReady);
         }
     }
 }

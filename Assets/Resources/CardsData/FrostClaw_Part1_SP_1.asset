@@ -27,27 +27,27 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 1073283199762432001
+      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        selectTargets:
+        - target:
+            rid: 1073283199762432002
+          Effects:
+          - rid: 1073283199762432003
+    - rid: 1073283199762432002
+      type: {class: AnyTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.AnyTarget,
+        asm: Assembly-CSharp}
+    - rid: 1073283199762432003
+      type: {class: Dame, ns: , asm: Assembly-CSharp}
+      data:
+        pitch: []
+        number: 1
     - rid: 4170877791328534528
       type: {class: BeforeSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
         asm: Assembly-CSharp}
       data:
         Card: {fileID: 0}
         Actions:
-        - rid: 4170877820874784771
-    - rid: 4170877820874784771
-      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
-        asm: Assembly-CSharp}
-      data:
-        selectTargets:
-        - target:
-            rid: 4170877820874784772
-          Effects:
-          - rid: 4170877820874784773
-    - rid: 4170877820874784772
-      type: {class: AnyTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.AnyTarget,
-        asm: Assembly-CSharp}
-    - rid: 4170877820874784773
-      type: {class: Dame, ns: , asm: Assembly-CSharp}
-      data:
-        pitch: []
-        number: 1
+        - rid: 1073283199762432001
