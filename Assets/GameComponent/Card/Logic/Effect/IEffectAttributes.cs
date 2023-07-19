@@ -13,5 +13,6 @@ namespace Assets.GameComponent.Card.Logic.Effect
         public bool IsDominating { get; set; }
         public bool IsBlockAttack { get; set; }
         public bool IsBlockDefend { get; set; }
+        
     }
 }

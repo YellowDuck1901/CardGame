@@ -197,6 +197,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target
                     public bool _IsDominating;
                     public bool _IsBlockAttack;
                     public bool _IsBlockDefend;
+                    public bool _IsInTurn;
 
 
                     public bool IsCharming { get => _IsCharming; set => _IsCharming = value; }
@@ -204,6 +205,7 @@ namespace Assets.GameComponent.Card.Logic.TargetObject.Target
                     public bool IsDominating { get => _IsDominating; set => _IsDominating = value; }
                     public bool IsBlockAttack { get => _IsBlockAttack; set => _IsBlockAttack = value; }
                     public bool IsBlockDefend { get => _IsBlockDefend; set => _IsBlockDefend = value; }
+                    public bool IsInTurn { get => _IsInTurn; set => _IsInTurn = value; }
 
                     public void Execute<T, U>(List<U> source) where T : IEffectAttributes, U
                     {

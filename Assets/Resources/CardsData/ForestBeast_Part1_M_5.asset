@@ -26,7 +26,67 @@ MonoBehaviour:
   <RegionCard>k__BackingField: 1
   <IsCharming>k__BackingField: 0
   <IsTreating>k__BackingField: 0
-  CardEffect: []
+  <IsDominating>k__BackingField: 1
+  <IsBlockAttack>k__BackingField: 1
+  <IsBlockDefend>k__BackingField: 0
+  CardEffects:
+  - rid: 3819367381030141952
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 3819367381030141952
+      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Actions:
+        - rid: 3819367381030141953
+    - rid: 3819367381030141953
+      type: {class: Have, ns: Assets.GameComponent.Card.Logic.Have, asm: Assembly-CSharp}
+      data:
+        _not: 0
+        circle: 0
+        comepare: 0
+        number: 1
+        target:
+          rid: 3819367381030141954
+        Actions:
+        - rid: 3819367381030141957
+    - rid: 3819367381030141954
+      type: {class: PlayerTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget,
+        asm: Assembly-CSharp}
+      data:
+        side: 2
+        playerOptions:
+        - rid: 3819367381030141955
+    - rid: 3819367381030141955
+      type: {class: PlayerTarget/TargetPlayerOption/TargetPlayerOtpHP, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.PlayerTarget,
+        asm: Assembly-CSharp}
+      data:
+        value:
+          rid: 3819367381030141956
+    - rid: 3819367381030141956
+      type: {class: AbstractTarget/AbstractTargetDataType/AbstractTargetDataTypeValue/ValueNumber,
+        ns: Assets.GameComponent.Card.Logic.TargetObject.Target, asm: Assembly-CSharp}
+      data:
+        comepare: 2
+        number: 10
+    - rid: 3819367381030141957
+      type: {class: SelectSelf, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}
+      data:
+        target:
+          rid: 3819367381030141959
+        Effects:
+        - rid: 3819367381030141958
+    - rid: 3819367381030141958
+      type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
+        asm: Assembly-CSharp}
+      data:
+        pitch: []
+        Attack: 2
+        Hp: 0
+        InTurn: 0
+    - rid: 3819367381030141959
+      type: {class: SelectSelf/SelfType/SelfCard, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}

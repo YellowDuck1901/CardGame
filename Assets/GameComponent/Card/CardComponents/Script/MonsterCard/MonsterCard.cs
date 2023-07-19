@@ -363,6 +363,8 @@ public class MonsterCard : CardBase, IMonsterCard, IEffectAttributes
     {
         get; set;
     }
+    public bool IsInTurn { get ; set ; }
+
 
     #endregion
 

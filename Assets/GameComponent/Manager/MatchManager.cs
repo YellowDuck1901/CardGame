@@ -194,7 +194,6 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
         if(card != null)
         {
-            card.transform.SetParent(null);
             card.gameObject.SetActive(false); //destroy spell card after use
         }
 
@@ -249,7 +248,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
         {
             LocalPlayer = PhotonNetwork.Instantiate("CardPlayer", positionRed, Quaternion.Euler(rotationRed)).GetComponent<CardPlayer>();
         }
-        yield return new WaitUntil(() => redPlayer != null && bluePlayer != null);
+        yield return null;
     }
     /// <summary>
     /// Set data all zone from player side (CardPlayer, MatchManager)
@@ -324,6 +323,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
         yield return StartCoroutine(PlayerInit());
 
+        yield return new WaitUntil(() => redPlayer != null && bluePlayer != null);
+
         PlayerSetTokken();
 
         SetUpField();
@@ -338,9 +339,14 @@ public class MatchManager : MonoBehaviourPunCallbacks
         /*
          * Create and set up for each card in desk
          */
-
-        yield return StartCoroutine(LocalPlayer.deck.CreateMonsterCardsInDeckMatch());
-
+        if(MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
+        {
+            yield return StartCoroutine(bluePlayer.deck.CreateMonsterCardsInDeckMatch());
+        }
+        else if(MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Red))
+        {
+            yield return StartCoroutine(redPlayer.deck.CreateMonsterCardsInDeckMatch());
+        }
 
         yield return new WaitUntil(() =>
         {
@@ -352,42 +358,13 @@ public class MatchManager : MonoBehaviourPunCallbacks
             return bluePlayer.deck.Full
              && redPlayer.deck.Full;
         });
-
-        ExitGames.Client.Photon.Hashtable _myRoomCustomProperties = new ExitGames.Client.Photon.Hashtable();
-        _myRoomCustomProperties = PhotonNetwork.CurrentRoom.CustomProperties;
-
-        //upload local instancd deck to custom room properties
-        if(localPlayerSide == K_PlayerSide.Red)
-        {
-            _myRoomCustomProperties[K_Player.OrderInstanceCardRed] = string.Join("@", redPlayer.deck.GetAll().Select(card => card.photonView.ViewID));
-            print(this.debug("send Template (Red): \n" + _myRoomCustomProperties[K_Player.OrderInstanceCardRed]));
-            PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
-        }
-        else if(localPlayerSide == K_PlayerSide.Blue)
-        {
-            _myRoomCustomProperties[K_Player.OrderInstanceCardBlue] = string.Join("@", bluePlayer.deck.GetAll().Select(card => card.photonView.ViewID));
-            print(this.debug("send Template (Blue): \n" + _myRoomCustomProperties[K_Player.OrderInstanceCardBlue]));
-            PhotonNetwork.CurrentRoom.SetCustomProperties(_myRoomCustomProperties);
-        }
-        else
-        {
-            Debug.LogError("Local player side is not set");
-        }
-
-        /*
-         * Sync opposite player's deck photon view id and card in deck
-         */
-
-        yield return StartCoroutine(Next());
-
-        yield return StartCoroutine(SyncOppositePlayerDeck());
-
-
         //print string of card in desk with format <index>. <card> [id] \newline
         var deskBlue = bluePlayer.deck.GetAll();
-        print("BLUEDECK" + string.Join("\n", deskBlue.Select(c => string.Format("{0}. {1}", deskBlue.IndexOf(c), c))));
+        print("BLUEDECK" + string.Join("\n", deskBlue.Select(c => string.Format("{0}. {1} [{2}]", deskBlue.IndexOf(c), c, c.photonView.ViewID))));
         var deskred = redPlayer.deck.GetAll();
-        print("REDDECK" + string.Join("\n", deskred.Select(c => string.Format("{0}. {1}", deskred.IndexOf(c), c))));
+        print("REDDECK" + string.Join("\n", deskred.Select(c => string.Format("{0}. {1} [{2}]", deskred.IndexOf(c), c, c.photonView.ViewID))));
+
+        yield return StartCoroutine(Next());
 
         //yield return new WaitUntil(() => !bluePlayer.deck.cards.Any(a => a.BaseMonsterData == null)
         //        && !redPlayer.deck.cards.Any(a => a.BaseMonsterData == null));
@@ -400,7 +377,6 @@ public class MatchManager : MonoBehaviourPunCallbacks
         yield return StartCoroutine(ProvideMP(initialMana, bluePlayer));
         yield return StartCoroutine(ProvideMP(initialMana, redPlayer));
 
-        yield return StartCoroutine(Next());
         //draw amout of card when start match
         if(MatchManager.instance.localPlayerSide.Equals(K_Player.K_PlayerSide.Blue))
         {
@@ -411,32 +387,10 @@ public class MatchManager : MonoBehaviourPunCallbacks
         {
             yield return StartCoroutine(DrawPhase(5, redPlayer));
         }
+        yield return StartCoroutine(Next());
 
         yield return new WaitForSeconds(3);
         UIMatchManager.instance.TurnLoadingScene(false);
-    }
-
-    private IEnumerator SyncOppositePlayerDeck()
-    {
-        yield return new WaitUntil(() => PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey(K_Player.OrderInstanceCardBlue) && PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey(K_Player.OrderInstanceCardRed));
-
-        List<int> oppositeDeckOrder = null;
-        if(localPlayerSide == K_PlayerSide.Red)
-        {
-            var deckOrder = PhotonNetwork.CurrentRoom.CustomProperties[K_Player.OrderInstanceCardBlue].ToString().Split('@');
-            oppositeDeckOrder = deckOrder.Select(int.Parse).ToList();
-        }
-        else if(localPlayerSide == K_PlayerSide.Blue)
-        {
-            var deckOrder = PhotonNetwork.CurrentRoom.CustomProperties[K_Player.OrderInstanceCardRed].ToString().Split('@');
-            oppositeDeckOrder = deckOrder.Select(int.Parse).ToList();
-        }
-        else
-        {
-            Debug.LogError("Local player side is not set");
-        }
-
-        yield return StartCoroutine(OpponentPlayer.deck.SetOrderInstanceCard(oppositeDeckOrder));
     }
 
     private IEnumerator Next()
@@ -447,15 +401,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
         RaiseEventOptions raiseEventOptions = new RaiseEventOptions { Receivers = ReceiverGroup.All };
         var requestComplete = PhotonNetwork.RaiseEvent((byte)RaiseEvent.NEXT_STEP, datas, raiseEventOptions, SendOptions.SendUnreliable);
 
-        yield return new WaitUntil(() =>
-        {
-            print(this.debug("wait next", new
-            {
-                local = OpponentPlayer.isNEXT_STEP,
-                opponent = LocalPlayer.isNEXT_STEP
-            }));
-            return requestComplete && OpponentPlayer.isNEXT_STEP && LocalPlayer.isNEXT_STEP;
-        });
+        yield return new WaitUntil(() => requestComplete && OpponentPlayer.isNEXT_STEP && LocalPlayer.isNEXT_STEP);
 
         OpponentPlayer.isNEXT_STEP = false;
         LocalPlayer.isNEXT_STEP = false;

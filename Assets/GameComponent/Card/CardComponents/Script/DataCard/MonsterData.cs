@@ -57,7 +57,7 @@ public class MonsterData : ScriptableObject, IMonsterData, IEffectAttributes
 
     [field: SerializeField]
     public bool IsBlockDefend { get ; set ; }
-
+    
     [SerializeReference]
     [SRLogicCard(typeof(AbstractCondition))]
     public AbstractCondition[] CardEffects;

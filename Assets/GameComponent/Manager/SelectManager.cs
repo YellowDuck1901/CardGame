@@ -571,6 +571,7 @@ namespace Assets.GameComponent.Manager
                                 result.Add((targetElement.Effects, target, targetSelected));
                             }
                             else
+
                             if(targetSelected is CardPlayer player)
                             {
                                 var target = new PlayerTarget
@@ -580,6 +581,10 @@ namespace Assets.GameComponent.Manager
                                 result.Add((targetElement.Effects, target, targetSelected));
                             }
                         }
+                        else
+                        {
+                            result.Add((targetElement.Effects, targetElement.target, targetSelected));
+                        }    
                         //action(targetElement.Effects, targetElement.target, targetSelected);
                         graph.RemoveAll(list => list[i] != targetSelected);
                     }
