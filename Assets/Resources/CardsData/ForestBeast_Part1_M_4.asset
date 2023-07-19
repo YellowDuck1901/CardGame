@@ -25,7 +25,58 @@ MonoBehaviour:
   <RegionCard>k__BackingField: 1
   <IsCharming>k__BackingField: 0
   <IsTreating>k__BackingField: 0
-  CardEffect: []
+  <IsDominating>k__BackingField: 0
+  <IsBlockAttack>k__BackingField: 0
+  <IsBlockDefend>k__BackingField: 0
+  CardEffects:
+  - rid: 3819367292752625670
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 3819367292752625670
+      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Actions:
+        - rid: 3819367292752625671
+    - rid: 3819367292752625671
+      type: {class: SelectTarget, ns: Assets.GameComponent.Card.Logic.TargetObject,
+        asm: Assembly-CSharp}
+      data:
+        selectTargets:
+        - target:
+            rid: 3819367292752625672
+          Effects:
+          - rid: 3819367292752625673
+    - rid: 3819367292752625672
+      type: {class: CardTarget, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget,
+        asm: Assembly-CSharp}
+      data:
+        owner: 1
+        cardPosition: 2
+        Rarity: 0
+        region: 0
+        CardType:
+          rid: 3819367292752625687
+        match: {fileID: 0}
+    - rid: 3819367292752625673
+      type: {class: Gain, ns: Assets.GameComponent.Card.Logic.Effect.Gain, asm: Assembly-CSharp}
+      data:
+        pitch: []
+        _Gain:
+          rid: 3819367292752625674
+    - rid: 3819367292752625674
+      type: {class: Gain/GainData/GainMonsterAttribute, ns: Assets.GameComponent.Card.Logic.Effect.Gain,
+        asm: Assembly-CSharp}
+      data:
+        _IsCharming: 0
+        _IsTreating: 0
+        _IsDominating: 1
+        _IsBlockAttack: 0
+        _IsBlockDefend: 0
+    - rid: 3819367292752625687
+      type: {class: CardTarget/TargetCardType/TargetCardMonster, ns: Assets.GameComponent.Card.Logic.TargetObject.Target.CardTarget,
+        asm: Assembly-CSharp}
+      data:
+        monsterOptions: []

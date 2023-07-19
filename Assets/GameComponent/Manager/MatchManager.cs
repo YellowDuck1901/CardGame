@@ -194,7 +194,7 @@ public class MatchManager : MonoBehaviourPunCallbacks
 
         if(card != null)
         {
-            Destroy(card.gameObject); //destroy spell card after use
+            card.gameObject.SetActive(false); //destroy spell card after use
         }
 
         /*

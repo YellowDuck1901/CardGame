@@ -29,7 +29,50 @@ MonoBehaviour:
   <IsDominating>k__BackingField: 0
   <IsBlockAttack>k__BackingField: 0
   <IsBlockDefend>k__BackingField: 0
-  CardEffect: []
+  CardEffects:
+  - rid: 3819367292752625664
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 3819367292752625664
+      type: {class: AfterSummon, ns: Assets.GameComponent.Card.LogicCard.ConditionTrigger.Summon,
+        asm: Assembly-CSharp}
+      data:
+        Card: {fileID: 0}
+        Actions:
+        - rid: 3819367292752625665
+    - rid: 3819367292752625665
+      type: {class: SelectSelf, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}
+      data:
+        target:
+          rid: 3819367292752625666
+        Effects:
+        - rid: 3819367292752625667
+        - rid: 3819367292752625668
+    - rid: 3819367292752625666
+      type: {class: SelectSelf/SelfType/SelfCard, ns: Assets.GameComponent.Card.Logic.Actions.SelectAction.Select_Self,
+        asm: Assembly-CSharp}
+    - rid: 3819367292752625667
+      type: {class: BuffStats, ns: Assets.GameComponent.Card.LogicCard.ListLogic.Effect,
+        asm: Assembly-CSharp}
+      data:
+        pitch: []
+        Attack: 2
+        Hp: 0
+        InTurn: 1
+    - rid: 3819367292752625668
+      type: {class: Gain, ns: Assets.GameComponent.Card.Logic.Effect.Gain, asm: Assembly-CSharp}
+      data:
+        pitch: []
+        _Gain:
+          rid: 3819367292752625669
+    - rid: 3819367292752625669
+      type: {class: Gain/GainData/GainMonsterAttribute, ns: Assets.GameComponent.Card.Logic.Effect.Gain,
+        asm: Assembly-CSharp}
+      data:
+        _IsCharming: 0
+        _IsTreating: 0
+        _IsDominating: 1
+        _IsBlockAttack: 0
+        _IsBlockDefend: 0
