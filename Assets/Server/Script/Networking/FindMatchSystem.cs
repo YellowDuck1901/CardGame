@@ -184,9 +184,10 @@ public class FindMatchSystem : MonoBehaviourPunCallbacks
 
     private IEnumerator JoinedLobby()
     {
-        yield return StartCoroutine(PlayFabAuth.instance.GetElo());
+        //yield return StartCoroutine(PlayFabAuth.instance.GetElo());
         SetDataPlayerFindMatch();
         UIManager.instance.UI_WaitingOppenent(false);
+        yield return null;
     }
 
     private void SetDataPlayerFindMatch()

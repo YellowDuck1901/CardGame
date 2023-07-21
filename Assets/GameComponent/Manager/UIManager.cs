@@ -531,12 +531,12 @@ public class UIManager : MonoBehaviour
         yield return null;
     }
 
-    public IEnumerator LoadElo()
-    {
-        yield return StartCoroutine(PlayFabAuth.instance.GetElo());
-        Elo = PlayerHomeScene.instance.Elo.ToString();
-        yield return null;
-    }
+    //public IEnumerator LoadElo()
+    //{
+    //    yield return StartCoroutine(PlayFabAuth.instance.GetElo());
+    //    Elo = PlayerHomeScene.instance.Elo.ToString();
+    //    yield return null;
+    //}
 
     public void LoadNumberCardInDeck(int amount)
     {
