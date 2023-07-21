@@ -747,6 +747,8 @@ public class MatchManager : MonoBehaviourPunCallbacks
         {
             bluePlayer.tokken = GameTokken.Attack; //blue player alway set attack tokken first
             redPlayer.tokken = GameTokken.Defend;
+            bluePlayer.isAttackAvaliable = true;
+            redPlayer.isAttackAvaliable = false;
         }
         else
         {
